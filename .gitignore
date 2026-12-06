@@ -1,0 +1,30 @@
+# .NET build and test output
+bin/
+obj/
+artifacts/
+TestResults/
+*.binlog
+*.trx
+*.coverage
+*.coveragexml
+
+# Visual Studio machine-local settings
+.vs/
+*.suo
+*.user
+*.rsuser
+*.sln.docstates
+
+# Headless reports from the documented commands
+/report.json
+/report.csv
+/training.csv
+
+# Local game data when ACADEMYLIFE_DATA_DIR points at the repository root
+/current.json
+/current.json.*.tmp
+/album/
+
+# Windows Explorer metadata
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,52 @@
+using System.Text.Json;
+
+namespace AcademyLife.Core;
+
+public sealed class Storage(string? root = null)
+{
+    readonly string directory = root ?? Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData), "AcademyLife");
+    string SavePath => Path.Combine(directory, "current.json");
+    public bool HasSave => File.Exists(SavePath);
+
+    static void Write<T>(string path, T model)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        string tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using (var file = File.Create(tmp)) JsonSerializer.Serialize(file, model, Catalog.Json);
+            File.Move(tmp, path, true);
+        }
+        finally { if (File.Exists(tmp)) File.Delete(tmp); }
+    }
+    public void Save(WorldState w) => Write(SavePath, w);
+    public Simulation Load()
+    {
+        using var file = File.OpenRead(SavePath);
+        using var doc = JsonDocument.Parse(file);
+        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() != 1)
+            throw new InvalidDataException("未対応のセーブ形式です。");
+        var w = doc.Deserialize<WorldState>(Catalog.Json) ?? throw new InvalidDataException("セーブが空です。");
+        if (w.Weeks is < 0 or > 156 || w.PlayerId < 0 || w.PlayerId >= w.Students.Count ||
+            w.Students.Where((s, i) => s.Id != i || !s.Policy.Valid()).Any() ||
+            !Catalog.Scenarios.Any(s => s.Id == w.Story.Id)) throw new InvalidDataException("セーブの内容が不正です。");
+        return new(w);
+    }
+    public void Archive(LifeRecord record)
+    {
+        if (string.IsNullOrEmpty(record.Key) || record.Key.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '_' && c != '-'))
+            throw new InvalidDataException("卒業記録の識別子が不正です。");
+        Write(Path.Combine(directory, "album", record.Key + ".json"), record);
+    }
+    public IEnumerable<LifeRecord> Album()
+    {
+        string album = Path.Combine(directory, "album");
+        if (!Directory.Exists(album)) yield break;
+        foreach (string path in Directory.GetFiles(album, "*.json").OrderByDescending(File.GetLastWriteTimeUtc))
+        {
+            using var file = File.OpenRead(path);
+            yield return JsonSerializer.Deserialize<LifeRecord>(file, Catalog.Json) ?? throw new InvalidDataException(path);
+        }
+    }
+}

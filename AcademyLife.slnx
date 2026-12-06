@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AcademyLife.Client/AcademyLife.Client.csproj" />
+    <Project Path="src/AcademyLife.Core/AcademyLife.Core.csproj" />
+    <Project Path="src/AcademyLife.Headless/AcademyLife.Headless.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AcademyLife.Tests/AcademyLife.Tests.csproj" />
+  </Folder>
+</Solution>
