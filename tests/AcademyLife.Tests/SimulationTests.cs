@@ -84,12 +84,13 @@ public class SimulationTests
         var g = Start(seed);
         Until(g, w => w.Record != null);
         Assert.Equal(role, g.World.Record!.Role);
-        Assert.Equal(3, g.World.Story.History.Count);
+        Assert.Equal(g.World.Definition.Nodes.Select(n => n.Week), g.World.Story.History.Select(e => e.Week));
         if (role == "友人") { Assert.NotNull(g.World.Story.Hero); Assert.NotEqual(g.World.PlayerId, g.World.Story.Hero); }
     }
 
     [Theory]
     [InlineData("story")]
+    [InlineData("life")]
     [InlineData("strategy")]
     [InlineData("command")]
     [InlineData("boundary")]
@@ -105,6 +106,7 @@ public class SimulationTests
         Assert.NotNull(game);
         if (game.World.Pending != null)
         {
+            game.World.Diary.OmitReadings(true);
             var frozen = Snapshot(game.World);
             game.AdvanceWeek();
             Assert.Throws<ArgumentOutOfRangeException>(() => game.Answer(12));
@@ -117,6 +119,7 @@ public class SimulationTests
             var store = new Storage(dir);
             store.Save(game.World);
             var loaded = store.Load();
+            Assert.Equal(game.World.Diary.Unread?.Id, loaded.World.Diary.Unread?.Id);
             Assert.Equal(Snapshot(game.World), Snapshot(loaded.World));
             Until(game, w => w.Record != null);
             Until(loaded, w => w.Record != null);

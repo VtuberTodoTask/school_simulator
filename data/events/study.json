@@ -1,0 +1,270 @@
+[
+  {
+    "id": "margin",
+    "category": "学業",
+    "title": "欄外の別解",
+    "body": "{peer}の数式は途中まで自分と同じなのに、最後の一行だけ短い。ノートを向かい合わせた。",
+    "dialogue": "{peer}「ここで図を回すと、二行いらないんだ」",
+    "result": "同じ答えに二つの道があると分かった。",
+    "focus": 0,
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "follows": [
+      "blackboard"
+    ]
+  },
+  {
+    "id": "blackboard",
+    "category": "学業",
+    "title": "別解を黒板へ",
+    "body": "例の短い解法を授業で説明する番が来た。{peer}が黒板の端に図を描く。",
+    "dialogue": "{peer}「式は任せたよ」",
+    "result": "図と式が初めて一枚の板に揃った。",
+    "focus": 0,
+    "requires": "margin",
+    "cast": "returning",
+    "importance": 2,
+    "effect": {
+      "skill": 0,
+      "growth": 0.5
+    },
+    "when": {
+      "delay": 3
+    }
+  },
+  {
+    "id": "index",
+    "category": "学業",
+    "title": "索引にない言葉",
+    "body": "課題の用語が索引にない。図書係は古い呼び名を鍵にするよう教えてくれた。",
+    "dialogue": "図書係「本より先に、言葉のほうが着替えるの」",
+    "result": "古い見出しから資料を一冊見つけた。",
+    "focus": 0,
+    "cast": "none",
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "follows": [
+      "errata"
+    ],
+    "when": {}
+  },
+  {
+    "id": "errata",
+    "category": "学業",
+    "title": "小さな正誤表",
+    "body": "例の呼び名を覚えていたので、新しい教科書の索引漏れに気づいた。",
+    "dialogue": "先生「後の人のために一枚、挟んでおこう」",
+    "result": "自分の作った正誤表が図書室に残った。",
+    "focus": 0,
+    "requires": "index",
+    "cast": "none",
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "weather",
+    "category": "学業",
+    "title": "雨粒を数える宿題",
+    "body": "雨量計が壊れ、{peer}と同じ口径の空き瓶を三つ置いた。",
+    "dialogue": "{peer}「屋根の下の一本は、比べるためにいる」",
+    "result": "放課後までに比較用の記録が揃った。",
+    "focus": 0,
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 20
+    }
+  },
+  {
+    "id": "model",
+    "category": "学業",
+    "title": "橋の模型のたわみ",
+    "body": "紙の橋が重りを載せる前からたわんだ。紙を折る向きを一度だけ変えてみた。",
+    "dialogue": "先生「壊れる前の顔をよく見てね」",
+    "result": "失敗した橋も捨てず、二つを並べて提出した。",
+    "focus": 0,
+    "cast": "none",
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 123
+    }
+  },
+  {
+    "id": "tutor",
+    "category": "学業",
+    "title": "教える方のつまずき",
+    "body": "簡単だと思った設問を{peer}に説明したら、自分の説明の穴で止まった。",
+    "dialogue": "{peer}「『当然』って、何が当然なの？」",
+    "result": "分かったつもりの一行を二人で書き直した。",
+    "focus": 0,
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "debate",
+    "category": "学業",
+    "title": "反対側の原稿",
+    "body": "討論演習で直前に立場を交換した。{peer}が渡した原稿の最初には自分と同じ心配が書かれていた。",
+    "dialogue": "{peer}「出発点が同じでも、答えは違うんだ」",
+    "result": "反対意見を最後まで代読した。",
+    "focus": 0,
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "when": {
+      "minFocus": 3,
+      "fromWeek": 40
+    }
+  },
+  {
+    "id": "oral",
+    "category": "学業",
+    "title": "白紙の発表カード",
+    "body": "発表直前、カードの裏表を取り違えた。白紙を見て一呼吸置き、最初の実験から思い出した。",
+    "dialogue": "先生「続きは、あなたの言葉で」",
+    "result": "カードなしで問いに一つ答えた。",
+    "focus": 0,
+    "cast": "none",
+    "importance": 2,
+    "decider": "player",
+    "options": [
+      {
+        "label": "実験から語る",
+        "result": "手を動かした順に話すと、質問にも自分の言葉で答えられた。",
+        "effect": {
+          "skill": 0,
+          "growth": 0.8
+        }
+      },
+      {
+        "label": "図から始める",
+        "result": "黒板に図を描くと、後ろの席からも質問が届いた。",
+        "effect": {
+          "skill": 4,
+          "growth": 0.65
+        }
+      }
+    ],
+    "when": {
+      "minFocus": 3,
+      "fromWeek": 75
+    }
+  },
+  {
+    "id": "reading",
+    "category": "学業",
+    "title": "一枚の史料",
+    "body": "古い献立表を史料にする授業。消された値段から、当時の品不足が見えてきた。",
+    "dialogue": "{peer}「書いてない料理の方が気になる」",
+    "result": "欠けた項目を次の調査の問いにした。",
+    "focus": 0,
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 45
+    }
+  },
+  {
+    "id": "sample",
+    "category": "学業",
+    "title": "混ざった標本札",
+    "body": "二つの標本の札が外れた。形だけで決めず、採集ノートまで戻って照合した。",
+    "dialogue": "先生「分からないままの欄にも意味があるよ」",
+    "result": "確かめた一枚だけに札を戻した。",
+    "focus": 0,
+    "cast": "none",
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "when": {
+      "minFocus": 2
+    }
+  },
+  {
+    "id": "quiz",
+    "category": "学業",
+    "title": "誤答の展示会",
+    "body": "小テストの珍しい誤答を匿名で掲示することになった。自分の答えに悩み方を書き添えた。",
+    "dialogue": "{peer}「その迷い方、私もした」",
+    "result": "解答例の横に、考え直すきっかけが並んだ。",
+    "focus": 0,
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 60
+    }
+  },
+  {
+    "id": "librarydesk",
+    "category": "学業",
+    "title": "予約が重なった机",
+    "body": "試験前の図書室で予約札が二枚重なっている。{peer}と課題を比べると、使う資料が同じだった。",
+    "dialogue": "{peer}「机をつなげたら、一冊で足りるね」",
+    "result": "資料を挟んで共同の自習時間が始まった。",
+    "focus": 0,
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    },
+    "when": {
+      "minFocus": 2
+    }
+  },
+  {
+    "id": "portfolio",
+    "category": "学業",
+    "title": "三冊目の研究ノート",
+    "body": "初めての実験ノートと今のノートを机に並べた。今は書ける問いが、前の頁にも眠っていた。",
+    "dialogue": "先生「続けるなら、どの問いを持っていく？」",
+    "result": "卒業後にも残したい問いを一つ選んだ。",
+    "focus": 0,
+    "when": {
+      "minYear": 3,
+      "minFocus": 3,
+      "fromWeek": 123
+    },
+    "importance": 2,
+    "cast": "none",
+    "effect": {
+      "skill": 0,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "lesson",
+    "category": "学業",
+    "title": "十分だけの先生",
+    "body": "下級生に十分の授業を任された。答えを急がず、手が上がるまで待ってみる。",
+    "dialogue": "下級生「間違ってても、言っていいですか」",
+    "result": "黒板が、自分以外の考えでいっぱいになった。",
+    "focus": 0,
+    "when": {
+      "minYear": 2,
+      "fromWeek": 60
+    },
+    "effect": {
+      "skill": 7,
+      "growth": 0.6
+    },
+    "cast": "none"
+  }
+]

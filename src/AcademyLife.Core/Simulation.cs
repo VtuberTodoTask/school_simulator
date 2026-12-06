@@ -41,6 +41,9 @@ public sealed partial class Simulation
         game.InitialCandidates();
         w.InitialConditions = $"{Campus.Appearances[p.Appearance]}・{Campus.Origins[p.Origin]}・{Campus.Organizations[p.Organization]}";
         w.Journal.Add(new(0, $"{Campus.Academies[school].Name}に入学した。"));
+        w.Diary.Random.State = unchecked((ulong)(long)seed) ^ 0xe4a73c1567UL;
+        var acquaintance = w.Relations.Values.First(r => r.From == p.Id);
+        game.Observe("door", w.Students[acquaintance.To], 0);
         return game;
     }
 
@@ -102,7 +105,13 @@ public sealed partial class Simulation
         {
             ProcessStory();
             if (w.Pending != null) return;
+            w.Phase = WeekPhase.Events;
+        }
+        if (w.Phase == WeekPhase.Events)
+        {
             w.Phase = WeekPhase.Finish;
+            WeeklyEvents();
+            if (w.Pending != null) return;
         }
         if (w.Phase == WeekPhase.Finish) FinishWeek();
     }
@@ -123,10 +132,16 @@ public sealed partial class Simulation
             }
         }
         else if (choice.Kind == "command") w.StagedBattle = w.StagedBattle! with { Command = (Strategy)option };
+        else if (choice.Kind == "life")
+        {
+            var scene = Diary.Entries[Diary.Awaiting!.Value];
+            ResolveOption(scene, EventLibrary.All[scene.Id].Options![option]);
+            Diary.Awaiting = null;
+        }
         else
         {
-            CompleteNode(option == 0);
-            w.Phase = WeekPhase.Finish;
+            CompleteNode(option == 0, choice.Options[option]);
+            w.Phase = WeekPhase.Events;
         }
         AdvanceWeek();
     }
@@ -169,11 +184,12 @@ public sealed partial class Simulation
         var friends = w.Relations.Values.Where(x => x.From == p.Id && x.Trust >= 25)
             .OrderByDescending(x => x.Trust).Take(4).Select(x => w.Students[x.To].Name);
         string role = w.Story.Hero == p.Id ? "主人公" : w.Story.Friend == p.Id ? "友人" : "モブ";
-        var identity = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { p.Name, p.Gender }, Catalog.Json);
+        var identity = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { p.Name, p.Gender, Diary.Entries }, Catalog.Json);
         string signature = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(identity))[..16];
         return new($"{w.Seed}_{p.Id}_{w.Random.State:x16}_{signature}", w.Seed, p.Name, Campus.Academies[p.School].Name,
             w.Weeks, role, Campus.Organizations[p.Organization], p.Organization == 0 ? "役職なし" : Campus.Ranks[p.Rank],
             string.Join("、", friends), p.Partner is int id ? w.Students[id].Name : "なし",
-            w.Definition.Name, w.Story.Ending, w.InitialSkills, [.. p.Skills], [.. w.Journal], w.InitialConditions, [.. w.Story.Roles]);
+            w.Definition.Name, w.Story.Ending, w.InitialSkills, [.. p.Skills], [.. w.Journal], w.InitialConditions, [.. w.Story.Roles],
+            AlbumMemories(Diary.Entries));
     }
 }

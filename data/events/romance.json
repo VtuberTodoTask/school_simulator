@@ -1,0 +1,298 @@
+[
+  {
+    "id": "together",
+    "category": "恋愛",
+    "title": "二人で決めた呼び方",
+    "body": "{peer}と帰り道の角で立ち止まった。いつもの「また明日」の前に、互いに言い残したことがあった。",
+    "dialogue": "{peer}「明日から、付き合ってるって言っていい？」",
+    "result": "二人はうなずき合った。今日が交際の始まりになった。",
+    "focus": 2,
+    "source": "fact",
+    "importance": 3,
+    "maxCount": 100
+  },
+  {
+    "id": "parting",
+    "category": "恋愛",
+    "title": "別々に帰る角",
+    "body": "{peer}といつもの角で話した。長い沈黙のあと、先に言い出した方の言葉をもう一人も最後まで聞いた。",
+    "dialogue": "{peer}「一緒にいた時間は、大事にしたい」",
+    "result": "交際を終え、今日は別々の道を歩いた。",
+    "focus": 2,
+    "source": "fact",
+    "importance": 3,
+    "maxCount": 100,
+    "follows": [
+      "loss"
+    ]
+  },
+  {
+    "id": "umbrella",
+    "category": "恋愛",
+    "title": "傘の境目",
+    "body": "{peer}と傘に入ると鞄だけが濡れる。二人で持ち替えながら歩くうち、雨がやんだ。",
+    "dialogue": "{peer}「もう閉じてもいいのにね」",
+    "result": "閉じた傘を二人で一本ずつ持つように運んだ。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true
+    }
+  },
+  {
+    "id": "ticket",
+    "category": "恋愛",
+    "title": "半券の裏",
+    "body": "初めて一緒に見た学内劇の半券を、{peer}が捨てずに裏返した。",
+    "dialogue": "{peer}「同じ台詞で笑ったの、覚えておこう」",
+    "result": "二枚の半券に好きな台詞を書いた。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true
+    },
+    "follows": [
+      "encore"
+    ]
+  },
+  {
+    "id": "encore",
+    "category": "恋愛",
+    "title": "半券で再演",
+    "body": "机の中の半券を見つけた{peer}が、あの芝居の台詞をまねた。声色だけは二人とも違っていた。",
+    "dialogue": "{peer}「そんな声じゃなかったよ！」",
+    "result": "短い再演のあと、半券を元の場所にしまった。",
+    "focus": 2,
+    "requires": "ticket",
+    "cast": "returning",
+    "when": {
+      "dating": true,
+      "delay": 3
+    },
+    "importance": 2
+  },
+  {
+    "id": "busy",
+    "category": "恋愛",
+    "title": "会えない日の印",
+    "body": "今週の二人の予定表には休み時間の重なりがない。{peer}が一つだけ空欄を丸で囲む。",
+    "dialogue": "{peer}「会えない日は、無理に埋めなくていいね」",
+    "result": "二人とも予定表に休息の印を残した。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true
+    }
+  },
+  {
+    "id": "playlist",
+    "category": "恋愛",
+    "title": "片耳ずつの校歌",
+    "body": "廊下の端で{peer}が古い校歌の録音を聞かせた。歌詞を違えて覚えていた箇所で笑いが重なる。",
+    "dialogue": "{peer}「来年はそこだけ二人で正しく歌おう」",
+    "result": "苦手だった一節が、二人の好きな歌詞になった。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true
+    }
+  },
+  {
+    "id": "birthday",
+    "category": "恋愛",
+    "title": "暦にない記念日",
+    "body": "{peer}が売店の最後の小さなケーキを二等分した。今日の日付に祝い事は書かれていない。",
+    "dialogue": "{peer}「何でもない日の分も祝いたくて」",
+    "result": "フォーク二本と空の包みが残った。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true
+    }
+  },
+  {
+    "id": "privacy",
+    "category": "恋愛",
+    "title": "放送に乗らない便り",
+    "body": "公開恋文を募る放送に、宛名入りの投書が混じっていた。読む前に係へ戻した。",
+    "dialogue": "放送係「宛名があるなら、その人だけの便りだね」",
+    "result": "封をしたまま本人用の箱へ移した。",
+    "focus": 2,
+    "cast": "none",
+    "when": {
+      "fromWeek": 111
+    }
+  },
+  {
+    "id": "advice",
+    "category": "恋愛",
+    "title": "代筆できない手紙",
+    "body": "{peer}に手紙の書き出しを相談された。誰に渡すのかは聞かず、机の向かいで待った。",
+    "dialogue": "{peer}「自分の字で、一行だけ書くよ」",
+    "result": "便箋の最初の一行が埋まった。",
+    "focus": 2,
+    "importance": 2,
+    "decider": "peer",
+    "options": [
+      {
+        "label": "手渡しする",
+        "result": "{peer}は封をせず、明日、自分で届けに行くことにした。",
+        "effect": {
+          "flag": "letter-sent"
+        },
+        "trait": "ambition"
+      },
+      {
+        "label": "もう少し考える",
+        "result": "{peer}は便箋を手帳に挟んだ。渡す日も本人が決める。",
+        "effect": {
+          "happiness": 1
+        },
+        "trait": "curiosity"
+      }
+    ],
+    "follows": [
+      "answerbox"
+    ]
+  },
+  {
+    "id": "answerbox",
+    "category": "恋愛",
+    "title": "返事を待つ椅子",
+    "body": "手紙の返事がまだ来ないと{peer}が落ち着かない。二人で談話室の椅子を並べ直した。",
+    "dialogue": "{peer}「待つ間にも、やることはあるね」",
+    "result": "返事を急かさずに放課後を終えた。",
+    "focus": 2,
+    "requires": "advice",
+    "cast": "returning",
+    "when": {
+      "flag": "letter-sent"
+    }
+  },
+  {
+    "id": "dried",
+    "category": "恋愛",
+    "title": "花束の分け方",
+    "body": "余った式花を持ち帰る人が集まった。{peer}が一番小さい花を選び、手帳に挟む。",
+    "dialogue": "{peer}「大きさより、持って帰れるかどうか」",
+    "result": "押し花の作り方を隣で教わった。",
+    "focus": 2,
+    "when": {
+      "fromWeek": 60
+    }
+  },
+  {
+    "id": "ribbon",
+    "category": "恋愛",
+    "title": "ほどける包み",
+    "body": "贈り物を何重にも結ぶ{peer}に、開ける人の手を想像してみようと声をかけた。",
+    "dialogue": "{peer}「受け取った人が、ほどける結び方にする」",
+    "result": "結び目が一つ減って、細い蝶になった。",
+    "focus": 2,
+    "when": {
+      "fromWeek": 111
+    }
+  },
+  {
+    "id": "boundary",
+    "category": "恋愛",
+    "title": "写真を貼る前に",
+    "body": "二人で写った写真を掲示したいと頼まれた。{peer}は少し考えて写真を裏返す。",
+    "dialogue": "{peer}「この一枚は私たちの手元がいい」",
+    "result": "写真は手帳のポケットにしまわれた。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true,
+      "fromWeek": 60
+    }
+  },
+  {
+    "id": "fountain",
+    "category": "恋愛",
+    "title": "待ち合わせの代役",
+    "body": "噴水が修理中で、目印にしていた水音がしない。{peer}が紙の風車を揺らしていた。",
+    "dialogue": "{peer}「聞こえなくても、見つけた？」",
+    "result": "修理が終わるまで風車が集合の合図になった。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true
+    }
+  },
+  {
+    "id": "seasons",
+    "category": "恋愛",
+    "title": "並ばない進路票",
+    "body": "卒業後の希望欄を並べると、別々の地区が書かれていた。{peer}が二枚を離さず机に置いた。",
+    "dialogue": "{peer}「どっちも消さないで話そう」",
+    "result": "互いの希望を、初めから最後まで聞いた。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true,
+      "minYear": 3,
+      "fromWeek": 128
+    },
+    "importance": 2,
+    "follows": [
+      "station"
+    ]
+  },
+  {
+    "id": "station",
+    "category": "恋愛",
+    "title": "時刻表の折り目",
+    "body": "二人の進路票を覚えていた{peer}が、両方の地区が載った時刻表を開いた。",
+    "dialogue": "{peer}「会える日を数えるのは、進んでからでもできる」",
+    "result": "折り目の両端に、二人の行き先が収まった。",
+    "focus": 2,
+    "requires": "seasons",
+    "cast": "returning",
+    "when": {
+      "dating": true,
+      "minYear": 3,
+      "delay": 4
+    },
+    "importance": 2
+  },
+  {
+    "id": "loss",
+    "category": "恋愛",
+    "title": "残った連絡欄",
+    "body": "別れたあと、予定表に昔の待ち合わせが一つ残っていた。消しゴムを置いて少し眺めた。",
+    "dialogue": "「この日は、自分のために使おう」",
+    "result": "新しい予定を一つ、自分で決めた。",
+    "focus": 2,
+    "requires": "parting",
+    "cast": "none",
+    "importance": 2
+  },
+  {
+    "id": "breakfast",
+    "category": "恋愛",
+    "title": "朝の温度差",
+    "body": "早起きの{peer}が朝食の席を取っていた。こちらが眠いと気づき、話す前に牛乳を渡す。",
+    "dialogue": "{peer}「話は、目が覚めてからね」",
+    "result": "無理に話さず並んで朝を過ごした。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true,
+      "fromWeek": 75
+    }
+  },
+  {
+    "id": "charm",
+    "category": "恋愛",
+    "title": "お守りの行き先",
+    "body": "試験前の売店でお守り袋が最後の一つになった。{peer}は中の紙を二つに切った。",
+    "dialogue": "{peer}「袋は一つでも、願いは二つ書ける」",
+    "result": "二人の願いを一つの袋に収めた。",
+    "focus": 2,
+    "cast": "partner",
+    "when": {
+      "dating": true
+    }
+  }
+]

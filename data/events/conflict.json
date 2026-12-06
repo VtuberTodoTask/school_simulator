@@ -1,0 +1,203 @@
+[
+  {
+    "id": "chalk",
+    "category": "対立",
+    "title": "消された当番名",
+    "body": "誰かが当番表の名前をこすって消した。書いた本人の{peer}と消し跡を光に透かす。",
+    "dialogue": "{peer}「決めつける前に、元の表を探そう」",
+    "result": "控えの当番表を探すことにした。",
+    "focus": 2,
+    "importance": 2,
+    "decider": "player",
+    "options": [
+      {
+        "label": "控えを確かめる",
+        "result": "{peer}と控えの保管場所を確かめた。",
+        "effect": {
+          "flag": "check-copy",
+          "trust": 1
+        }
+      },
+      {
+        "label": "当番を引き受ける",
+        "result": "今週は当番に入り、掲示の調査は係に引き継いだ。",
+        "effect": {
+          "skill": 7,
+          "growth": 0.65
+        }
+      }
+    ],
+    "follows": [
+      "carbon"
+    ],
+    "when": {}
+  },
+  {
+    "id": "carbon",
+    "category": "対立",
+    "title": "二枚目の当番表",
+    "body": "{peer}が控えを持ってきた。名前は消されたのでなく、雨漏りの下でにじんでいた。",
+    "dialogue": "{peer}「疑ったまま帰らなくてよかった」",
+    "result": "表を乾いた柱に移した。",
+    "focus": 2,
+    "requires": "chalk",
+    "cast": "returning",
+    "when": {
+      "flag": "check-copy"
+    }
+  },
+  {
+    "id": "noise",
+    "category": "対立",
+    "title": "壁一枚の練習室",
+    "body": "隣室の合奏が自習時間に重なった。壁を叩く前に、{peer}と時間割を持って隣へ行った。",
+    "dialogue": "奏者「こちらには休み時間と書いてあるよ」",
+    "result": "二冊の時間割の食い違いを見つけた。",
+    "focus": 2,
+    "follows": [
+      "slots"
+    ]
+  },
+  {
+    "id": "slots",
+    "category": "対立",
+    "title": "音を出せる十五分",
+    "body": "合奏と自習が重なる時間を、{peer}と実際に計った。長い言い争いの元は十五分だけだった。",
+    "dialogue": "{peer}「この間だけ、廊下側を閉めよう」",
+    "result": "短い両立のルールが扉に貼られた。",
+    "focus": 2,
+    "requires": "noise",
+    "cast": "returning",
+    "effect": {
+      "trust": 1
+    },
+    "when": {
+      "delay": 3
+    }
+  },
+  {
+    "id": "line",
+    "category": "対立",
+    "title": "割り込みの理由",
+    "body": "昼の列で前に入った生徒に何人かが声を上げた。その手には、列を離れた子の財布がある。",
+    "dialogue": "売店係「返してから、元の場所へどうぞ」",
+    "result": "誰かを責める前に列の隙間を開けた。",
+    "focus": 2,
+    "cast": "none"
+  },
+  {
+    "id": "ink",
+    "category": "対立",
+    "title": "消せない赤い丸",
+    "body": "共同原稿の一節に、理由のない赤丸がある。{peer}と書いた人のところまで持っていった。",
+    "dialogue": "添削係「消せの丸じゃない。ここをもっと読みたいんだ」",
+    "result": "赤丸の横に質問を書き足す約束をした。",
+    "focus": 2,
+    "when": {
+      "fromWeek": 123
+    }
+  },
+  {
+    "id": "credit",
+    "category": "対立",
+    "title": "名札の順番",
+    "body": "共同制作の名札が一人分だけ大きい。{peer}が黙っている仲間の手の絵の具を指さした。",
+    "dialogue": "{peer}「塗った人の名前も入れよう」",
+    "result": "裏方の名が新しい札に並んだ。",
+    "focus": 2,
+    "when": {
+      "fromWeek": 40
+    }
+  },
+  {
+    "id": "captainvote",
+    "category": "対立",
+    "title": "一票差の係決め",
+    "body": "係の投票が一票差で決まった。負けた側の提案が議事紙ごと片付けられそうになった。",
+    "dialogue": "議長「案だけは、来週も残していい」",
+    "result": "採用できる部分に付箋を貼って残した。",
+    "focus": 2,
+    "when": {
+      "fromWeek": 60
+    },
+    "cast": "none"
+  },
+  {
+    "id": "spoon",
+    "category": "対立",
+    "title": "一杯の取り分",
+    "body": "最後の鍋に大きなお玉一杯。{peer}と列の人数を数えると、全員には足りない。",
+    "dialogue": "調理員「分け方を決める間、火を止めよう」",
+    "result": "少量ずつよそうための小さなお玉が出た。",
+    "focus": 2
+  },
+  {
+    "id": "window",
+    "category": "対立",
+    "title": "窓を開ける側",
+    "body": "暑い窓際と寒い廊下側で口論になった。{peer}が一時間だけ席を替わろうと言う。",
+    "dialogue": "{peer}「座ってみたら足首が冷えた」",
+    "result": "窓を少しだけ開け、席替えの希望を集めた。",
+    "focus": 2
+  },
+  {
+    "id": "lostscore",
+    "category": "対立",
+    "title": "得点板の書き間違い",
+    "body": "昼休みの遊びで得点が一つ合わない。勝ったと思った側も負けた側も黙り込んだ。",
+    "dialogue": "記録係「最後の一点だけ、もう一度やろう」",
+    "result": "やり直した一点に両側から拍手が出た。",
+    "focus": 2,
+    "when": {
+      "fromWeek": 60
+    },
+    "cast": "none"
+  },
+  {
+    "id": "rumor",
+    "category": "対立",
+    "title": "三人目の伝言",
+    "body": "{peer}から聞いた話に、最初に見た人が一人もいない。話の道のりを紙に書いた。",
+    "dialogue": "{peer}「ここから先は『聞いた』だけだね」",
+    "result": "不明な部分を残したまま、伝言を止めた。",
+    "focus": 2,
+    "follows": [
+      "repairword"
+    ]
+  },
+  {
+    "id": "repairword",
+    "category": "対立",
+    "title": "訂正の放送",
+    "body": "先日の伝言が掲示にまで届いていた。{peer}と放送室で訂正の文を読み直した。",
+    "dialogue": "{peer}「誰のせいかより、どこが違うかを言おう」",
+    "result": "訂正が流れ、掲示の前で立ち止まる人が減った。",
+    "focus": 2,
+    "requires": "rumor",
+    "cast": "returning",
+    "importance": 2
+  },
+  {
+    "id": "paint",
+    "category": "対立",
+    "title": "はみ出した境界線",
+    "body": "壁画班同士の色が境界でぶつかった。{peer}が重なった色だけを紙に写し取る。",
+    "dialogue": "{peer}「ここにしかない色だよ」",
+    "result": "境界を二つの班の共同署名にした。",
+    "focus": 2,
+    "when": {
+      "fromWeek": 75
+    }
+  },
+  {
+    "id": "apology",
+    "category": "対立",
+    "title": "返答を急がない謝罪",
+    "body": "{peer}と言い合ったことが頭から離れない。返事を求めず、自分が困らせた点だけを伝えた。",
+    "dialogue": "{peer}「少し考える時間をくれる？」",
+    "result": "今日はそこまでにして別れた。",
+    "focus": 2,
+    "cast": "known",
+    "importance": 2
+  }
+]

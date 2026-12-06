@@ -90,7 +90,14 @@ public sealed partial class Simulation
                 link.LastWeek = request.Week;
             }
             if (s.Id == World.PlayerId)
+            {
+                var rival = World.Students[request.Captains[1 - s.School]];
+                string kind = request.Match ? "交流試合" : "学園間戦闘";
+                Observe(won ? "score-win" : "score-loss", rival,
+                    detail: $"今日の{kind}の相手は、{rival.Name}が率いる{Campus.Academies[rival.School].Name}だった。");
+                if (p.Recovery > 0) Observe("infirmary");
                 World.Log($"{(request.Match ? "交流試合" : "学園間戦闘")}で{(won ? "勝利" : "敗北")}。回復期間 {p.Recovery}週。");
+            }
         }
     }
 }

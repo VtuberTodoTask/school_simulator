@@ -33,7 +33,26 @@ public sealed partial class Simulation
         var node = w.Definition.Nodes[story.Stage];
         if (w.Weeks + 1 != node.Week) return;
         bool present;
-        if (story.Stage == 0)
+        if (node.Kind is not ("invite" or "select" or "finale"))
+        {
+            bool visible = node.Kind == "news" || node.Kind == "witness" && w.Player.Involvement > 0 ||
+                node.Kind == "cast" && InCast(w.PlayerId) ||
+                node.Kind == "ending" && (w.Definition.Id == "festival" || InCast(w.PlayerId));
+            if (visible)
+            {
+                var definition = EventLibrary.All[node.Scene];
+                if (definition.Options is { Length: > 0 }) OfferLifeEvent(definition, StoryActor(definition));
+                else
+                {
+                    var scene = StoryScene(node);
+                    if (node.Kind == "ending") scene.Result = story.Ending + "。" + scene.Result;
+                }
+            }
+            story.History.Add(new(Now, node.Notice));
+            story.Stage++;
+            return;
+        }
+        if (node.Kind == "invite")
         {
             foreach (var s in w.Active)
             {
@@ -45,7 +64,7 @@ public sealed partial class Simulation
             }
             present = w.Player.Knowledge.Contains(node.Notice);
         }
-        else if (story.Stage == 1)
+        else if (node.Kind == "select")
         {
             SelectHero();
             SelectFriend();
@@ -55,10 +74,47 @@ public sealed partial class Simulation
         else present = InCast(w.PlayerId);
         if (present)
         {
-            w.Pending = new("story", node.Prompt, [node.Yes, node.No]);
+            var scene = StoryScene(node);
+            scene.Result = "";
+            Diary.Awaiting = Diary.Entries.Count - 1;
+            var def = EventLibrary.All[node.Scene];
+            string[] options = w.Story.Friend == w.PlayerId && def.CompanionOptions != null ? def.CompanionOptions : [node.Yes, node.No];
+            w.Pending = new("story", scene.Body, options);
             return;
         }
         CompleteNode(null);
+    }
+
+    Student? StoryActor(LifeEvent e)
+    {
+        Student? peer = null;
+        if (e.Cast == "returning")
+        {
+            if (e.Requires != null && Diary.LastIndex.ContainsKey(e.Requires)) peer = Actor(e);
+            peer ??= Actor(e with { Cast = "classmate" });
+        }
+        else if (e.Cast == "classmate") peer = Actor(e);
+        if (e.Cast == "castmate" && InCast(World.PlayerId))
+        {
+            var id = World.Story.Hero == World.PlayerId ? World.Story.Friend : World.Story.Hero;
+            if (id is int k && !World.Students[k].Graduated) peer = World.Students[k];
+        }
+        return peer;
+    }
+
+    Experience StoryScene(EventNode node)
+    {
+        var w = World;
+        var e = EventLibrary.All[node.Scene];
+        var peer = StoryActor(e);
+        if (w.Story.Friend == w.PlayerId && peer != null && e.Companion is { } text)
+            e = e with { Body = text.Body, Dialogue = text.Dialogue, Result = text.Result };
+        var roles = w.Story.Roles;
+        if (e.Succession != null && roles.Count > 1 && roles[^1].Week == 104 &&
+            roles[^2].Hero is int oldId && roles[^1].Hero is int newId && oldId != newId)
+            e = e with { Result = e.Result + e.Succession.Replace("{former}", w.Students[oldId].Name)
+                .Replace("{successor}", w.Students[newId].Name) };
+        return RecordScene(e, Now, peer);
     }
 
     void TakeOpportunity(Student s, bool accept)
@@ -110,7 +166,7 @@ public sealed partial class Simulation
     {
         var w = World;
         var story = w.Story;
-        if (story.Stage != 2) return;
+        if (story.Ending.Length > 0 || story.Roles.Count == 0) return;
         if (story.Hero is int h && w.Students[h].Graduated)
         {
             story.Hero = null;
@@ -121,15 +177,15 @@ public sealed partial class Simulation
         SaveRoles();
     }
 
-    void CompleteNode(bool? playerChoice)
+    void CompleteNode(bool? playerChoice, string? label = null)
     {
         var w = World;
         var story = w.Story;
         var def = w.Definition;
         var node = def.Nodes[story.Stage];
-        if (playerChoice.HasValue) w.Log(node.Prompt + "「" + (playerChoice.Value ? node.Yes : node.No) + "」");
-        if (story.Stage == 0 && playerChoice.HasValue) TakeOpportunity(w.Player, playerChoice.Value);
-        if (story.Stage == 1)
+        if (playerChoice.HasValue) w.Log(node.Prompt + "「" + label + "」");
+        if (node.Kind == "invite" && playerChoice.HasValue) TakeOpportunity(w.Player, playerChoice.Value);
+        if (node.Kind == "select")
         {
             foreach (int? id in new[] { story.Hero, story.Friend })
             {
@@ -149,7 +205,7 @@ public sealed partial class Simulation
             else if (story.Friend is int f && w.Students[f].Declined) SelectFriend();
             SaveRoles();
         }
-        if (story.Stage == 2)
+        if (node.Kind == "finale")
         {
             int outcome = 2;
             if (story.Hero is int hero)
@@ -165,6 +221,19 @@ public sealed partial class Simulation
             if (def.Id == "festival" || InCast(w.PlayerId)) w.Log(story.Ending + "。");
         }
         if (def.Id == "festival" || playerChoice.HasValue) w.Log(node.Notice);
+        if (playerChoice.HasValue && Diary.Awaiting is int index)
+        {
+            var scene = Diary.Entries[index];
+            scene.Answer = label!;
+            scene.Result = node.Kind == "finale" ? story.Ending + "。" : $"手帳に「{scene.Answer}」と書き留めた。";
+            Diary.Awaiting = null;
+        }
+        else if (def.Id == "festival" && !playerChoice.HasValue)
+        {
+            var e = EventLibrary.All[node.Scene];
+            RecordScene(e with { Body = node.Notice, Dialogue = "校内放送「詳しくは本館の掲示をご覧ください」",
+                Result = node.Kind == "finale" ? story.Ending + "。" : "学内放送で知らせを聞いた。" }, Now, null);
+        }
         story.History.Add(new(w.Weeks + 1, node.Notice));
         story.Stage++;
     }

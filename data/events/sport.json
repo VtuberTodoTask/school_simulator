@@ -1,0 +1,317 @@
+[
+  {
+    "id": "score-win",
+    "category": "戦闘",
+    "title": "掲示板の勝ち星",
+    "body": "対校戦が終わり、自分の側の得点欄に勝ち星が付いた。更衣室に戻って初めて、肩から力が抜けた。",
+    "dialogue": "場内係「両校の選手に拍手をお願いします」",
+    "result": "勝った日の記録に、自分の名前が載った。",
+    "focus": 1,
+    "source": "fact",
+    "maxCount": 50,
+    "cooldown": 0,
+    "importance": 2,
+    "cast": "none"
+  },
+  {
+    "id": "score-loss",
+    "category": "戦闘",
+    "title": "負けた側の署名",
+    "body": "対校戦の結果用紙が回ってきた。負けた側の欄にも、最後まで立った全員の名前がある。",
+    "dialogue": "記録係「読んでから、ここに署名を」",
+    "result": "結果を確かめ、自分の字で署名した。",
+    "focus": 1,
+    "source": "fact",
+    "maxCount": 50,
+    "importance": 2,
+    "cast": "none"
+  },
+  {
+    "id": "infirmary",
+    "category": "戦闘",
+    "title": "保健室の予定表",
+    "body": "戦闘のあと、保健室で今後の予定を受け取った。カレンダーの何日かに休養の線が引かれた。",
+    "dialogue": "養護教員「治るまで、ここもあなたの教室です」",
+    "result": "回復に必要な期間は{recovery}週。手帳に予定を写した。",
+    "focus": 1,
+    "source": "fact",
+    "maxCount": 50,
+    "importance": 3,
+    "cast": "none",
+    "follows": [
+      "benchcoach"
+    ]
+  },
+  {
+    "id": "cheer",
+    "category": "戦闘",
+    "title": "聞こえない声援",
+    "body": "練習場の厚い窓で声援が消える。{peer}と色紙を広げ、外から読める応援札を作った。",
+    "dialogue": "{peer}「文字が逆だ。向こうから見てみよう」",
+    "result": "窓越しに選手が手を振り返した。",
+    "focus": 1,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "flags",
+    "category": "戦闘",
+    "title": "審判旗の色",
+    "body": "模擬競技の審判講習で、色だけだと旗の区別が難しいと知った。",
+    "dialogue": "審判「振り方にも意味を持たせよう」",
+    "result": "旗に大きさの違う模様を縫いつけた。",
+    "focus": 1,
+    "cast": "none",
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 75
+    }
+  },
+  {
+    "id": "clockstop",
+    "category": "戦闘",
+    "title": "止まった競技時計",
+    "body": "計測会で時計が止まった。走り切った選手の記録を残すか、全員でやり直すか意見が割れる。",
+    "dialogue": "係「本人の希望を先に聞こう」",
+    "result": "記録は参考欄に残し、希望者だけ再計測した。",
+    "focus": 1,
+    "cast": "none",
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "when": {
+      "minFocus": 3
+    }
+  },
+  {
+    "id": "ruleswap",
+    "category": "戦闘",
+    "title": "選手席から審判席へ",
+    "body": "練習の一回を審判として見た。選手のときには気づかなかった死角に、得点札が隠れている。",
+    "dialogue": "{peer}「ここからじゃ札の裏しか見えないよ」",
+    "result": "係の机を動かす提案が通った。",
+    "focus": 1,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "when": {
+      "minFocus": 3
+    }
+  },
+  {
+    "id": "water",
+    "category": "戦闘",
+    "title": "給水当番の目盛り",
+    "body": "ボトルを大きさ順に並べると、返ってくる水の量が選手ごとに違った。",
+    "dialogue": "当番「次は本人に聞いてから注ごう」",
+    "result": "各自で注げる給水台を作った。",
+    "focus": 1,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "cast": "none"
+  },
+  {
+    "id": "commentary",
+    "category": "戦闘",
+    "title": "音だけの実況",
+    "body": "練習試合を廊下へ実況した。見えない人に「そこ」と言っても届かない。",
+    "dialogue": "聞き手「今、誰が笑ったの？」",
+    "result": "得点の外にも伝えたい表情があると知った。",
+    "focus": 1,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "when": {
+      "minFocus": 3,
+      "fromWeek": 45
+    },
+    "cast": "none"
+  },
+  {
+    "id": "rewind",
+    "category": "戦闘",
+    "title": "逆から見る録画",
+    "body": "競技の映像を最後から巻き戻すと、見落としていた相手の礼が映っていた。",
+    "dialogue": "{peer}「点が入った瞬間ばっかり見てた」",
+    "result": "次の交流会で相手に礼を返すことにした。",
+    "focus": 1,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "jersey",
+    "category": "戦闘",
+    "title": "ゼッケンの裏の名",
+    "body": "洗濯当番で古いゼッケンを裏返す。前の持ち主の名が薄く残っていた。",
+    "dialogue": "先輩「その番号、私も着けたよ」",
+    "result": "今の持ち主の名を隣に縫いつけた。",
+    "focus": 1,
+    "cast": "none",
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "follows": [
+      "retirebib"
+    ]
+  },
+  {
+    "id": "draw",
+    "category": "戦闘",
+    "title": "引き分けの練習",
+    "body": "練習試合の同点終了に、表彰の進行表だけが対応していない。",
+    "dialogue": "{peer}「二列で並べばいいんじゃない？」",
+    "result": "両側が並んで頭を下げる進行を試した。",
+    "focus": 1,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "rookie",
+    "category": "戦闘",
+    "title": "初出場の荷物札",
+    "body": "初めて遠征する下級生が、大きすぎる鞄を抱えて立っていた。",
+    "dialogue": "下級生「必要なものに、まだ自信がなくて」",
+    "result": "持ち物の一覧に「現地で借りられる物」を書き足した。",
+    "focus": 1,
+    "when": {
+      "minYear": 2
+    },
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "cast": "none"
+  },
+  {
+    "id": "caption",
+    "category": "戦闘",
+    "title": "得点表の字幕",
+    "body": "場内放送に合わせて字幕札を出す当番に入った。選手の名前ほど書き間違えたくないものはない。",
+    "dialogue": "放送係「読み方を先に本人に聞こう」",
+    "result": "全員の名前に本人が選んだ読みが付いた。",
+    "focus": 1,
+    "cast": "none",
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "ladder",
+    "category": "戦闘",
+    "title": "順位のない種目",
+    "body": "実力差のある交流練習で、順位を付けない回を一つ設けた。",
+    "dialogue": "{peer}「今日の相手は、先週の自分ってこと？」",
+    "result": "それぞれの前回記録だけを横に置いた。",
+    "focus": 1,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 20
+    }
+  },
+  {
+    "id": "mascot",
+    "category": "戦闘",
+    "title": "遠征する布人形",
+    "body": "応援席の人形が遠征用の箱に入らない。{peer}と綿を少し抜き、小さな座席を作った。",
+    "dialogue": "{peer}「帰ったら、ちゃんと太らせよう」",
+    "result": "人形にも往復の荷札が付いた。",
+    "focus": 1,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "follows": [
+      "returns"
+    ],
+    "when": {
+      "fromWeek": 45
+    }
+  },
+  {
+    "id": "returns",
+    "category": "戦闘",
+    "title": "布人形の旅日記",
+    "body": "遠征した人形が帰ってきた。箱には相手校の席から見えた風景の絵が入っている。",
+    "dialogue": "{peer}「応援席にも遠征記を書けるね」",
+    "result": "絵を人形の横に飾り、抜いた綿を戻した。",
+    "focus": 1,
+    "requires": "mascot",
+    "cast": "returning",
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "whistle",
+    "category": "戦闘",
+    "title": "終了の笛のあと",
+    "body": "練習終了の笛を吹いても、片付け係はまだ競技場にいる。用具の数を最後まで一緒に確かめた。",
+    "dialogue": "係「私たちの終了は、今かな」",
+    "result": "誰もいない床を見てから二人で灯りを消した。",
+    "focus": 1,
+    "cast": "none",
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 111
+    }
+  },
+  {
+    "id": "benchcoach",
+    "category": "戦闘",
+    "title": "休んで気づいた拍手",
+    "body": "保健室で書いた休養予定を読み返す。席を外した時に届いた応援札が挟まっていた。",
+    "dialogue": "「次は、自分が休む人に届けよう」",
+    "result": "応援席に回す短い便りを書いた。",
+    "focus": 1,
+    "requires": "infirmary",
+    "cast": "none",
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "retirebib",
+    "category": "戦闘",
+    "title": "背番号の引き継ぎ",
+    "body": "三年生の棚からゼッケンを下ろし、裏の縫い目を整えた。次の選手が受け取って広げる。",
+    "dialogue": "下級生「名前は、ここに続けていいですか」",
+    "result": "古い番号に新しい名が加わった。",
+    "focus": 1,
+    "requires": "jersey",
+    "when": {
+      "minYear": 3,
+      "minFocus": 3,
+      "fromWeek": 135
+    },
+    "importance": 2,
+    "effect": {
+      "skill": 3,
+      "growth": 0.18
+    },
+    "cast": "none"
+  }
+]

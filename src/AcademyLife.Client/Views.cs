@@ -158,6 +158,19 @@ internal sealed partial class JournalApp
                 "友人" => "卒業の日、一緒にあの出来事を乗り越えた友人と、最後の校門を出た。",
                 _ => "卒業の日、手帳に残った日々を読み返した。学園には、あなたにしか知らない物語もある。"
             };
+            if (r.Memories is { Count: > 0 } memories)
+            {
+                foreach (var e in memories)
+                {
+                    yield return "";
+                    yield return $"{e.Date}　{e.Title}　／　{e.Cast}";
+                    yield return e.Body;
+                    if (e.Dialogue.Length > 0) yield return e.Dialogue;
+                    if (e.Answer.Length > 0) yield return "選んだこと　" + e.Answer;
+                    yield return e.Result;
+                }
+                yield return "";
+            }
             yield return $"入学時　{r.InitialConditions}";
             yield return $"卒業時　{r.Organization}　{(r.Organization == "無所属" ? "—" : r.Rank)}　交際相手：{r.Partner}";
             yield return $"親しい友人　{(r.Friends.Length > 0 ? r.Friends : "なし")}";

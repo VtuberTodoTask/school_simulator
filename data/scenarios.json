@@ -12,25 +12,139 @@
     "replaceMissing": true,
     "nodes": [
       {
+        "notice": "空欄の大会旗",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 3,
+        "kind": "news",
+        "scene": "f01"
+      },
+      {
+        "notice": "二校分の青",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 11,
+        "kind": "news",
+        "scene": "f02"
+      },
+      {
+        "notice": "計測簿を持つ人",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 17,
+        "kind": "news",
+        "scene": "f03"
+      },
+      {
         "week": 22,
         "notice": "親善大会の予備計測が始まった。",
         "prompt": "代表選考の記録係が足りない。放課後を使って選考会に加わりますか？",
         "yes": "選考会に参加",
-        "no": "普段の生活を優先"
+        "no": "普段の生活を優先",
+        "kind": "invite",
+        "scene": "f04"
+      },
+      {
+        "notice": "消えかけた計測線",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 32,
+        "kind": "news",
+        "scene": "f05"
+      },
+      {
+        "notice": "旗の縫い合わせ",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 49,
+        "kind": "news",
+        "scene": "f06"
+      },
+      {
+        "notice": "写しが一枚足りない",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 63,
+        "kind": "witness",
+        "scene": "f07"
+      },
+      {
+        "notice": "代表席の仮札",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 78,
+        "kind": "news",
+        "scene": "f08"
       },
       {
         "week": 88,
         "notice": "学園連盟が大会の代表選抜を締め切った。",
         "prompt": "代表チームから協力の打診が届いた。引き受けますか？",
         "yes": "引き受ける",
-        "no": "辞退する"
+        "no": "辞退する",
+        "kind": "select",
+        "scene": "f09"
+      },
+      {
+        "notice": "空けておく椅子",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 98,
+        "kind": "cast",
+        "scene": "f10"
+      },
+      {
+        "notice": "観客の列が描く地図",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 110,
+        "kind": "news",
+        "scene": "f11"
+      },
+      {
+        "notice": "前夜の白い封",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 128,
+        "kind": "news",
+        "scene": "f12"
       },
       {
         "week": 139,
         "notice": "親善大会の閉会式が行われた。",
         "prompt": "いよいよ大会当日。仲間との連携を優先しますか？",
         "yes": "仲間と挑む",
-        "no": "自分の記録に挑む"
+        "no": "自分の記録に挑む",
+        "kind": "finale",
+        "scene": "f13"
+      },
+      {
+        "notice": "号外の一面",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 145,
+        "kind": "ending",
+        "scene": "f14"
+      },
+      {
+        "notice": "旗をたたむ日",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 151,
+        "kind": "news",
+        "scene": "f15"
       }
     ],
     "endings": [
@@ -52,25 +166,139 @@
     "replaceMissing": false,
     "nodes": [
       {
+        "notice": "一拍遅い予鈴",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 4,
+        "kind": "news",
+        "scene": "o01"
+      },
+      {
+        "notice": "窓だけが明るい",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 12,
+        "kind": "news",
+        "scene": "o02"
+      },
+      {
+        "notice": "当番札の持ち主",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 21,
+        "kind": "news",
+        "scene": "o03"
+      },
+      {
         "week": 27,
         "notice": "観測室の記録に空白を見つけた。",
         "prompt": "観測当番の日誌に、自分の登校時刻が書かれていた。記録の出所を調べますか？",
         "yes": "記録をたどる",
-        "no": "日誌を返す"
+        "no": "日誌を返す",
+        "kind": "invite",
+        "scene": "o04"
+      },
+      {
+        "notice": "点検日の黒板",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 36,
+        "kind": "news",
+        "scene": "o05"
+      },
+      {
+        "notice": "消し跡を写す紙",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 47,
+        "kind": "witness",
+        "scene": "o06"
+      },
+      {
+        "notice": "掲示の裏の古い時刻",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 61,
+        "kind": "news",
+        "scene": "o07"
+      },
+      {
+        "notice": "番号が飛んだ貸出簿",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 75,
+        "kind": "witness",
+        "scene": "o08"
       },
       {
         "week": 91,
         "notice": "封印された観測台帳が見つかった。",
         "prompt": "台帳を調べている生徒から放課後の誘いが届いた。一緒に調べますか？",
         "yes": "調査に加わる",
-        "no": "距離を置く"
+        "no": "距離を置く",
+        "kind": "select",
+        "scene": "o09"
+      },
+      {
+        "notice": "西棟への通行札",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 102,
+        "kind": "news",
+        "scene": "o10"
+      },
+      {
+        "notice": "原本と控えのずれ",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 118,
+        "kind": "cast",
+        "scene": "o11"
+      },
+      {
+        "notice": "評議会の受付番号",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 131,
+        "kind": "news",
+        "scene": "o12"
       },
       {
         "week": 141,
         "notice": "観測室の最後の記録が閉じられた。",
         "prompt": "観測計画の原本が目の前にある。学生評議会に提出しますか？",
         "yes": "原本を提出する",
-        "no": "原本を保管する"
+        "no": "原本を保管する",
+        "kind": "finale",
+        "scene": "o13"
+      },
+      {
+        "notice": "最後の受領印",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 146,
+        "kind": "ending",
+        "scene": "o14"
+      },
+      {
+        "notice": "西棟の窓を数え直す",
+        "prompt": "",
+        "yes": "",
+        "no": "",
+        "week": 152,
+        "kind": "news",
+        "scene": "o15"
       }
     ],
     "endings": [

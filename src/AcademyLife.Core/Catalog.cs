@@ -14,7 +14,7 @@ public record WeeklyLife(int FreePeriods, double ClassGrowth, double RestGrowth,
     double FatigueDivisor, double ForcedRestFatigue, double ForcedRestHealth, double ClinicHealth,
     double RestRelief, double TrainingFatigue, double OtherFatigue, double HealthyFatigue, double HealthRecovery,
     double HealthLoss, double ClinicRecovery, double HappinessGain, double HappinessLoss, double EnergyCost);
-public record EventNode(int Week, string Notice, string Prompt, string Yes, string No);
+public record EventNode(int Week, string Notice, string Prompt, string Yes, string No, string Kind, string Scene);
 public record ScenarioDefinition(string Id, string Name, int Weight, string Objective, int Skill, int Organization,
     int CandidateCount, int FriendCount, int Threshold, bool ReplaceMissing, EventNode[] Nodes, string[] Endings);
 

@@ -14,7 +14,10 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
     string screen = "表紙", tab = "週間手帳", name = "", gender = "その他", status = "";
     int[] draft = WeeklyPolicy.Balanced.Values();
     int scroll, subScroll, facility, albumPage;
-    bool automatic, reveal, exit;
+    enum Pace { Manual, Auto, Fast, Skip }
+    Pace pace;
+    bool reveal, exit;
+    int review = -1, displayed = -1;
     double nextTick;
     LifeRecord? record;
     List<LifeRecord> albums = [];
@@ -38,7 +41,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
-            { automatic = false; status = ex.Message; }
+            { pace = Pace.Manual; status = ex.Message; }
             if (status.Length > 0) ui.Text(string.Concat(status.Take(82)), 30, 689, 15, Muted);
             Paper.End();
         }
@@ -106,17 +109,20 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
         sim = game;
         draft = W.Player.Policy.Values();
         scroll = subScroll = 0;
-        automatic = reveal = false;
+        pace = Pace.Manual;
+        review = displayed = -1;
+        reveal = false;
         status = "";
         tab = "週間手帳";
         screen = "在学";
-        if (W.Record != null) Graduate();
+        if (W.Record != null && W.Diary.Unread == null) Graduate();
     }
 
     void Graduate()
     {
         record = W.Record!;
-        automatic = reveal = false;
+        pace = Pace.Manual;
+        reveal = false;
         scroll = 0;
         storage.Archive(record);
         storage.Save(W);
@@ -126,23 +132,32 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
     void Step(int count)
     {
         status = "";
-        for (int i = 0; i < count && W.Pending == null && W.Record == null; i++) sim!.AdvanceWeek();
-        if (W.Pending != null) automatic = false;
-        if (W.Record != null) Graduate();
+        for (int i = 0; i < count && W.Pending == null && W.Record == null; i++)
+        {
+            sim!.AdvanceWeek();
+            OmitReadings();
+            if (W.Diary.Unread != null) break;
+        }
+        SaveGraduation();
     }
 
     void Desk()
     {
-        if (W.Record != null) { Graduate(); return; }
-        Header($"第{W.Year}年度　 第{W.Week:00}週");
+        OmitReadings();
+        if (W.Record != null && W.Diary.Unread == null && review < 0) { Graduate(); return; }
+        var diary = W.Diary;
+        var entry = review >= 0 ? diary.Entries[review] : diary.Unread;
+        Header(entry?.Date ?? $"第{W.Year}年度　 第{W.Week:00}週");
         if (ui.Button("保存", 1002, 99, 86))
         { storage.Save(W); status = "この時点の手帳を保存しました。"; }
         if (ui.Button("保存して表紙へ", 1098, 99, 150))
-        { storage.Save(W); automatic = false; status = ""; screen = "表紙"; return; }
+        { storage.Save(W); pace = Pace.Manual; status = ""; screen = "表紙"; return; }
+        if (entry != null) { ReadScene(entry); return; }
+        displayed = -1;
         if (W.Pending is { } choice) { ChoiceScreen(choice); return; }
         for (int i = 0; i < Tabs.Length; i++)
             if (ui.Button(Tabs[i], 30 + i * 130, 99, 122, primary: tab == Tabs[i]))
-            { tab = Tabs[i]; scroll = subScroll = 0; automatic = false; }
+            { tab = Tabs[i]; scroll = subScroll = 0; pace = Pace.Manual; }
         switch (tab)
         {
             case "週間手帳": WeekDesk(); break;
@@ -152,7 +167,8 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
             case "競技記録": Battles(); break;
             default: DebugView(); break;
         }
-        if (automatic && Raylib.GetTime() >= nextTick) { Step(1); nextTick = Raylib.GetTime() + 0.2; }
+        if (pace != Pace.Manual && Raylib.GetTime() >= nextTick)
+        { Step(pace == Pace.Skip ? 12 : 1); nextTick = Raylib.GetTime() + 0.15; }
     }
 
     void ChoiceScreen(Choice choice)
@@ -166,7 +182,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
             if (ui.Button(choice.Options[i], 145 + 190 * i, 478, 180, 57, i == 0))
             {
                 sim!.Answer(i);
-                if (W.Record != null) Graduate();
+                SaveGraduation();
                 return;
             }
     }
@@ -183,25 +199,26 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
             int y = 255 + 54 * i;
             ui.Text(C.Activities[i], 55, y + 8, 22);
             for (int j = 0; j < 10; j++) Box(201 + j * 15, y + 12, 11, 16, j < draft[i] ? Teal : Line);
-            if (ui.Button("−", 374, y, 44, 38, enabled: draft[i] > 0)) { draft[i]--; automatic = false; }
+            if (ui.Button("−", 374, y, 44, 38, enabled: draft[i] > 0)) { draft[i]--; pace = Pace.Manual; }
             ui.Text(draft[i].ToString(), 436, y + 9, 21);
-            if (ui.Button("＋", 482, y, 44, 38, enabled: draft[i] < 10)) { draft[i]++; automatic = false; }
+            if (ui.Button("＋", 482, y, 44, 38, enabled: draft[i] < 10)) { draft[i]++; pace = Pace.Manual; }
         }
         Rule(54, 535, 518);
         bool valid = draft.Sum() == 10;
         if (valid && !draft.SequenceEqual(p.Policy.Values())) sim!.SetPolicy(new(draft[0], draft[1], draft[2], draft[3], draft[4]));
         ui.Text(valid ? "次の週にもこの配分を引き継ぎます。" : "進行するには合計を10にしてください。", 55, 549, 17, Muted);
-        if (ui.Button("1週進む", 54, 590, 145, 42, true, valid)) Step(1);
-        if (ui.Button("4週進む", 209, 590, 145, 42, enabled: valid)) Step(4);
-        if (ui.Button(automatic ? "一時停止" : "自動進行", 364, 590, 182, 42, automatic, valid)) automatic = !automatic;
+        if (ui.Button("1週進む", 54, 590, 117, 42, true, valid)) { pace = Pace.Manual; Step(1); }
+        PaceButtons(180, 590, valid);
         Panel(620, 162, 630, 166);
         ui.Text(p.Name, 644, 183, p.Name.Length > 21 ? 24 : 27);
         ui.Text($"{C.Academies[p.School].Name}　{C.Organizations[p.Organization]}　{Rank(p)}", 644, 230, 18);
         ui.Text($"健康 {p.Health:0}　疲労 {p.Fatigue:0}　幸福 {p.Happiness:0}　気力 {p.Energy:0}", 644, 273, 18, Teal);
         Panel(620, 346, 630, 306);
         ui.Text("今週までの記録", 644, 369, 25);
+        if (ui.Button("手帳を読み返す", 1043, 356, 179, enabled: W.Diary.Entries.Count > 0))
+        { review = W.Diary.Entries.Count - 1; pace = Pace.Manual; }
         Rule(644, 412, 578);
-        ui.Lines(W.Journal.AsEnumerable().Reverse().Select(LogLine), 644, 430, 576, 8, ref scroll);
+        ui.Lines(W.Diary.Entries.AsEnumerable().Reverse().Select(e => $"{e.Date}　{e.Title}"), 644, 430, 576, 8, ref scroll);
     }
     static string Rank(Student s) => s.Organization == 0 ? "—" : C.Ranks[s.Rank];
     static string LogLine(LogEntry e) => e.Week == 0 ? $"入学　{e.Text}" : $"{(e.Week - 1) / 52 + 1}年{(e.Week - 1) % 52 + 1:00}週　{e.Text}";

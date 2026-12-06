@@ -1,0 +1,366 @@
+[
+  {
+    "id": "join",
+    "category": "組織",
+    "title": "名簿の空いていた行",
+    "body": "{org}の名簿に自分の名前を書いた。棚にはまだ何も入っていない、自分用の箱が一つある。",
+    "dialogue": "受付「今日から、ここに置いていいよ」",
+    "result": "最初の当番表を受け取った。",
+    "focus": 3,
+    "source": "fact",
+    "importance": 2,
+    "maxCount": 100,
+    "cast": "none"
+  },
+  {
+    "id": "resign",
+    "category": "組織",
+    "title": "空に戻す箱",
+    "body": "使っていた棚を掃除し、名札を外した。底に忘れていた最初の当番表が出てきた。",
+    "dialogue": "受付「それは持って帰っていいよ」",
+    "result": "所属を離れ、一枚だけ持ち帰った。",
+    "focus": 3,
+    "source": "fact",
+    "importance": 2,
+    "maxCount": 100,
+    "cast": "none"
+  },
+  {
+    "id": "promotion",
+    "category": "組織",
+    "title": "引き出しの合鍵",
+    "body": "{org}の引き継ぎで鍵を一本預かった。今まで開けてもらっていた引き出しを、自分の手で開ける。",
+    "dialogue": "前任者「困った時に開ける帳面は一番上だよ」",
+    "result": "新しい役職「{rank}」の仕事が始まった。",
+    "focus": 3,
+    "source": "fact",
+    "importance": 3,
+    "maxCount": 100,
+    "cast": "none"
+  },
+  {
+    "id": "minutes",
+    "category": "組織",
+    "title": "議事録の空白",
+    "body": "{org}の議事録には決定だけが残っている。{peer}と賛成できなかった理由を書く欄を作った。",
+    "dialogue": "{peer}「後で読み返す人には、迷った跡も要るよ」",
+    "result": "新しい議事録に初めて少数意見が載った。",
+    "focus": 3,
+    "when": {
+      "member": true
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    },
+    "follows": [
+      "reread"
+    ]
+  },
+  {
+    "id": "reread",
+    "category": "組織",
+    "title": "議事録を開いた後輩",
+    "body": "後輩が古い少数意見を指さした。{peer}と作った欄が、企画をやり直す理由になった。",
+    "dialogue": "後輩「今なら、この案が使えそうです」",
+    "result": "保留だった案が議題に戻った。",
+    "focus": 3,
+    "requires": "minutes",
+    "cast": "returning",
+    "when": {
+      "minYear": 2,
+      "member": true
+    },
+    "importance": 2,
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "budget",
+    "category": "組織",
+    "title": "鉛筆一本の予算",
+    "body": "{org}の予算表で鉛筆だけが足りない。{peer}と短い鉛筆を集めて補助軸を試す。",
+    "dialogue": "{peer}「買う物の前に、使える物を数えよう」",
+    "result": "不足数を確かめてから申請書を書いた。",
+    "focus": 3,
+    "when": {
+      "member": true
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "locker",
+    "category": "組織",
+    "title": "迷子の備品",
+    "body": "部室で用途の分からない金具が見つかった。捨てる箱へ入れる前に、棚の穴と照らした。",
+    "dialogue": "{peer}「これがないから、ずっと傾いてたんだ」",
+    "result": "備品棚が初めてまっすぐ立った。",
+    "focus": 3,
+    "when": {
+      "member": true
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "audit",
+    "category": "組織",
+    "title": "領収書のないお茶",
+    "body": "会計の封筒に、領収書のない茶葉代が残った。{peer}と差し入れだった日の記録を探した。",
+    "dialogue": "会計「贈り物なら、贈り物として記そう」",
+    "result": "帳簿から架空の出費が一つ消えた。",
+    "focus": 3,
+    "when": {
+      "member": true,
+      "fromWeek": 45
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "shift",
+    "category": "組織",
+    "title": "交代できる当番",
+    "body": "固定当番で帰省できない人がいる。{peer}と交代希望を匿名で集めてみた。",
+    "dialogue": "{peer}「休みたい日を先に訊こう」",
+    "result": "穴を開けずに二人の帰省が決まった。",
+    "focus": 3,
+    "when": {
+      "member": true
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "recruit",
+    "category": "組織",
+    "title": "勧誘しない説明会",
+    "body": "入会票を配らない説明会を開いた。見学だけの生徒が初めて質問をした。",
+    "dialogue": "見学生「入らなくても、もう一回来ていい？」",
+    "result": "部室の入口に見学日を書いた。",
+    "focus": 3,
+    "when": {
+      "member": true,
+      "fromWeek": 45
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "ballot",
+    "category": "組織",
+    "title": "匿名の議題箱",
+    "body": "人前で言いにくい提案のため、{org}の部屋に小箱を置いた。",
+    "dialogue": "{peer}「空っぽでも、一週間は置こう」",
+    "result": "鍵を二人で管理することになった。",
+    "focus": 3,
+    "when": {
+      "member": true
+    },
+    "cast": "colleague",
+    "importance": 2,
+    "decider": "player",
+    "options": [
+      {
+        "label": "提案箱を預かる",
+        "result": "{peer}と鍵を預かり、一週間後に開けることを決めた。",
+        "effect": {
+          "flag": "box-key",
+          "skill": 7,
+          "growth": 0.7
+        }
+      },
+      {
+        "label": "窓口で聞く",
+        "result": "箱に入れにくい相談を聞くため、部室に相談席を設けた。",
+        "effect": {
+          "skill": 6,
+          "growth": 0.7
+        }
+      }
+    ],
+    "follows": [
+      "openbox"
+    ]
+  },
+  {
+    "id": "openbox",
+    "category": "組織",
+    "title": "箱の中の要望一枚",
+    "body": "{peer}と議題箱を開けると「椅子を一脚低く」とだけ書いてあった。",
+    "dialogue": "{peer}「これなら今日変えられる」",
+    "result": "低い椅子を加え、返答を箱の横に貼った。",
+    "focus": 3,
+    "requires": "ballot",
+    "cast": "returning",
+    "importance": 2,
+    "when": {
+      "member": true,
+      "flag": "box-key",
+      "delay": 3
+    },
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "manual",
+    "category": "組織",
+    "title": "裏返しの手順書",
+    "body": "前任者の手順書を初めての人に読んでもらうと、最初の引き出しで止まった。",
+    "dialogue": "新入生「鍵がどこにあるか、書いてないです」",
+    "result": "手順のゼロ番として鍵の場所を足した。",
+    "focus": 3,
+    "when": {
+      "member": true,
+      "fromWeek": 92
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "spare",
+    "category": "組織",
+    "title": "予備日の使い方",
+    "body": "行事が晴れて、取っておいた予備日が空いた。{peer}とたまっていた修繕を一つだけ選ぶ。",
+    "dialogue": "{peer}「予定で全部埋めなくてもいい」",
+    "result": "修繕を一つ済ませ、残りの時間は休みにした。",
+    "focus": 3,
+    "when": {
+      "member": true
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "badges",
+    "category": "組織",
+    "title": "色あせた腕章",
+    "body": "活動用の腕章を洗うと文字が消えかけた。新調する前に古い布の手触りを残す案が出た。",
+    "dialogue": "{peer}「裏に小さく縫い込もう」",
+    "result": "新しい腕章が古い腕章を一片ずつ受け継いだ。",
+    "focus": 3,
+    "when": {
+      "member": true,
+      "fromWeek": 60
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "agenda",
+    "category": "組織",
+    "title": "十分早い閉会",
+    "body": "議題が予定より早く尽きた。{org}で初めて、閉会前の十分を質問だけに使った。",
+    "dialogue": "後輩「ずっと聞きたかったことが一つ」",
+    "result": "引き継ぎ事項が一行増えた。",
+    "focus": 3,
+    "when": {
+      "member": true,
+      "fromWeek": 20
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "fairtable",
+    "category": "組織",
+    "title": "隣同士の展示机",
+    "body": "展示会で机が一台足りない。{peer}が隣の組織と合同の展示を提案した。",
+    "dialogue": "{peer}「真ん中の一個だけ、一緒に作ろう」",
+    "result": "二つの組織名が一枚の札に並んだ。",
+    "focus": 3,
+    "when": {
+      "member": true,
+      "fromWeek": 60
+    },
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "handoff",
+    "category": "組織",
+    "title": "鍵を返す練習",
+    "body": "引き継ぎを前に、鍵を持たずに一日を過ごした。後任の手が止まる場所を後ろから見た。",
+    "dialogue": "後任「今日は、先に答えを言わないでください」",
+    "result": "手順書に本人が書いた追記が残った。",
+    "focus": 3,
+    "when": {
+      "minYear": 3,
+      "member": true,
+      "fromWeek": 123
+    },
+    "importance": 2,
+    "cast": "colleague",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "visitor",
+    "category": "組織",
+    "title": "部室の開放日",
+    "body": "開放日の部室で、名簿に載っていない見学生も椅子を並べていた。",
+    "dialogue": "見学生「ちょっとだけ手伝って帰ってもいいですか」",
+    "result": "所属を問わず使える当番札を一枚作った。",
+    "focus": 3,
+    "cast": "none",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "stamp",
+    "category": "組織",
+    "title": "欠けた組織印",
+    "body": "申請書の印が半分かすれる。新しい印を彫る前に、古い印影を紙に一つ残した。",
+    "dialogue": "受付「この欠け方で、うちだと分かるんだよね」",
+    "result": "二つの印影が記録帳で隣り合った。",
+    "focus": 3,
+    "when": {
+      "member": true
+    },
+    "cast": "none",
+    "effect": {
+      "skill": 7,
+      "growth": 0.18
+    }
+  }
+]

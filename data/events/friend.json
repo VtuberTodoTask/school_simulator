@@ -1,0 +1,309 @@
+[
+  {
+    "id": "meeting",
+    "category": "友情",
+    "title": "手帳の名前欄",
+    "body": "{peer}と名前を教え合った。音だけで覚えようとしたら、相手が手帳の端を指さした。",
+    "dialogue": "{peer}「こう書くんだ。次は呼んでね」",
+    "result": "相手の名前に、その人自身の字が添わった。",
+    "focus": 2,
+    "source": "fact",
+    "maxCount": 6,
+    "cooldown": 12,
+    "when": {}
+  },
+  {
+    "id": "bench",
+    "category": "友情",
+    "title": "ベンチ一人分",
+    "body": "満席の中庭で{peer}が鞄を膝へ移した。隣に座ると、先ほどまで聞こえなかった噴水の音がする。",
+    "dialogue": "{peer}「ここだけ授業の鐘が少し遠い」",
+    "result": "二人で座れる場所を一つ覚えた。",
+    "focus": 2,
+    "cast": "known",
+    "importance": 2,
+    "follows": [
+      "bench-rain"
+    ]
+  },
+  {
+    "id": "bench-rain",
+    "category": "友情",
+    "title": "雨の指定席",
+    "body": "いつものベンチが濡れている。{peer}が空っぽの傘立てをひさしの下へ引き寄せた。",
+    "dialogue": "{peer}「立ち話でも、場所はここがいい」",
+    "result": "雨の日にも待ち合わせができるようになった。",
+    "focus": 2,
+    "requires": "bench",
+    "cast": "returning",
+    "follows": [
+      "bench-name"
+    ],
+    "when": {
+      "delay": 3
+    }
+  },
+  {
+    "id": "bench-name",
+    "category": "友情",
+    "title": "ベンチの寄付札",
+    "body": "例のベンチに卒業生の寄付札を見つけた。{peer}が初めて座った日のことを覚えていた。",
+    "dialogue": "{peer}「次に座る二人にも、いい席だといいね」",
+    "result": "座面を磨き、二人で撮った写真を一枚残した。",
+    "focus": 2,
+    "requires": "bench-rain",
+    "cast": "returning",
+    "importance": 2,
+    "when": {
+      "minYear": 3,
+      "fromWeek": 135
+    }
+  },
+  {
+    "id": "notes",
+    "category": "友情",
+    "title": "欠席した日の余白",
+    "body": "{peer}が欠席した日のノートを借りにきた。板書の横にある落書きまで見られてしまう。",
+    "dialogue": "{peer}「先生が笑ったの、ここだったのか」",
+    "result": "余白も含めた一日を渡した。",
+    "focus": 2,
+    "follows": [
+      "return-notes"
+    ],
+    "when": {}
+  },
+  {
+    "id": "return-notes",
+    "category": "友情",
+    "title": "借りた頁の返礼",
+    "body": "{peer}がノートを返し、紙に包んだ押し葉を差し出した。なくした頁番号にぴたりと合う。",
+    "dialogue": "{peer}「あの日の余白、返しにきた」",
+    "result": "押し葉が次の授業のしおりになった。",
+    "focus": 2,
+    "requires": "notes",
+    "cast": "returning",
+    "effect": {
+      "trust": 1
+    },
+    "when": {
+      "fromWeek": 60
+    }
+  },
+  {
+    "id": "duet",
+    "category": "友情",
+    "title": "机上の二重奏",
+    "body": "机を片付ける音が重なり、{peer}が鉛筆で拍を刻み始めた。",
+    "dialogue": "{peer}「いまの音、もう一度できる？」",
+    "result": "二人だけが知っている四拍の合図ができた。",
+    "focus": 2,
+    "follows": [
+      "knock"
+    ],
+    "when": {}
+  },
+  {
+    "id": "knock",
+    "category": "友情",
+    "title": "扉越しの四拍",
+    "body": "人混みで姿を見失ったとき、例の四拍が扉の向こうから鳴った。",
+    "dialogue": "{peer}「聞こえた？　これなら声を張らなくていい」",
+    "result": "四拍を返すと、扉の向こうで笑い声がした。",
+    "focus": 2,
+    "requires": "duet",
+    "cast": "returning",
+    "when": {
+      "delay": 3
+    }
+  },
+  {
+    "id": "portrait",
+    "category": "友情",
+    "title": "一分の似顔絵",
+    "body": "待ち時間が一分ある。{peer}と互いの顔を見ずに描いて、同時に紙を返した。",
+    "dialogue": "{peer}「私って、そんなに眉毛で話してる？」",
+    "result": "似ていない二枚に日付を入れた。",
+    "focus": 2,
+    "when": {
+      "throughWeek": 92
+    }
+  },
+  {
+    "id": "errand",
+    "category": "友情",
+    "title": "ふたり分の伝言",
+    "body": "放送が途切れ、{peer}と廊下の両側に伝言を運んだ。最後の教室で同じ文を言えるか確かめ合う。",
+    "dialogue": "{peer}「大事なところ、一字も違わなかった」",
+    "result": "聞き間違いのない集合場所が行き渡った。",
+    "focus": 2
+  },
+  {
+    "id": "thermos",
+    "category": "友情",
+    "title": "水筒のふたの杯",
+    "body": "寒い帰り道に{peer}が水筒のふたを差し出した。湯気で相手の眼鏡まで曇る。",
+    "dialogue": "{peer}「熱いから一口ずつね」",
+    "result": "二人とも少しだけ歩く速度を落とした。",
+    "focus": 2
+  },
+  {
+    "id": "relayletter",
+    "category": "友情",
+    "title": "交替で書く一行",
+    "body": "白い紙に{peer}が一行だけ物語を書いた。次の行はあなたの番だ。",
+    "dialogue": "{peer}「結末を先に決めるのは禁止」",
+    "result": "放課後ごとに回す物語が始まった。",
+    "focus": 2,
+    "importance": 2,
+    "decider": "player",
+    "options": [
+      {
+        "label": "続きを書く",
+        "result": "書き出しを受け取り、次の放課後に回す約束をした。",
+        "effect": {
+          "flag": "story-sheet",
+          "trust": 1
+        }
+      },
+      {
+        "label": "挿絵を添える",
+        "result": "物語の最初の扉絵を描いて渡した。続きは相手の作品に任せた。",
+        "effect": {
+          "skill": 2,
+          "growth": 0.8
+        }
+      }
+    ],
+    "follows": [
+      "finishletter"
+    ]
+  },
+  {
+    "id": "finishletter",
+    "category": "友情",
+    "title": "最後の一行の作者",
+    "body": "回していた物語の紙が最後の行に届いた。{peer}が鉛筆を二人の間に置く。",
+    "dialogue": "{peer}「最後だけは声に出して決めよう」",
+    "result": "物語の末尾に二人の署名が並んだ。",
+    "focus": 2,
+    "requires": "relayletter",
+    "cast": "returning",
+    "importance": 2,
+    "when": {
+      "flag": "story-sheet"
+    }
+  },
+  {
+    "id": "favor",
+    "category": "友情",
+    "title": "頼り方の練習",
+    "body": "荷物をいくつも抱えた{peer}が階段の前で立ち止まった。差し出した手を見て、一瞬考えている。",
+    "dialogue": "{peer}「手伝ってもらってもいいかな」",
+    "result": "頼みを引き受けると、残りを持つ肩が軽く見えた。",
+    "focus": 2,
+    "importance": 2,
+    "decider": "peer",
+    "options": [
+      {
+        "label": "荷物を預ける",
+        "result": "{peer}が一番重い包みを手渡した。二人で階段を上がった。",
+        "effect": {
+          "trust": 1
+        },
+        "trait": "social"
+      },
+      {
+        "label": "道案内を頼む",
+        "result": "包みは自分で持ち、先に扉を開けてほしいと{peer}が頼んだ。",
+        "effect": {
+          "happiness": 1
+        },
+        "trait": "discipline"
+      }
+    ]
+  },
+  {
+    "id": "photo",
+    "category": "友情",
+    "title": "集合写真の外側",
+    "body": "写真に入らない撮影係の{peer}に気づいた。窓の反射に二人とも写る位置を探した。",
+    "dialogue": "{peer}「いた。ガラスの端っこ！」",
+    "result": "誰も欠けていない一枚が残った。",
+    "focus": 2
+  },
+  {
+    "id": "border",
+    "category": "友情",
+    "title": "他校への絵はがき",
+    "body": "{peer}が他校の食堂を知りたがる。二人で白紙のはがきに質問と自校の献立を描いた。",
+    "dialogue": "{peer}「おかずの絵だけで通じるかな」",
+    "result": "交流箱に、湯気の絵を描いたはがきを入れた。",
+    "focus": 2,
+    "follows": [
+      "border-reply"
+    ],
+    "when": {
+      "fromWeek": 20
+    }
+  },
+  {
+    "id": "border-reply",
+    "category": "友情",
+    "title": "絵で届いた献立",
+    "body": "交流箱に、鍋のふただけを描いた返事が届いた。{peer}が裏をめくると、中身の絵がある。",
+    "dialogue": "{peer}「ふたを開けさせたかったんだね」",
+    "result": "二枚を重ねて食堂に掲示した。",
+    "focus": 2,
+    "requires": "border",
+    "cast": "returning"
+  },
+  {
+    "id": "quiethelp",
+    "category": "友情",
+    "title": "話さない相談役",
+    "body": "{peer}が空の教室に椅子を二つ出した。何を話すべきか迷っているうちに夕日が動く。",
+    "dialogue": "{peer}「言葉になったところだけでいいよ」",
+    "result": "最後に一つだけ、気になっていたことを口にした。",
+    "focus": 2,
+    "cast": "known",
+    "effect": {
+      "trust": 1
+    },
+    "when": {
+      "fromWeek": 92
+    }
+  },
+  {
+    "id": "promise",
+    "category": "友情",
+    "title": "卒業後の集合時刻",
+    "body": "進路票を出した帰り、{peer}と駅の時計を見上げた。",
+    "dialogue": "{peer}「来年、ここで待つなら何時がいい？」",
+    "result": "手帳の翌年の欄に、小さな丸が付いた。",
+    "focus": 2,
+    "when": {
+      "minYear": 3,
+      "fromWeek": 128
+    },
+    "cast": "known",
+    "importance": 2,
+    "follows": [
+      "address"
+    ]
+  },
+  {
+    "id": "address",
+    "category": "友情",
+    "title": "宛先の交換",
+    "body": "{peer}が卒業後の連絡先を細長い紙に書いた。折り返すと、封筒の形になる。",
+    "dialogue": "{peer}「待ち合わせに遅れたら、まずここに」",
+    "result": "時刻を書いた頁に封筒を貼った。",
+    "focus": 2,
+    "requires": "promise",
+    "cast": "returning",
+    "importance": 2,
+    "when": {
+      "delay": 4
+    }
+  }
+]

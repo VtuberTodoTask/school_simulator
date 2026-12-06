@@ -87,14 +87,16 @@ public record BattleRequest(int Week, bool Match, ulong MapSeed, int[][] Teams, 
 public record Performance(int Student, Strategy Used, bool Followed, double Points, int Recovery, double TrustGain);
 public record BattleResult(BattleRequest Request, int Winner, List<Performance> Performances);
 public record Choice(string Kind, string Text, string[] Options);
-public enum WeekPhase { Start, Battle, Story, Finish }
+public enum WeekPhase { Start, Battle, Story, Finish, Events }
 public record LifeRecord(string Key, int Seed, string Name, string School, int Weeks, string Role,
     string Organization, string Rank, string Friends, string Partner, string World, string Ending,
-    double[] InitialSkills, double[] FinalSkills, List<LogEntry> Events, string InitialConditions, List<RoleEntry> Roles);
+    double[] InitialSkills, double[] FinalSkills, List<LogEntry> Events, string InitialConditions, List<RoleEntry> Roles,
+    List<Experience>? Memories = null);
 
 public sealed class WorldState
 {
-    public int SchemaVersion { get; set; } = 1;
+    public int SchemaVersion { get; set; } = 2;
+    public Diary Diary { get; set; } = new();
     public int Seed { get; set; }
     public RandomStream Random { get; set; } = new();
     public int Weeks { get; set; }

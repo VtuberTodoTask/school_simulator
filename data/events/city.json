@@ -1,0 +1,260 @@
+[
+  {
+    "id": "bridge",
+    "category": "学園社会",
+    "title": "橋を渡る順番",
+    "body": "両校の通学時間が重なり、細い橋の中央で列が止まった。門番が二つの校章を裏表に描いた札を出す。",
+    "dialogue": "門番「表の間はこちら、裏になったら向こうだよ」",
+    "result": "朝の橋で交互通行が始まった。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    },
+    "follows": [
+      "bridgepoll"
+    ]
+  },
+  {
+    "id": "bridgepoll",
+    "category": "学園社会",
+    "title": "橋の札の投書",
+    "body": "橋の交互通行で、足の遅い人が取り残されるという投書があった。最後尾から渡って時間を測った。",
+    "dialogue": "門番「札を返すのは、最後の一人が着いてからだ」",
+    "result": "時間制を、人を確かめる仕組みに変えた。",
+    "focus": -1,
+    "requires": "bridge",
+    "when": {
+      "minYear": 2
+    },
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "tokens",
+    "category": "学園社会",
+    "title": "二種類の食券",
+    "body": "交流日の食堂で他校の食券が使えない。列の先頭で係が臨時の引換印を作った。",
+    "dialogue": "会計「払い方で昼休みをなくさないように」",
+    "result": "初めて、両校の食券が同じ鍋に並んだ。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "menuwords",
+    "category": "学園社会",
+    "title": "同じ料理の別の名",
+    "body": "他校からの献立表を、料理名だけで訳すと違うものになる。材料の絵を添えて掲示した。",
+    "dialogue": "来訪生「この名前で、うちにもあるよ」",
+    "result": "同じ料理の札に二つの呼び名が載った。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "council",
+    "category": "学園社会",
+    "title": "傍聴席の一枚目",
+    "body": "公開評議会を傍聴した。議長席より、書記が何度も発言を確かめる姿が印象に残った。",
+    "dialogue": "書記「決まったように書くと、本当に決まってしまいます」",
+    "result": "決議と提案の違いを手帳に書いた。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "petition",
+    "category": "学園社会",
+    "title": "署名する前の一行",
+    "body": "水場の増設を求める署名が回ってきた。設置場所がまだ空欄なので、提案者に地図を頼んだ。",
+    "dialogue": "提案者「場所まで一緒に考えてくれますか」",
+    "result": "地図の付いた署名紙が回り始めた。",
+    "focus": -1,
+    "cast": "none",
+    "importance": 2,
+    "decider": "player",
+    "options": [
+      {
+        "label": "現地を測る",
+        "result": "通路幅を測って設置案を添えた。署名集めが始まった。",
+        "effect": {
+          "flag": "tap-plan",
+          "skill": 2,
+          "growth": 0.6
+        }
+      },
+      {
+        "label": "利用者を訪ねる",
+        "result": "使いにくい理由を聞き、要望書に声を載せた。",
+        "effect": {
+          "flag": "tap-plan",
+          "skill": 6,
+          "growth": 0.6
+        }
+      }
+    ],
+    "follows": [
+      "tap"
+    ]
+  },
+  {
+    "id": "tap",
+    "category": "学園社会",
+    "title": "蛇口の高さ",
+    "body": "署名で増えた水場に最初の水が通った。二種類の高さの蛇口に、小さな紙コップが並んでいる。",
+    "dialogue": "利用生「ここなら自分で届く」",
+    "result": "署名紙の写しを完成報告の横に貼った。",
+    "focus": -1,
+    "requires": "petition",
+    "importance": 2,
+    "cast": "none",
+    "when": {
+      "flag": "tap-plan",
+      "fromWeek": 75
+    },
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "trade",
+    "category": "学園社会",
+    "title": "荷車の空の帰り道",
+    "body": "教材を届けた荷車が空で戻ると知った。相手校に返す図書を載せられないか尋ねた。",
+    "dialogue": "配達係「帰り道にも仕事ができたね」",
+    "result": "初めて復路の荷札に図書室の名が入った。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 60
+    }
+  },
+  {
+    "id": "currency",
+    "category": "学園社会",
+    "title": "購買の端数箱",
+    "body": "両校の引換券で端数が合わず、帳簿に小さな差がたまる。係が紙片を一枚ずつ数え直した。",
+    "dialogue": "購買係「小さい差も誰かのお昼代だからね」",
+    "result": "端数を翌日に持ち越せる箱ができた。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "broadcast",
+    "category": "学園社会",
+    "title": "校境の放送音量",
+    "body": "境界の寮では朝の放送が二校ぶん重なる。双方の放送係が窓辺に並んで耳を澄ませた。",
+    "dialogue": "放送係「一分ずらせば、両方聞こえる」",
+    "result": "翌朝、境界に二つの挨拶が順番に届いた。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "patrol",
+    "category": "学園社会",
+    "title": "落とし物の窓口",
+    "body": "校境で拾った手袋を渡すと、どちらの学園でも受け付ける新しい台帳が出てきた。",
+    "dialogue": "風紀委員「持ち主に国境は聞けませんから」",
+    "result": "左右別の学園で届いた手袋が一組になった。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "translation",
+    "category": "学園社会",
+    "title": "校則の小さな訳注",
+    "body": "交流生が「上履き必須」で困っていた。入口に、貸し靴の場所も二校の言葉で添えた。",
+    "dialogue": "交流生「禁止の文より、借り方が知りたかった」",
+    "result": "次の来訪者は掲示だけで靴を借りられた。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 75
+    }
+  },
+  {
+    "id": "press",
+    "category": "学園社会",
+    "title": "記事の右下の訂正欄",
+    "body": "学園紙の刷り直しを手伝った。間違った号も残すのかと尋ねると、編集員が訂正欄を見せた。",
+    "dialogue": "編集員「直した日も、ニュースの一部なんだ」",
+    "result": "二つの版に同じ整理番号が付いた。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  },
+  {
+    "id": "survey",
+    "category": "学園社会",
+    "title": "地図に載らない店",
+    "body": "自治学園の案内図から、間借りの売店だけ抜けている。営業日を書いた差し込み紙を作った。",
+    "dialogue": "店主「月曜だけでも、ここにいるからね」",
+    "result": "週一日の居場所が地図に加わった。",
+    "focus": -1,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    },
+    "when": {
+      "fromWeek": 45
+    }
+  },
+  {
+    "id": "treaty",
+    "category": "学園社会",
+    "title": "調印式の椅子",
+    "body": "両校の貸出協定が結ばれる。片付け係の手で二校の椅子が同じ向きに重なった。",
+    "dialogue": "司会「来週から、借りる人がこの続きを作ります」",
+    "result": "新しい貸出票が両校の図書室に届いた。",
+    "focus": -1,
+    "when": {
+      "minYear": 3,
+      "fromWeek": 123
+    },
+    "importance": 2,
+    "cast": "none",
+    "effect": {
+      "skill": 6,
+      "growth": 0.18
+    }
+  }
+]

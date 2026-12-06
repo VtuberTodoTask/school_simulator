@@ -1,0 +1,412 @@
+[
+  {
+    "id": "door",
+    "category": "日常",
+    "title": "片方だけの上履き",
+    "body": "{school}の玄関で、右足に左の上履きを履きかけた。隣の{peer}も、校舎案内を逆さに持っている。",
+    "dialogue": "{peer}「二人で迷えば、どっちかは道を覚えるよ」",
+    "result": "手帳の見返しに、二人で教室までの矢印を描いた。",
+    "focus": 4,
+    "source": "fact",
+    "importance": 2,
+    "follows": [
+      "map"
+    ]
+  },
+  {
+    "id": "map",
+    "category": "日常",
+    "title": "地図にない渡り廊下",
+    "body": "{peer}が入学の日の地図を借りにきた。雨に濡れない道を、青鉛筆で描き足したいという。",
+    "dialogue": "{peer}「ここ、屋根が一枚だけ足りないんだ」",
+    "result": "小さな傘の印が、二人の地図に増えた。",
+    "focus": 4,
+    "requires": "door",
+    "cast": "returning",
+    "follows": [
+      "guide"
+    ],
+    "when": {
+      "throughWeek": 38
+    }
+  },
+  {
+    "id": "guide",
+    "category": "日常",
+    "title": "地図の次の持ち主",
+    "body": "玄関で新入生が案内板を見上げている。{peer}が例の地図を開き、あなたに青鉛筆を渡した。",
+    "dialogue": "{peer}「今年の近道は、この子たちに描いてもらおう」",
+    "result": "地図を一枚写し、新入生の手に渡した。",
+    "focus": 4,
+    "requires": "map",
+    "cast": "returning",
+    "when": {
+      "minYear": 2,
+      "fromWeek": 56
+    },
+    "importance": 2
+  },
+  {
+    "id": "radio",
+    "category": "日常",
+    "title": "消灯前の三分間",
+    "body": "寮の放送室で試験放送の原稿が余った。{peer}が小さなマイクを窓辺へ向ける。",
+    "dialogue": "{peer}「今の雨音、原稿よりいいかも」",
+    "result": "三分だけ、雨の音を流した。",
+    "focus": 4,
+    "importance": 2,
+    "decider": "player",
+    "options": [
+      {
+        "label": "雨音を録る",
+        "result": "窓の外へマイクを向けた。三分間の雨音がテープに残った。",
+        "effect": {
+          "flag": "rain-tape",
+          "skill": 2,
+          "growth": 0.45
+        }
+      },
+      {
+        "label": "生で流す",
+        "result": "録音機を止め、今降っている雨を談話室へ届けた。",
+        "effect": {
+          "flag": "live-air",
+          "happiness": 2
+        }
+      }
+    ],
+    "follows": [
+      "request"
+    ],
+    "when": {}
+  },
+  {
+    "id": "request",
+    "category": "日常",
+    "title": "宛名のないリクエスト",
+    "body": "放送室の扉に「あの雨をもう一度」と書いた紙が挟まっていた。{peer}は窓の外の快晴を指さす。",
+    "dialogue": "{peer}「今日は中庭の音を返事にしよう」",
+    "result": "二人で中庭の鳥を録り、投書への返事を読んだ。",
+    "focus": 4,
+    "requires": "radio",
+    "cast": "returning",
+    "when": {
+      "flag": "rain-tape"
+    },
+    "follows": [
+      "archive"
+    ]
+  },
+  {
+    "id": "archive",
+    "category": "日常",
+    "title": "消す前のテープ",
+    "body": "寮の棚が満杯になった。{peer}が、あの雨の日の録音に消去予定の札を見つけた。",
+    "dialogue": "{peer}「先に一回、みんなで聴かない？」",
+    "result": "夕食後の談話室に、あの日の雨が戻ってきた。",
+    "focus": 4,
+    "requires": "request",
+    "cast": "returning",
+    "when": {
+      "minYear": 3,
+      "fromWeek": 135,
+      "delay": 10
+    },
+    "importance": 2
+  },
+  {
+    "id": "herb",
+    "category": "日常",
+    "title": "窓辺のひび割れた鉢",
+    "body": "窓枠に土がこぼれている。{peer}と底を押さえながら、香草を空き缶へ移した。",
+    "dialogue": "{peer}「葉っぱ、一枚だけ元気だね」",
+    "result": "缶の横に水やり当番の紙を貼った。",
+    "focus": 4,
+    "follows": [
+      "tea"
+    ],
+    "when": {}
+  },
+  {
+    "id": "tea",
+    "category": "日常",
+    "title": "窓辺から一杯分",
+    "body": "あの空き缶から葉があふれている。{peer}がカップを二つ、窓辺に並べた。",
+    "dialogue": "{peer}「一杯ぶん、育ったね」",
+    "result": "香草茶を分け、余った葉を食堂へ届けた。",
+    "focus": 4,
+    "requires": "herb",
+    "cast": "returning",
+    "when": {
+      "delay": 3
+    }
+  },
+  {
+    "id": "bread",
+    "category": "日常",
+    "title": "端っこのパン",
+    "body": "食堂が閉まる直前、調理員がパンの耳を紙袋いっぱいにくれた。",
+    "dialogue": "調理員「かりっとしたところは、今日の当番の特権だよ」",
+    "result": "夕方の談話室に、小さなおやつの山ができた。",
+    "focus": 4,
+    "cast": "none",
+    "follows": [
+      "recipe"
+    ]
+  },
+  {
+    "id": "recipe",
+    "category": "日常",
+    "title": "紙袋の裏のレシピ",
+    "body": "パンの耳をどう焼いたのか聞かれた。あなたは空になったあの袋を裏返した。",
+    "dialogue": "当番「分量は？」「耳、一袋ぶん」",
+    "result": "おおまかなレシピが食堂の壁に貼られた。",
+    "focus": 4,
+    "requires": "bread",
+    "cast": "none"
+  },
+  {
+    "id": "laundry",
+    "category": "日常",
+    "title": "同じ色の洗濯袋",
+    "body": "物干し場に同じ青い袋が二つある。{peer}と一枚ずつ刺繍を確かめた。",
+    "dialogue": "{peer}「名前が洗濯で消えるとは思わなかった」",
+    "result": "二人の袋の持ち手に、違う結び目を作った。",
+    "focus": 4,
+    "when": {
+      "throughWeek": 92
+    }
+  },
+  {
+    "id": "clock",
+    "category": "日常",
+    "title": "五分早い柱時計",
+    "body": "いつも早く鳴る寮の時計を、管理人と椅子に乗って直した。",
+    "dialogue": "管理人「明日の朝は、五分だけゆっくりしていい」",
+    "result": "鐘と窓の外の時計がぴたりと重なった。",
+    "focus": 4,
+    "cast": "none",
+    "when": {
+      "fromWeek": 111
+    }
+  },
+  {
+    "id": "parcel",
+    "category": "日常",
+    "title": "寮番号の消えた小包",
+    "body": "雨で宛名の半分が消えた。{peer}と差出人の描いた魚の絵を手がかりに廊下を回る。",
+    "dialogue": "受取人「この下手な魚、うちの兄です」",
+    "result": "無事に届いた箱から干し果物を一つもらった。",
+    "focus": 4,
+    "when": {
+      "throughWeek": 92
+    }
+  },
+  {
+    "id": "tram",
+    "category": "日常",
+    "title": "終点までの切符",
+    "body": "帰りの車庫行き電車で目を覚ました。車掌が折り返しの停留所まで歩く道を教えてくれた。",
+    "dialogue": "車掌「学園の裏門は、朝と夕方で違う顔をするよ」",
+    "result": "夕焼けの裏門を手帳に描いた。",
+    "focus": 4,
+    "cast": "none"
+  },
+  {
+    "id": "button",
+    "category": "日常",
+    "title": "制服の予備ボタン",
+    "body": "裁縫箱を開けたら、学園の異なるボタンがいくつも入っていた。",
+    "dialogue": "寮監「去年ここで直していった子たちのだよ」",
+    "result": "自分のボタンを縫い直し、糸を次の人へ残した。",
+    "focus": 4,
+    "cast": "none"
+  },
+  {
+    "id": "lunch",
+    "category": "日常",
+    "title": "弁当箱の仕切り",
+    "body": "{peer}の弁当が鞄の中で片側に寄った。ふたを皿にして二人で盛り直す。",
+    "dialogue": "{peer}「崩れると、何が入ってたかよく分かる」",
+    "result": "昼休みの終わりまで、互いの家の味を話した。",
+    "focus": 4
+  },
+  {
+    "id": "sky",
+    "category": "日常",
+    "title": "屋上の物差し",
+    "body": "日没の位置が昨日と違う、と{peer}が柵に洗濯ばさみを留めた。",
+    "dialogue": "{peer}「来月も、ここで確かめよう」",
+    "result": "柵に日付を結び、日没の位置を写した。",
+    "focus": 4,
+    "follows": [
+      "sunset"
+    ],
+    "when": {
+      "throughWeek": 104
+    }
+  },
+  {
+    "id": "sunset",
+    "category": "日常",
+    "title": "洗濯ばさみ一つ分の季節",
+    "body": "前に付けた印から太陽がずいぶん離れていた。{peer}が古い印を外さず隣へ増やす。",
+    "dialogue": "{peer}「季節って目盛りになるんだ」",
+    "result": "夕空の記録を一枚にまとめた。",
+    "focus": 4,
+    "requires": "sky",
+    "cast": "returning",
+    "when": {
+      "minYear": 2,
+      "delay": 12
+    }
+  },
+  {
+    "id": "socks",
+    "category": "日常",
+    "title": "片方靴下の市",
+    "body": "談話室に片方ずつの靴下が並んでいる。持ち主同士が左右を並べて探していた。",
+    "dialogue": "寮長「柄が似てるだけなら取り違えだぞ」",
+    "result": "三組が元に戻り、残った一枚は人形になった。",
+    "focus": 4,
+    "chance": 0.35,
+    "cast": "none"
+  },
+  {
+    "id": "book",
+    "category": "日常",
+    "title": "途中から始まる本",
+    "body": "古本棚で最初の数頁が抜けた小説を見つけた。{peer}が冒頭を勝手に想像して読む。",
+    "dialogue": "{peer}「この人はきっと、逃げてきたパン屋だ」",
+    "result": "別々の書き出しをしおりにして挟んだ。",
+    "focus": 4,
+    "follows": [
+      "author"
+    ]
+  },
+  {
+    "id": "author",
+    "category": "日常",
+    "title": "作者からの赤字",
+    "body": "例の古本に新しいしおりがある。図書係が本物の書き出しを書き写してくれた。",
+    "dialogue": "{peer}「パン屋より、もっと変な始まりだった」",
+    "result": "三つの書き出しが同じ本に収まった。",
+    "focus": 4,
+    "requires": "book",
+    "cast": "returning"
+  },
+  {
+    "id": "silence",
+    "category": "日常",
+    "title": "静かな卓",
+    "body": "食堂の隅に「今日は静かに食べたい人の席」とある。疲れた顔が次々に腰掛ける。",
+    "dialogue": "調理員「おかわりは、指で丸を作ってね」",
+    "result": "昼休みを一度も急かされずに終えた。",
+    "focus": 4,
+    "cast": "none",
+    "when": {
+      "fromWeek": 60
+    }
+  },
+  {
+    "id": "kite",
+    "category": "日常",
+    "title": "糸のない凧",
+    "body": "倉庫の凧を{peer}と窓辺に飾った。破れた尾だけが風で揺れる。",
+    "dialogue": "{peer}「飛ばさなくても風向きは分かるね」",
+    "result": "寮の窓に、小さな風見ができた。",
+    "focus": 4,
+    "chance": 0.35
+  },
+  {
+    "id": "bath",
+    "category": "日常",
+    "title": "風呂当番の温度計",
+    "body": "湯温計の目盛りがかすれている。寮監と湯を測り直して線を引いた。",
+    "dialogue": "寮監「熱いのが好きな人ばかりじゃないからね」",
+    "result": "ぬるめの浴槽に新しい印が付いた。",
+    "focus": 4,
+    "cast": "none",
+    "when": {
+      "fromWeek": 20
+    }
+  },
+  {
+    "id": "lantern",
+    "category": "日常",
+    "title": "停電の影絵",
+    "body": "消えた談話室で、{peer}が灯りを壁に向けた。指の影に遅れて笑い声が広がる。",
+    "dialogue": "{peer}「耳が三つあるウサギでもいい？」",
+    "result": "明かりが戻った後も、一匹分だけ続きを演じた。",
+    "focus": 4
+  },
+  {
+    "id": "tray",
+    "category": "日常",
+    "title": "盆を持つ手",
+    "body": "食堂の返却口で皿の山が傾いた。{peer}が反対側から盆を差し入れる。",
+    "dialogue": "{peer}「せーので置こう」",
+    "result": "一枚も割れず、二人で大きく息を吐いた。",
+    "focus": 4
+  },
+  {
+    "id": "letter",
+    "category": "日常",
+    "title": "未来宛ての封筒",
+    "body": "机の奥から白紙の封筒が出てきた。今の自分が忘れそうなことを一つだけ書いた。",
+    "dialogue": "「いつか、この字を読んで笑えますように」",
+    "result": "封筒を手帳の最後の頁に挟んだ。",
+    "focus": 4,
+    "effect": {
+      "flag": "sealed"
+    },
+    "importance": 2,
+    "cast": "none",
+    "follows": [
+      "openletter"
+    ]
+  },
+  {
+    "id": "openletter",
+    "category": "日常",
+    "title": "昔の自分の字",
+    "body": "手帳の最後で封筒の角が指に当たった。あの日よく使っていた言い回しが、もう懐かしい。",
+    "dialogue": "「こんなこと、心配してたんだ」",
+    "result": "封筒の余白に、今の自分から返事を書いた。",
+    "focus": 4,
+    "requires": "letter",
+    "cast": "none",
+    "when": {
+      "minYear": 3,
+      "flag": "sealed",
+      "fromWeek": 135
+    },
+    "importance": 2
+  },
+  {
+    "id": "tiles",
+    "category": "日常",
+    "title": "欠けたタイルの鯨",
+    "body": "廊下の補修で床に青いタイルが一枚増えた。{peer}は欠け目が鯨の尾に見えるという。",
+    "dialogue": "{peer}「踏まないように泳がせよう」",
+    "result": "廊下を曲がるたびに見るものが増えた。",
+    "focus": 4,
+    "chance": 0.35
+  },
+  {
+    "id": "lastkey",
+    "category": "日常",
+    "title": "鍵箱の最後の音",
+    "body": "教室を閉めると、いつもの椅子のきしみが妙によく響いた。最後の当番印を押す。",
+    "dialogue": "用務員「三年間、お疲れさま」",
+    "result": "鍵を返し、空になったポケットを一度たたいた。",
+    "focus": 4,
+    "when": {
+      "minYear": 3,
+      "week": 155
+    },
+    "cast": "none",
+    "source": "calendar",
+    "importance": 3
+  }
+]

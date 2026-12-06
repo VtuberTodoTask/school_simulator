@@ -87,10 +87,13 @@ public sealed partial class Simulation
         ChangeFeelings(b, a, ba, week);
         bool observed = a.Id == World.PlayerId || b.Id == World.PlayerId;
         string peer = a.Id == World.PlayerId ? b.Name : a.Name;
+        Student other = a.Id == World.PlayerId ? b : a;
+        if (observed && ab.Meetings == 1 && week > 0) Observe("meeting", other);
         if (observed && ab.Meetings == 1 && week > 0) World.SocialLog($"{peer}と初めて言葉を交わした。");
         if (a.Partner == b.Id && R.Chance(Rules.BreakupChance * (1 + ab.Dislike / 30)))
         {
             a.Partner = b.Partner = null;
+            if (observed) Observe("parting", other);
             if (observed) World.SocialLog($"{peer}と話し合い、交際を終えた。");
         }
         else if (a.Partner == null && b.Partner == null && ab.Love >= Rules.DatingThreshold &&
@@ -99,6 +102,7 @@ public sealed partial class Simulation
             a.Partner = b.Id;
             b.Partner = a.Id;
             a.EverDated = b.EverDated = true;
+            if (observed) Observe("together", other);
             if (observed) World.SocialLog($"{peer}と気持ちが通じ、交際を始めた。");
         }
         if (a.Organization == 0 && a.School == b.School && b.Organization != 0 &&
@@ -131,6 +135,7 @@ public sealed partial class Simulation
         s.Rank = 0;
         s.Service = 0;
         World.MembershipHistory.Add(new(World.Weeks + 1, s.Id, kind, 0));
+        if (s.Id == World.PlayerId && World.InitialConditions.Length > 0) Observe(kind == 0 ? "resign" : "join");
         if (s.Id == World.PlayerId) World.Log(kind == 0 ? "所属組織を離れた。" : $"{Campus.Organizations[kind]}に加入した。");
     }
 
@@ -151,6 +156,7 @@ public sealed partial class Simulation
         {
             s.Rank = next;
             World.MembershipHistory.Add(new(World.Weeks + 1, s.Id, s.Organization, next));
+            if (s.Id == World.PlayerId) Observe("promotion");
             if (s.Id == World.PlayerId) World.Log($"{Campus.Organizations[s.Organization]}の{Campus.Ranks[next]}に昇進した。");
         }
     }

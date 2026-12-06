@@ -25,12 +25,22 @@ public sealed class Storage(string? root = null)
     {
         using var file = File.OpenRead(SavePath);
         using var doc = JsonDocument.Parse(file);
-        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() != 1)
+        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() is not (1 or 2))
             throw new InvalidDataException("未対応のセーブ形式です。");
         var w = doc.Deserialize<WorldState>(Catalog.Json) ?? throw new InvalidDataException("セーブが空です。");
         if (w.Weeks is < 0 or > 156 || w.PlayerId < 0 || w.PlayerId >= w.Students.Count ||
             w.Students.Where((s, i) => s.Id != i || !s.Policy.Valid()).Any() ||
             !Catalog.Scenarios.Any(s => s.Id == w.Story.Id)) throw new InvalidDataException("セーブの内容が不正です。");
+        if (version.GetInt32() == 1)
+        {
+            w.SchemaVersion = 2;
+            w.Diary.Random.State = unchecked((ulong)(long)w.Seed) ^ 0xe4a73c1567UL;
+            w.Story.Stage = w.Definition.Nodes.Count(n => n.Week <= w.Weeks ||
+                w.Story.History.Any(h => h.Week == n.Week));
+        }
+        if (w.Diary.ReadCount < 0 || w.Diary.ReadCount > w.Diary.Entries.Count ||
+            (w.Diary.Awaiting is int i && (i < w.Diary.ReadCount || i >= w.Diary.Entries.Count)))
+            throw new InvalidDataException("手帳の閲覧位置が不正です。");
         return new(w);
     }
     public void Archive(LifeRecord record)
