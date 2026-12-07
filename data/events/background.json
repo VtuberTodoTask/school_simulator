@@ -1,0 +1,124 @@
+[
+  {
+    "id": "repair-card",
+    "category": "日常",
+    "title": "修理台の受付票",
+    "body": "壊れた卓上時計を前に、{peer}がねじを封筒に分けていた。家の作業台で見た受付票を思い出す。",
+    "dialogue": "{peer}「直した後のことまで、書いておこうか」",
+    "result": "二人で持ち主に渡す作業記録を作った。",
+    "when": {
+      "origin": "engineer"
+    },
+    "focus": 0,
+    "effect": {
+      "skill": 2,
+      "growth": 0.8,
+      "order": 1
+    }
+  },
+  {
+    "id": "margin-ledger",
+    "category": "学業",
+    "title": "観察帳の訂正欄",
+    "body": "日照時間の表を見比べるうち、同じ数字が二段続くことに気づいた。隣の{peer}に原票を渡す。",
+    "dialogue": "{peer}「見直す欄があって助かったね」",
+    "result": "共同提出の表に訂正の経緯を添えた。",
+    "when": {
+      "trait": "観察眼",
+      "minOrder": 0
+    },
+    "focus": 0,
+    "effect": {
+      "trust": 1,
+      "order": 1
+    }
+  },
+  {
+    "id": "returned-scarf",
+    "category": "友情",
+    "title": "雨のちの忘れ物",
+    "body": "急な夕立のあと、図書室に残った{peer}が濡れたスカーフを乾かしている。持ち主を探すのに付き合った。",
+    "dialogue": "{peer}「一緒なら、次のバスまでに届けられそう」",
+    "result": "バス停で持ち主に手渡した。",
+    "when": {
+      "minGood": 12
+    },
+    "focus": 2,
+    "effect": {
+      "trust": 1,
+      "good": 1
+    }
+  },
+  {
+    "id": "familiar-tune",
+    "category": "日常",
+    "title": "鼻歌の続き",
+    "body": "放課後の廊下で、初めて聞くはずの旋律の続きを口ずさんだ。{peer}は音楽室にも同じ譜面があると言う。",
+    "dialogue": "{peer}「曲名、一緒に調べてみる？」",
+    "result": "曲名と日付だけを手帳に残した。",
+    "when": {
+      "birth": "sealed"
+    },
+    "focus": 4,
+    "effect": {
+      "happiness": 1
+    }
+  },
+  {
+    "id": "photo-sleeve",
+    "category": "日常",
+    "title": "写真の裏書き",
+    "body": "持参した古い写真に、知らない町の名があった。放課後、{peer}と地図を広げた。",
+    "dialogue": "{peer}「思い出したところから書けばいいよ」",
+    "result": "古い町名に小さな付箋を貼った。",
+    "when": {
+      "birth": "amnesia"
+    },
+    "focus": 4,
+    "effect": {
+      "trust": 1
+    }
+  },
+  {
+    "id": "byline",
+    "category": "組織",
+    "title": "報告書の署名欄",
+    "body": "{org}の活動報告が戻ってきた。最後に手伝った{peer}の名前が抜けている。締切は今日だ。",
+    "dialogue": "{peer}「控えはもう印刷したんだね」",
+    "result": "報告書の扱いを決めた。",
+    "cast": "colleague",
+    "importance": 2,
+    "focus": 3,
+    "when": {
+      "member": true
+    },
+    "options": [
+      {
+        "label": "二人の署名で出し直す",
+        "result": "訂正の理由を書いて再提出した。",
+        "effect": {
+          "trust": 2,
+          "order": 2,
+          "good": 2
+        }
+      },
+      {
+        "label": "余白に仲間の名前を書き足す",
+        "result": "決まった書式を外れて、協力者の名前を残した。",
+        "effect": {
+          "trust": 1,
+          "order": -2,
+          "good": 1
+        }
+      },
+      {
+        "label": "自分一人の実績として出す",
+        "result": "自分の署名だけが掲示板に残った。",
+        "effect": {
+          "trust": -2,
+          "good": -3
+        }
+      }
+    ]
+  }
+]

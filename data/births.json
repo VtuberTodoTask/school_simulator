@@ -1,0 +1,98 @@
+{
+  "ordinaryWeight": 186,
+  "variants": [
+    {
+      "id": "prodigy",
+      "publicName": "神童",
+      "publicDescription": "幼い頃から課題の飲み込みが速かった。",
+      "weight": 2,
+      "initial": 4,
+      "talent": 0.13,
+      "cap": 4,
+      "skills": [
+        "知力",
+        "反応"
+      ],
+      "trait": "探究心"
+    },
+    {
+      "id": "heroic",
+      "publicName": "英雄的資質",
+      "publicDescription": "人がためらった場面で先に手を挙げてきた。",
+      "weight": 2,
+      "initial": 5,
+      "talent": 0.12,
+      "cap": 4,
+      "skills": [
+        "精神力",
+        "支援",
+        "指揮"
+      ],
+      "trait": "助け合い"
+    },
+    {
+      "id": "late",
+      "publicName": "落ちこぼれ",
+      "publicDescription": "入学前の基礎課程では、何度も補習を受けた。",
+      "weight": 3,
+      "initial": -9,
+      "talent": -0.08,
+      "cap": 0,
+      "skills": [],
+      "trait": "粘り強さ"
+    },
+    {
+      "id": "versatile",
+      "publicName": "万能型",
+      "publicDescription": "いくつもの活動で平均を上回った。",
+      "weight": 2,
+      "initial": 4,
+      "talent": 0.06,
+      "cap": 1,
+      "skills": [],
+      "trait": "生活力"
+    },
+    {
+      "id": "specialist",
+      "singleSpecialty": true,
+      "otherInitial": -4,
+      "otherTalent": -0.08,
+      "publicName": "一点特化型",
+      "publicDescription": "ほかの課題を忘れるほど、一つのことに打ち込んだ。",
+      "weight": 2,
+      "initial": 13,
+      "talent": 0.37,
+      "cap": 12,
+      "skills": [],
+      "trait": "集中力"
+    },
+    {
+      "id": "amnesia",
+      "publicName": "記憶喪失",
+      "publicDescription": "幼い頃の記憶には、思い出せない時期がある。",
+      "weight": 2,
+      "initial": -4,
+      "talent": 0.04,
+      "cap": 3,
+      "skills": [
+        "知力",
+        "精神力"
+      ],
+      "trait": "観察眼"
+    },
+    {
+      "id": "sealed",
+      "publicName": null,
+      "publicDescription": null,
+      "weight": 1,
+      "initial": 2,
+      "talent": 0.09,
+      "cap": 3,
+      "skills": [
+        "索敵",
+        "戦術"
+      ],
+      "trait": null
+    }
+  ]
+}

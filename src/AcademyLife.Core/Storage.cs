@@ -25,9 +25,15 @@ public sealed class Storage(string? root = null)
     {
         using var file = File.OpenRead(SavePath);
         using var doc = JsonDocument.Parse(file);
-        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() is not (1 or 2 or 3 or 4))
+        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() is <1 or >5)
             throw new InvalidDataException("未対応のセーブ形式です。");
         var w = doc.Deserialize<WorldState>(Catalog.Json) ?? throw new InvalidDataException("セーブが空です。");
+        if(version.GetInt32()<5)
+            foreach(var student in w.Students)
+            {
+                var values=student.Policy.Values();
+                student.Policy=WeeklyPolicy.For(Array.IndexOf(values,values.Max()));
+            }
         if (w.Weeks is < 0 or > 156 || w.PlayerId < 0 || w.PlayerId >= w.Students.Count ||
             w.Students.Where((s, i) => s.Id != i || !s.Policy.Valid()).Any() ||
             !Catalog.Scenarios.Any(s => s.Id == w.Story.Id)) throw new InvalidDataException("セーブの内容が不正です。");
@@ -59,7 +65,12 @@ public sealed class Storage(string? root = null)
             w.BattleScreen == BattleScreen.Result && (w.Phase != WeekPhase.Story ||
                 w.Battles.LastOrDefault()?.Request.Week != w.Weeks + 1 || w.StagedBattle != null))
             throw new InvalidDataException("競技の保存位置が不正です。");
-        w.SchemaVersion = 4;
+        if(!Enum.IsDefined(w.Admission) || w.Admission!=AdmissionPhase.Enrolled &&
+            (w.Weeks!=0 || w.ProloguePlan.Length!=3 || w.ProloguePlan.Distinct().Count()!=3 ||
+             w.ProloguePlan.Any(id=>!Catalog.Childhood.ContainsKey(id)) ||
+             (w.Admission==AdmissionPhase.Prologue ? w.Player.Profile.Memories.Count>=3 : w.Player.Profile.Memories.Count!=3)))
+            throw new InvalidDataException("入学前の保存位置が不正です。");
+        w.SchemaVersion = 5;
         return new(w);
     }
     public void Archive(LifeRecord record)

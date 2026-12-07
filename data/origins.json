@@ -1,0 +1,579 @@
+[
+  {
+    "id": "service",
+    "name": "軍人の家庭",
+    "description": "転居のたびに荷物と班の引き継ぎ表を整えてきた。",
+    "weight": 8,
+    "skills": {
+      "戦術": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "指揮": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "精神力": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "discipline": 14
+    },
+    "traits": [
+      "段取り上手"
+    ],
+    "prologue": [
+      "rota",
+      "relay",
+      "letter",
+      "ledger"
+    ]
+  },
+  {
+    "id": "civic",
+    "name": "政治家の家庭",
+    "description": "集会の片隅で、同じ提案にも違う声が上がるのを聞いてきた。",
+    "weight": 6,
+    "skills": {
+      "交渉力": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "社交性": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "統率力": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "sociability": 12,
+      "ambition": 6
+    },
+    "traits": [
+      "聞き上手"
+    ],
+    "prologue": [
+      "petition",
+      "ledger",
+      "letter",
+      "rota"
+    ]
+  },
+  {
+    "id": "research",
+    "name": "研究者の家庭",
+    "description": "台所の窓辺には観察箱が並び、変化を書き留める帳面があった。",
+    "weight": 9,
+    "skills": {
+      "知力": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "索敵": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "戦術": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "curiosity": 18
+    },
+    "traits": [
+      "観察眼"
+    ],
+    "prologue": [
+      "notebook",
+      "clock",
+      "library",
+      "petition"
+    ]
+  },
+  {
+    "id": "trade",
+    "name": "商人の家庭",
+    "description": "店じまいの手伝いをしながら、お客の好みと品物の値を覚えた。",
+    "weight": 11,
+    "skills": {
+      "交渉力": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "魅力": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "社交性": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "sociability": 12
+    },
+    "traits": [
+      "商才"
+    ],
+    "prologue": [
+      "stall",
+      "ledger",
+      "petition",
+      "letter"
+    ]
+  },
+  {
+    "id": "engineer",
+    "name": "技術者の家庭",
+    "description": "修理台の脇に自分の小さな作業箱を置かせてもらった。",
+    "weight": 9,
+    "skills": {
+      "器用さ": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "支援": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "知力": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "curiosity": 12,
+      "discipline": 6
+    },
+    "traits": [
+      "工作好き"
+    ],
+    "prologue": [
+      "clock",
+      "notebook",
+      "library",
+      "relay"
+    ]
+  },
+  {
+    "id": "lineage",
+    "name": "名門の家庭",
+    "description": "来客の絶えない家で、席順にも家族の期待にも慣れた。",
+    "weight": 5,
+    "skills": {
+      "統率力": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "魅力": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "指揮": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "discipline": 10,
+      "ambition": 10
+    },
+    "traits": [
+      "礼節"
+    ],
+    "prologue": [
+      "letter",
+      "rota",
+      "petition",
+      "ledger"
+    ]
+  },
+  {
+    "id": "athlete",
+    "name": "競技選手の家庭",
+    "description": "休日は競技場に通い、記録がわずかに伸びる瞬間を見てきた。",
+    "weight": 9,
+    "skills": {
+      "体力": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "機動": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "反応": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "discipline": 10
+    },
+    "traits": [
+      "持久力"
+    ],
+    "prologue": [
+      "relay",
+      "rota",
+      "stall",
+      "notebook"
+    ]
+  },
+  {
+    "id": "rebel",
+    "name": "不良仲間のいる環境",
+    "description": "放課後のたまり場では、校則とは別の仲間の約束があった。",
+    "weight": 6,
+    "skills": {
+      "反応": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "機動": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "精神力": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "discipline": -14,
+      "ambition": 7
+    },
+    "traits": [
+      "即興力"
+    ],
+    "prologue": [
+      "petition",
+      "stall",
+      "relay",
+      "clock"
+    ]
+  },
+  {
+    "id": "frail",
+    "healthRange": [65, 80],
+    "name": "病弱な幼少期",
+    "description": "外に出られない日には、窓から街を眺め、本の続きを考えた。",
+    "weight": 7,
+    "skills": {
+      "精神力": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "知力": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "索敵": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      },
+      "体力": {
+        "range": [
+          17,
+          48
+        ],
+        "initial": -3,
+        "talent": -0.08,
+        "cap": -6
+      }
+    },
+    "temperament": {
+      "curiosity": 8
+    },
+    "traits": [
+      "ペース配分"
+    ],
+    "prologue": [
+      "library",
+      "letter",
+      "notebook",
+      "clock"
+    ]
+  },
+  {
+    "id": "ordinary",
+    "name": "一般家庭",
+    "description": "日々の用事を分け合いながら、近所の人たちに囲まれて育った。",
+    "weight": 24,
+    "skills": {
+      "社交性": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 2,
+        "talent": 0.05,
+        "cap": 8
+      },
+      "支援": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 2,
+        "talent": 0.05,
+        "cap": 5
+      },
+      "精神力": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 2,
+        "talent": 0.05,
+        "cap": 5
+      }
+    },
+    "temperament": {},
+    "traits": [
+      "生活力"
+    ],
+    "prologue": [
+      "stall",
+      "rota",
+      "letter",
+      "relay"
+    ]
+  },
+  {
+    "id": "orphan",
+    "name": "孤児としての生活",
+    "description": "共同の食卓で年下の子を迎え、自分も誰かの世話になってきた。",
+    "weight": 7,
+    "skills": {
+      "支援": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "器用さ": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "防御": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "sociability": 5
+    },
+    "traits": [
+      "助け合い"
+    ],
+    "prologue": [
+      "ledger",
+      "letter",
+      "rota",
+      "library"
+    ]
+  },
+  {
+    "id": "gifted",
+    "name": "天才児としての幼少期",
+    "description": "年上の生徒に交じって課題を解き、周囲の期待と付き合ってきた。",
+    "weight": 3,
+    "skills": {
+      "知力": {
+        "range": [
+          32,
+          66
+        ],
+        "initial": 9,
+        "talent": 0.23,
+        "cap": 8
+      },
+      "戦術": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 7,
+        "talent": 0.19,
+        "cap": 5
+      },
+      "器用さ": {
+        "range": [
+          25,
+          64
+        ],
+        "initial": 5,
+        "talent": 0.15,
+        "cap": 5
+      }
+    },
+    "temperament": {
+      "curiosity": 16,
+      "ambition": 5
+    },
+    "traits": [
+      "探究心"
+    ],
+    "prologue": [
+      "notebook",
+      "library",
+      "petition",
+      "clock"
+    ]
+  }
+]

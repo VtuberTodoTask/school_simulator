@@ -22,7 +22,7 @@ public sealed partial class Simulation
         var d = World.Definition;
         return s.Skills[d.Skill] * 0.55 + (s.Organization == d.Organization ? 9 : 0) +
             (d.Id == "festival" ? s.Wins * 3 + s.Policy.Training : s.Curiosity / 7.0 + s.Policy.Study) +
-            s.Involvement * 5;
+            s.Involvement * 5 + s.Talent[d.Skill]*2 + s.Profile.Affinity(d.Id=="festival" ? 1 : 0);
     }
 
     void ProcessStory()
@@ -60,7 +60,7 @@ public sealed partial class Simulation
                 if (!invited) continue;
                 s.Knowledge.Add(node.Notice);
                 if (s.Id == w.PlayerId) continue;
-                TakeOpportunity(s, R.Chance(0.42 + s.Curiosity / 200.0));
+                TakeOpportunity(s, R.Chance(0.42 + s.Curiosity / 200.0 + (s.Profile.Good-s.Profile.Order*.3)/480));
             }
             present = w.Player.Knowledge.Contains(node.Notice);
         }
@@ -119,6 +119,7 @@ public sealed partial class Simulation
 
     void TakeOpportunity(Student s, bool accept)
     {
+        if(accept) s.Profile.Shift(0,1);
         if (accept)
         {
             s.Involvement += 3;
@@ -211,7 +212,7 @@ public sealed partial class Simulation
             if (story.Hero is int hero)
             {
                 var lead = w.Students[hero];
-                bool cooperate = hero == w.PlayerId ? playerChoice == true : R.Chance(0.4 + lead.Discipline / 220.0);
+                bool cooperate = hero == w.PlayerId ? playerChoice == true : R.Chance(0.4 + lead.Discipline / 220.0 + lead.Profile.Good/450.0);
                 double aid = story.Friend == null || (story.Friend == w.PlayerId && playerChoice == false) ? 0 : 0.13;
                 bool success = def.Id == "festival" ? R.Chance(0.18 + lead.Skills[12] / 200 +
                     lead.Wins / 45.0 + aid + (cooperate ? 0.08 : 0)) : cooperate && R.Chance(0.55 + aid + lead.Curiosity / 450.0);

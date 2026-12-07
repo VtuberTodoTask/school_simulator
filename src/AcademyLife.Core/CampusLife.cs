@@ -44,16 +44,22 @@ public sealed partial class Simulation
         int[] weights = [2 + s.Curiosity / 22, 2 + s.Discipline / 25, 2 + s.Sociability / 20,
             1 + s.Ambition / 25 + (s.Organization > 0 ? 2 : 0), 2 + (int)(s.Fatigue / 12)];
         weights[s.Goal] += 5;
-        int[] points = new int[5];
-        for (int i = 0; i < 10; i++) points[R.Weighted(weights)]++;
-        return new(points[0], points[1], points[2], points[3], points[4]);
+        if(s.Recovery>0 || s.Health<Life.ForcedRestHealth) return WeeklyPolicy.For(4);
+        weights[4]+=(int)((100-s.Health)/10);
+        for(int i=0;i<weights.Length;i++)
+            weights[i]+=s.Profile.Affinity(i)*3+(int)(ActivitySkills[i].Average(k=>s.Talent[k])*5);
+        return WeeklyPolicy.For(R.Weighted(weights));
     }
 
     void Activity(Student s)
     {
         var before = s.Id == World.PlayerId ? PublicSnapshot.Capture(World) : null;
+        int[] weights=s.Policy.Values();
+        // Ordinary activities stay available even at the extremes of either value axis.
+        weights[2]=Math.Max(1,weights[2]+s.Profile.Good/25);
+        weights[3]=Math.Max(1,weights[3]+s.Profile.Order/25);
         int action = s.Recovery > 0 || s.Fatigue > Life.ForcedRestFatigue || s.Health < Life.ForcedRestHealth
-            ? 4 : R.Weighted(s.Policy.Values());
+            ? 4 : R.Weighted(weights);
         s.VisitingSchool = s.School;
         s.Facility = action switch
         {
@@ -61,12 +67,12 @@ public sealed partial class Simulation
             _ => s.Recovery > 0 || s.Health < Life.ClinicHealth ? 6 : 5
         };
         if (action == 2 && (World.Weeks + 1) % 8 == 0 && R.Chance(0.5)) s.VisitingSchool = 1 - s.School;
-        Grow(s, R.Pick(ActivitySkills[action]), action == 4 ? Life.RestGrowth : 1);
+        Grow(s, R.Pick(ActivitySkills[action]), (action == 4 ? Life.RestGrowth : 1) * s.Policy.GrowthMultiplier(action));
         s.Fatigue = Bound(s.Fatigue + (action == 4 ? -Life.RestRelief : action == 1 ? Life.TrainingFatigue : Life.OtherFatigue));
         s.Happiness = Bound(s.Happiness + (action is 2 or 4 ? Life.HappinessGain : -Life.HappinessLoss));
         if (s.Facility == 6) s.Health = Bound(s.Health + Life.ClinicRecovery);
         if (action == 3) s.Service++;
-        Measure(before, Campus.Activities[action]);
+        Measure(before, Campus.Activities[action]+(action==s.Policy.Focus ? "（重点）" : ""));
     }
 
     void Grow(Student s, int index, double amount)
@@ -119,14 +125,15 @@ public sealed partial class Simulation
             if (observed) World.SocialLog($"{peer}と気持ちが通じ、交際を始めた。");
         }
         if (a.Organization == 0 && a.School == b.School && b.Organization != 0 &&
-            R.Chance((a.Policy.Organization + ab.Trust / 12) / 150)) Join(a, b.Organization);
+            R.Chance((a.Policy.Organization + ab.Trust / 12 + OrganizationFit(a,b.Organization)) / 150)) Join(a, b.Organization);
         else if (b.Organization == 0 && b.School == a.School && a.Organization != 0 &&
-            R.Chance((b.Policy.Organization + ba.Trust / 12) / 150)) Join(b, a.Organization);
+            R.Chance((b.Policy.Organization + ba.Trust / 12 + OrganizationFit(b,a.Organization)) / 150)) Join(b, a.Organization);
     }
 
     void ChangeFeelings(Student from, Student to, Relationship link, int week)
     {
         double affinity = 1 - Math.Abs(from.Curiosity - to.Curiosity) / 150.0;
+        affinity += .10 - (Math.Abs(from.Profile.Good-to.Profile.Good)+Math.Abs(from.Profile.Order-to.Profile.Order))/1000.0;
         bool good = R.Chance(0.32 + 0.35 * affinity + from.Sociability / 450.0 + link.Trust / 700);
         if (good) link.Trust = Bound(link.Trust + 1 + 5 * R.Unit());
         bool affection = R.Chance(from.RomanticInterest * affinity + link.Trust / 220);
@@ -162,18 +169,25 @@ public sealed partial class Simulation
             return;
         }
         World.Organizations[s.School * Campus.Organizations.Length + s.Organization].Activity += s.Policy.Organization;
-        if (s.Policy.Organization == 0 && R.Chance(0.035)) { Join(s, 0); return; }
+        if (s.Policy.Focus != 3 && R.Chance(0.012)) { Join(s, 0); return; }
         if (s.Rank >= 3 || s.Service < 5 + s.Rank * 12) return;
         int next = s.Rank + 1;
         int capacity = next == 3 ? 1 : next == 2 ? 2 : 30;
         if (active.Count(t => t.School == s.School && t.Organization == s.Organization && t.Rank == next) < capacity &&
-            R.Chance((s.Policy.Organization + s.Skills[7] / 18 + s.Fame / 25) / 85))
+            R.Chance((s.Policy.Organization + s.Skills[7] / 18 + s.Fame / 25 + OrganizationFit(s,s.Organization)) / 85))
         {
             var before = s.Id == World.PlayerId ? PublicSnapshot.Capture(World) : null;
             s.Rank = next;
+            s.Profile.Shift(1,0);
             World.MembershipHistory.Add(new(World.Weeks + 1, s.Id, s.Organization, next));
             if (s.Id == World.PlayerId) Observe("promotion", changes: Measure(before, "昇進"));
             if (s.Id == World.PlayerId) World.Log($"{Campus.Organizations[s.Organization]}の{Campus.Ranks[next]}に昇進した。");
         }
+    }
+
+    static double OrganizationFit(Student s,int kind)
+    {
+        int activity=kind switch { 1=>2,2=>3,3=>1,_=>0 };
+        return s.Profile.Affinity(activity) + s.Profile.Order/100.0 + ActivitySkills[activity].Average(i=>s.Talent[i]);
     }
 }

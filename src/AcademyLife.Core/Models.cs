@@ -4,9 +4,19 @@ namespace AcademyLife.Core;
 
 public sealed record WeeklyPolicy(int Study, int Training, int Social, int Organization, int Rest)
 {
-    public static readonly WeeklyPolicy Balanced = new(2, 2, 2, 2, 2);
+    static readonly WeeklyPolicy[] Choices =
+        [new(10, 2, 2, 2, 2), new(2, 10, 2, 2, 2), new(2, 2, 10, 2, 2), new(2, 2, 2, 10, 2), new(2, 2, 2, 2, 10)];
+
+    public static WeeklyPolicy For(int focus) => (uint)focus < Choices.Length
+        ? Choices[focus] : throw new ArgumentOutOfRangeException(nameof(focus));
+    [JsonIgnore] public int Focus => this switch
+    {
+        { Study: 10 } => 0, { Training: 10 } => 1, { Social: 10 } => 2,
+        { Organization: 10 } => 3, { Rest: 10 } => 4, _ => -1
+    };
     public int[] Values() => [Study, Training, Social, Organization, Rest];
-    public bool Valid() => Values().All(x => x is >= 0 and <= 10) && Values().Sum() == 10;
+    public bool Valid() => Focus >= 0 && this == For(Focus);
+    public double GrowthMultiplier(int activity) => activity == Focus ? 1.5 : 1.0;
 }
 
 public sealed class Student
@@ -16,6 +26,7 @@ public sealed class Student
     public string Gender { get; set; } = "";
     public int Appearance { get; set; }
     public int Origin { get; set; }
+    public LifeProfile Profile { get; set; } = new();
     public int School { get; set; }
     public int Grade { get; set; }
     public bool Graduated { get; set; }
@@ -28,7 +39,7 @@ public sealed class Student
     public int Ambition { get; set; }
     public double RomanticInterest { get; set; }
     public int Goal { get; set; }
-    public WeeklyPolicy Policy { get; set; } = WeeklyPolicy.Balanced;
+    public WeeklyPolicy Policy { get; set; } = WeeklyPolicy.For(0);
     public int Organization { get; set; }
     public int Rank { get; set; }
     public double Service { get; set; }
@@ -102,11 +113,13 @@ public enum WeekPhase { Start, Battle, Story, Finish, Events }
 public record LifeRecord(string Key, int Seed, string Name, string School, int Weeks, string Role,
     string Organization, string Rank, string Friends, string Partner, string World, string Ending,
     double[] InitialSkills, double[] FinalSkills, List<LogEntry> Events, string InitialConditions, List<RoleEntry> Roles,
-    List<Experience>? Memories = null);
+    List<Experience>? Memories = null, PublicBackground? Background = null);
 
 public sealed class WorldState
 {
-    public int SchemaVersion { get; set; } = 4;
+    public int SchemaVersion { get; set; } = 5;
+    public AdmissionPhase Admission { get; set; }
+    public string[] ProloguePlan { get; set; } = [];
     public BattleScreen BattleScreen { get; set; }
     public Strategy LastStrategy { get; set; }
     public Strategy LastCommand { get; set; }

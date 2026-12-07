@@ -1,0 +1,263 @@
+[
+  {
+    "id": "rota",
+    "title": "消えた当番札",
+    "body": "公民館で翌朝の準備をしていると、当番札が一枚足りない。係の子が困っている。",
+    "personality": "discipline",
+    "options": [
+      {
+        "label": "名簿に照らして札を作り直す",
+        "order": 14,
+        "good": 0,
+        "skill": "統率力",
+        "trait": "段取り上手"
+      },
+      {
+        "label": "自分の札を貸して一緒に残る",
+        "order": -5,
+        "good": 15,
+        "skill": "支援",
+        "trait": "助け合い"
+      },
+      {
+        "label": "先に自分の担当だけ押さえる",
+        "order": -6,
+        "good": -12,
+        "skill": "反応",
+        "trait": "即興力"
+      }
+    ]
+  },
+  {
+    "id": "relay",
+    "title": "雨のリレー",
+    "body": "小さな運動会の直前に雨が降った。補欠の子は初めての出番を待っている。",
+    "personality": "discipline",
+    "options": [
+      {
+        "label": "全員で走れる別の種目を提案する",
+        "order": -8,
+        "good": 13,
+        "skill": "機動",
+        "trait": "即興力"
+      },
+      {
+        "label": "規定どおり延期の連絡を回す",
+        "order": 15,
+        "good": 4,
+        "skill": "指揮",
+        "trait": "段取り上手"
+      },
+      {
+        "label": "空いた時間を自分の練習に使う",
+        "order": 1,
+        "good": -10,
+        "skill": "体力",
+        "trait": "持久力"
+      }
+    ]
+  },
+  {
+    "id": "letter",
+    "title": "差出人のない手紙",
+    "body": "引っ越しの朝、宛先だけが書かれたお礼の手紙を拾った。",
+    "personality": "sociability",
+    "options": [
+      {
+        "label": "遠回りして宛先まで届ける",
+        "order": -6,
+        "good": 16,
+        "skill": "社交性",
+        "trait": "聞き上手"
+      },
+      {
+        "label": "受付で預かり証を書いて託す",
+        "order": 16,
+        "good": 3,
+        "skill": "精神力",
+        "trait": "礼節"
+      },
+      {
+        "label": "気になる切手だけ自分の帳面にしまう",
+        "order": -13,
+        "good": -12,
+        "skill": "器用さ",
+        "trait": "収集癖"
+      }
+    ]
+  },
+  {
+    "id": "ledger",
+    "title": "足りない一食分",
+    "body": "共同炊事の集計にずれがある。遅れて来た一人の分だけ食事が足りない。",
+    "personality": "sociability",
+    "options": [
+      {
+        "label": "分量を計り直して全員で分ける",
+        "order": 10,
+        "good": 14,
+        "skill": "支援",
+        "trait": "助け合い"
+      },
+      {
+        "label": "割り当てられた自分の分を確保する",
+        "order": 12,
+        "good": -12,
+        "skill": "交渉力",
+        "trait": "商才"
+      },
+      {
+        "label": "献立を変え、余った材料で一皿作る",
+        "order": -14,
+        "good": 8,
+        "skill": "器用さ",
+        "trait": "生活力"
+      }
+    ]
+  },
+  {
+    "id": "petition",
+    "title": "掲示板の余白",
+    "body": "広場の利用規則に小さい子の遊び場が載っていない。意見を求める紙が貼られた。",
+    "personality": "ambition",
+    "options": [
+      {
+        "label": "利用者の声を集めて正式に提出する",
+        "order": 13,
+        "good": 11,
+        "skill": "交渉力",
+        "trait": "聞き上手"
+      },
+      {
+        "label": "先に遊び場を作って皆を招く",
+        "order": -16,
+        "good": 8,
+        "skill": "統率力",
+        "trait": "即興力"
+      },
+      {
+        "label": "自分の団体に有利な枠を申請する",
+        "order": 9,
+        "good": -15,
+        "skill": "魅力",
+        "trait": "商才"
+      }
+    ]
+  },
+  {
+    "id": "notebook",
+    "title": "観察帳の空欄",
+    "body": "発表前日、雨の日の観察記録だけが抜けていた。隣の班の帳面には記録がある。",
+    "personality": "curiosity",
+    "options": [
+      {
+        "label": "欠測と書き、次の観察方法を示す",
+        "order": 15,
+        "good": 1,
+        "skill": "知力",
+        "trait": "観察眼"
+      },
+      {
+        "label": "隣の班に共同発表を持ちかける",
+        "order": -5,
+        "good": 14,
+        "skill": "社交性",
+        "trait": "助け合い"
+      },
+      {
+        "label": "出典を伏せて自分の図を仕上げる",
+        "order": -13,
+        "good": -15,
+        "skill": "戦術",
+        "trait": "探究心"
+      }
+    ]
+  },
+  {
+    "id": "clock",
+    "title": "止まった時計",
+    "body": "修理市の閉場間際、思い出の時計を抱えた人が順番を待っていた。",
+    "personality": "curiosity",
+    "options": [
+      {
+        "label": "受付票を作り翌日の最初に回す",
+        "order": 14,
+        "good": 5,
+        "skill": "指揮",
+        "trait": "段取り上手"
+      },
+      {
+        "label": "店じまいを延ばして一緒に調べる",
+        "order": -8,
+        "good": 16,
+        "skill": "器用さ",
+        "trait": "工作好き"
+      },
+      {
+        "label": "自分の展示品を先に仕上げる",
+        "order": 0,
+        "good": -12,
+        "skill": "反応",
+        "trait": "探究心"
+      }
+    ]
+  },
+  {
+    "id": "library",
+    "title": "図書室の最後の席",
+    "body": "駅前の図書室が満席になった。試験を控えた人も、宿題をしたい子もいる。",
+    "personality": "curiosity",
+    "options": [
+      {
+        "label": "交代の時間を決めて掲示する",
+        "order": 15,
+        "good": 8,
+        "skill": "統率力",
+        "trait": "礼節"
+      },
+      {
+        "label": "席を譲って階段で本を読む",
+        "order": -3,
+        "good": 16,
+        "skill": "精神力",
+        "trait": "ペース配分"
+      },
+      {
+        "label": "荷物を置いて自分の席を確保する",
+        "order": -8,
+        "good": -15,
+        "skill": "索敵",
+        "trait": "観察眼"
+      }
+    ]
+  },
+  {
+    "id": "stall",
+    "title": "初めて任された店先",
+    "body": "地域の市で釣り銭が余った。閉場の鐘が鳴り、客は帰り始めている。",
+    "personality": "ambition",
+    "options": [
+      {
+        "label": "帳簿に記して事務所に預ける",
+        "order": 16,
+        "good": 4,
+        "skill": "知力",
+        "trait": "生活力"
+      },
+      {
+        "label": "走って客を一人ずつ呼び止める",
+        "order": -7,
+        "good": 14,
+        "skill": "体力",
+        "trait": "持久力"
+      },
+      {
+        "label": "余りを自分の取り分にする",
+        "order": -12,
+        "good": -16,
+        "skill": "交渉力",
+        "trait": "商才"
+      }
+    ]
+  }
+]

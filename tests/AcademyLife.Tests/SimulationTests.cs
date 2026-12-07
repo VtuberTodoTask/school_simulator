@@ -30,14 +30,14 @@ public class SimulationTests
         Assert.Equal(6, w.Students.GroupBy(s => (s.School, s.Grade)).Count());
         Assert.All(w.Active.GroupBy(s => (s.School, s.Grade)), g => Assert.Equal(10, g.Count()));
         Assert.Contains(w.Relations.Values, r => r.From == w.PlayerId);
-        Assert.All(w.Active, s => Assert.All(s.Skills, x => Assert.InRange(x, 20, 65)));
+        Assert.All(w.Active, s => Assert.All(Enumerable.Range(0,16), i => Assert.InRange(s.Skills[i], 1, s.Cap[i])));
     }
 
     [Fact]
     public void OnlyValidAllocationsCanChangeTheCarriedPolicy()
     {
         var g = Start(44);
-        var policy = new WeeklyPolicy(6, 1, 1, 1, 1);
+        var policy = WeeklyPolicy.For(2);
         g.SetPolicy(policy);
         Assert.Throws<ArgumentException>(() => g.SetPolicy(new(1, 0, 0, 0, 0)));
         Assert.Throws<ArgumentException>(() => g.SetPolicy(new(-1, 8, 1, 1, 1)));
@@ -56,6 +56,7 @@ public class SimulationTests
             Assert.Equal(20 * year, w.Students.Count(t => t.Graduated));
             Assert.Equal(60 + Math.Min(2, year) * 20, w.Students.Count);
             Assert.Equal(Enumerable.Range(0, w.Students.Count), w.Students.Select(s => s.Id));
+            Assert.All(w.Students, s => { Assert.NotNull(s.Profile.OriginId); Assert.Equal(3, s.Profile.Memories.Count); });
             if (year < 3) Assert.All(w.Active.GroupBy(s => (s.School, s.Grade)), group => Assert.Equal(10, group.Count()));
             foreach (var r in w.Relations.Values)
             {
@@ -78,7 +79,7 @@ public class SimulationTests
     [Theory]
     [InlineData(42, "モブ")]
     [InlineData(47, "友人")]
-    [InlineData(51, "主人公")]
+    [InlineData(54, "主人公")]
     public void StoriesFinishWithExpectedCast(int seed, string role)
     {
         var g = Start(seed);
@@ -110,7 +111,7 @@ public class SimulationTests
             var frozen = Snapshot(game.World);
             game.AdvanceWeek();
             Assert.Throws<ArgumentOutOfRangeException>(() => game.Answer(12));
-            Assert.Throws<InvalidOperationException>(() => game.SetPolicy(WeeklyPolicy.Balanced));
+            Assert.Throws<InvalidOperationException>(() => game.SetPolicy(WeeklyPolicy.For(0)));
             Assert.Equal(frozen, Snapshot(game.World));
         }
         string dir = Path.Combine(Path.GetTempPath(), "academy-test-" + Guid.NewGuid());
@@ -170,7 +171,7 @@ public class SimulationTests
         var w = g.World;
         Until(g, s => s.Weeks == 4);
         w.Player.Recovery = 1;
-        g.SetPolicy(new(0, 10, 0, 0, 0));
+        g.SetPolicy(WeeklyPolicy.For(1));
         Until(g, s => s.Weeks == 5);
         Assert.Equal(6, w.Player.Facility);
         Assert.Equal(0, w.Player.Recovery);

@@ -38,6 +38,7 @@ public sealed partial class Simulation
         double Priority(Student s)
         {
             double points = R.Unit() * 10 + s.Policy.Training * .8;
+            points += s.Profile.Affinity(1)*.7 + s.Talent[10] + s.Profile.Order/140.0;
             if (kind == 0 && s.Id == w.PlayerId) points += 100;
             if (kind == 2) points += s.Policy.Training + s.Discipline * .04;
             if (kind is 5 or 6) points += s.Skills.Skip(8).Average() * .14 + s.Fame * .07 + s.Wins * .1;

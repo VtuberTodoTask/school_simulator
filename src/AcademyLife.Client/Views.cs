@@ -11,6 +11,7 @@ internal sealed partial class JournalApp
         var p = W.Player;
         Panel(30, 163, 1220, 440);
         ui.Text($"{p.Name}の学生証", 55, 185, 29);
+        if(ui.Button("人物紹介",1020,181,190,42)) { browseProfile=true; subScroll=0; clock.Reset(); }
         ui.Text($"{p.Gender}　{C.Appearances[p.Appearance]}　{C.Origins[p.Origin]}　認知度 {p.Fame:0}", 55, 234, 18, Muted);
         for (int side = 0; side < 2; side++)
         {
@@ -167,6 +168,15 @@ internal sealed partial class JournalApp
                 "友人" => "卒業の日、一緒にあの出来事を乗り越えた友人と、最後の校門を出た。",
                 _ => "卒業の日、手帳に残った日々を読み返した。学園には、あなたにしか知らない物語もある。"
             };
+            yield return $"入学時　{r.InitialConditions}";
+            if(r.Background is {} bio)
+            {
+                yield return $"出自　{bio.Origin}　{bio.Description}";
+                if(bio.Birth!=null) yield return $"{bio.Birth}　{bio.BirthDescription}";
+                yield return $"アライメント　入学時 {bio.EntryAlignment}　→　卒業時 {bio.Alignment}";
+                yield return "特性　"+string.Join("・",bio.Traits);
+                foreach(var m in bio.Memories) yield return $"入学前　{m.Title}　{m.Action}";
+            }
             if (r.Memories is { Count: > 0 } memories)
             {
                 foreach (var e in memories)
@@ -181,7 +191,6 @@ internal sealed partial class JournalApp
                 }
                 yield return "";
             }
-            yield return $"入学時　{r.InitialConditions}";
             yield return $"卒業時　{r.Organization}　{(r.Organization == "無所属" ? "—" : r.Rank)}　交際相手：{r.Partner}";
             yield return $"親しい友人　{(r.Friends.Length > 0 ? r.Friends : "なし")}";
             yield return "能力の歩み";

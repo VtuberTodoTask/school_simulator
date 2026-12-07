@@ -23,8 +23,8 @@ public class DiaryTests
     [Fact]
     public void PublishedCatalogueHasAllTenCategoriesAndScheduledScenes()
     {
-        var expected = new Dictionary<string, int> { ["日常"]=30, ["友情"]=20, ["恋愛"]=20, ["対立"]=15,
-            ["学業"]=15, ["戦闘"]=29, ["組織"]=20, ["年間行事"]=15, ["学園社会"]=15, ["メインシナリオ"]=30 };
+        var expected = new Dictionary<string, int> { ["日常"]=33, ["友情"]=21, ["恋愛"]=20, ["対立"]=15,
+            ["学業"]=16, ["戦闘"]=29, ["組織"]=21, ["年間行事"]=15, ["学園社会"]=15, ["メインシナリオ"]=30 };
         Assert.Equal(expected.OrderBy(x => x.Key), EventLibrary.All.Values.GroupBy(e => e.Category)
             .ToDictionary(g => g.Key, g => g.Count()).OrderBy(x => x.Key));
         foreach (var scenario in Catalog.Scenarios)
@@ -110,7 +110,7 @@ public class DiaryTests
     [Fact]
     public void VersionOnePendingStoryResumesAtTheOldDecision()
     {
-        var game = Enroll();
+        var game = Simulation.Enroll(54, "検証生", "その他");
         Play(game, w => w.Pending?.Kind == "story");
         var json = JsonSerializer.SerializeToNode(game.World, Catalog.Json)!.AsObject();
         json.Remove("diary");

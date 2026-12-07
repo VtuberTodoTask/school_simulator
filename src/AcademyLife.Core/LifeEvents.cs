@@ -5,10 +5,11 @@ namespace AcademyLife.Core;
 
 public sealed record EventCondition(int Week = 0, int SeasonWeek = 0, int MinYear = 1, int MaxYear = 3,
     string? Flag = null, string? WithoutFlag = null, bool Member = false, bool Dating = false,
-    int FromWeek = 0, int ThroughWeek = 156, int MinFocus = 0, int Delay = 1);
+    int FromWeek = 0, int ThroughWeek = 156, int MinFocus = 0, int Delay = 1,
+    string? Origin = null, string? Birth = null, string? Trait = null, int MinGood = -100, int MinOrder = -100);
 public sealed record SceneText(string Body, string Dialogue, string Result);
 public sealed record EventEffect(int Skill = -1, double Growth = 0, double Trust = 0, double Happiness = 0,
-    string? Flag = null, int Involvement = 0, double Hostility = 0);
+    string? Flag = null, int Involvement = 0, double Hostility = 0, int Order = 0, int Good = 0);
 public sealed record EventOption(string Label, string Result, EventEffect? Effect = null, string Trait = "curiosity");
 public sealed record LifeEvent(string Id, string Category, string Title, string Body, string Dialogue, string Result,
     string Source = "life", string Cast = "classmate", int Importance = 1, double Chance = 1,
@@ -104,6 +105,7 @@ public sealed partial class Simulation
     {
         var d = Diary;
         var c = e.When;
+        var profile=World.Player.Profile;
         return d.Counts.GetValueOrDefault(e.Id) < e.MaxCount &&
             (!d.LastIndex.TryGetValue(e.Id, out int i) || week - d.Entries[i].Week > e.Cooldown ||
                 e.Source == "fact" && e.Cooldown == 0) &&
@@ -113,6 +115,8 @@ public sealed partial class Simulation
                 week >= c.FromWeek && week <= c.ThroughWeek && (c.MinFocus == 0 || e.Focus >= 0 &&
                 World.Player.Policy.Values()[e.Focus] >= c.MinFocus) &&
                 World.Year >= c.MinYear && World.Year <= c.MaxYear && (!c.Member || World.Player.Organization != 0) &&
+                (c.Origin==null || profile.OriginId==c.Origin) && (c.Birth==null || profile.BirthId==c.Birth) &&
+                (c.Trait==null || profile.Traits.Contains(c.Trait)) && profile.Good>=c.MinGood && profile.Order>=c.MinOrder &&
                 (!c.Dating || World.Player.Partner != null) && (c.Flag == null || d.Flags.Contains(c.Flag)) &&
                 (c.WithoutFlag == null || !d.Flags.Contains(c.WithoutFlag)));
     }
@@ -211,6 +215,7 @@ public sealed partial class Simulation
             link.Hostility = Bound(link.Hostility + effect.Hostility);
         }
         p.Involvement += effect.Involvement;
+        p.Profile.Shift(effect.Order,effect.Good);
         if (effect.Flag != null) Diary.Flags.Add(effect.Flag);
     }
 

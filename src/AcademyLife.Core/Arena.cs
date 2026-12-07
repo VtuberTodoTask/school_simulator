@@ -117,7 +117,7 @@ public sealed class Arena
         {
             double trust = world.FindRelation(a.Id, captain.Id)?.Trust ?? 0;
             double chance = .08 + trust * Rules.Trust + captain.Skills[15] * Rules.Command +
-                captain.Skills[7] * Rules.Leadership + p.Discipline * Rules.Discipline;
+                captain.Skills[7] * Rules.Leadership + p.Discipline * Rules.Discipline + p.Profile.Order/700.0;
             if (random.Chance(Math.Clamp(chance, .03, .97)) || a.Own == order) { a.Obeyed++; a.Used = order; }
             else a.Declined++;
         }
@@ -180,7 +180,7 @@ public sealed class Arena
         if (enemy != null && nearest <= 5 && a.Energy > 0)
             Offer(ArenaAction.攻撃, 58 + p.Ambition * .12 + (a.Used == Strategy.攻撃重視 ? 24 : 0));
         if (ally != null && a.Energy > 0)
-            Offer(ArenaAction.支援, 35 + need * 45 + p.Sociability * .15 + (a.Used == Strategy.支援重視 ? 42 : 0));
+            Offer(ArenaAction.支援, 35 + need * 45 + p.Sociability * .15 + p.Profile.Good*.12 + p.Profile.Affinity(2) + (a.Used == Strategy.支援重視 ? 42 : 0));
         if (enemy != null && shield >= 0 && Map.Tiles[a.Cell] != Tile.Shield)
             Offer(ArenaAction.遮蔽, 33 + lost * 28 + (a.Used == Strategy.生存重視 ? 32 : 0));
         if (enemy != null && nearest <= 4 && lost > .45)

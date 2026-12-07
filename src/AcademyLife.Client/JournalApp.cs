@@ -12,7 +12,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
     Simulation? sim;
     WorldState W => sim!.World;
     string screen = "表紙", tab = "週間手帳", name = "", gender = "その他", status = "";
-    int[] draft = WeeklyPolicy.Balanced.Values();
+    bool browseProfile;
     int scroll, subScroll, facility, albumPage;
     bool reveal, exit;
     int review = -1, displayed = -1;
@@ -87,7 +87,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
         ui.Text("学園、外見、能力、初期の交友関係は入学時に決まります。", 236, 417, 19, Muted);
         if (ui.Button("表紙へ", 236, 490, 144)) screen = "表紙";
         if (ui.Button("入学する", 784, 480, 220, 54, true, !string.IsNullOrWhiteSpace(name)))
-            Enter(Simulation.Enroll(fixedSeed ?? Random.Shared.Next(), name, gender));
+            Enter(Simulation.BeginEnrollment(fixedSeed ?? Random.Shared.Next(), name, gender));
     }
 
     void EditName()
@@ -107,7 +107,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
     {
         sim = game;
         observedArena = null; preparation = null;
-        draft = W.Player.Policy.Values();
+        browseProfile = false;
         scroll = subScroll = 0;
         clock.Set(Pace.Manual);
         review = displayed = -1;
@@ -144,6 +144,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
 
     void Desk()
     {
+        if(W.Admission!=AdmissionPhase.Enrolled || browseProfile) { AdmissionDesk(); return; }
         if (W.BattleScreen != BattleScreen.None)
         {
             if (W.BattleScreen == BattleScreen.Running) ArenaView(sim!.CurrentArena, false);
@@ -171,7 +172,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
             case "競技記録": Battles(); break;
             default: DebugView(); break;
         }
-        if (review < 0) WeekTransport();
+        if (review < 0 && !browseProfile) WeekTransport();
     }
 
     bool SaveButtons()

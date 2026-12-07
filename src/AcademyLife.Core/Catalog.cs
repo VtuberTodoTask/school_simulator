@@ -30,6 +30,10 @@ public static class Catalog
         ?? throw new InvalidDataException(name);
     public static Campus Campus { get; } = Read<Campus>("campus");
     public static Rules Rules { get; } = Read<Rules>("rules");
+    public static OriginDefinition[] Origins { get; } = Read<OriginDefinition[]>("origins");
+    public static BirthTable Births { get; } = Read<BirthTable>("births");
+    public static IReadOnlyDictionary<string, ChildhoodEvent> Childhood { get; } =
+        Read<ChildhoodEvent[]>("prologue").ToDictionary(e => e.Id);
     public static ArenaRules Arena { get; } = Read<ArenaRules>("arena");
     public static ScenarioDefinition[] Scenarios { get; } = Read<ScenarioDefinition[]>("scenarios");
 }

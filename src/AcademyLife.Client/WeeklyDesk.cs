@@ -14,19 +14,16 @@ internal sealed partial class JournalApp
         var p = W.Player;
         var report = W.Reports.LastOrDefault();
         Panel(24, 153, 326, 236);
-        ui.Text("週間方針", 39, 169, 22);
-        ui.Text($"配分 {draft.Sum()} / 10", 204, 174, 16, Teal);
+        ui.Text("今週の重点活動", 39, 169, 22);
         for (int i = 0; i < 5; i++)
         {
-            int y = 205 + i * 35;
-            ui.Text(C.Activities[i], 40, y + 6, 17);
-            for (int j = 0; j < 10; j++) Box(119 + 7 * j, y + 12, 5, 8, j < draft[i] ? Teal : Line);
-            if (ui.Button("−", 202, y, 35, 28, enabled: draft[i] > 0)) EditPoint(i, -1);
-            ui.Text(draft[i].ToString(), 252, y + 6, 17);
-            if (ui.Button("＋", 281, y, 35, 28, enabled: draft[i] < 10)) EditPoint(i, 1);
+            bool focused = p.Policy.Focus == i;
+            if (ui.Button(C.Activities[i] + (focused ? "　●" : ""), 39, 205 + i*35, 291, 30, focused))
+            {
+                sim!.SetPolicy(WeeklyPolicy.For(i));
+                clock.Reset();
+            }
         }
-        bool valid = draft.Sum() == 10;
-        if (valid && !draft.SequenceEqual(p.Policy.Values())) sim!.SetPolicy(new(draft[0], draft[1], draft[2], draft[3], draft[4]));
 
         Panel(24, 399, 326, 204);
         ui.Text(Fit(p.Name, 11), 40, 414, 23);
@@ -86,14 +83,8 @@ internal sealed partial class JournalApp
 
     void WeekTransport()
     {
-        string? reason = draft.Sum() != 10 ? "方針を合計10に配分" : journalWeek >= 0 ? "過去の週を閲覧中" : null;
+        string? reason = journalWeek >= 0 ? "過去の週を閲覧中" : null;
         Transport($"week-{W.Weeks}-{tab}", "次の週", () => { Step(clock.Mode == Pace.Skip ? 12 : 1); eventPage = 0; }, blocked: reason);
-    }
-
-    void EditPoint(int i, int delta)
-    {
-        draft[i] += delta;
-        clock.Reset();
     }
 
     void DrawWeekLog()

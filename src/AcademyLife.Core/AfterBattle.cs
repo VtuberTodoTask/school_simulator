@@ -22,9 +22,9 @@ public sealed partial class Simulation
                 if (k != me && !w.Students[k].Graduated) candidates.Add((def, w.Students[k]));
         }
         var others = battle.Performances.Where(p => p.Student != me).ToArray();
-        if (own.Points >= 28)
-            Add("bt-invite", others.Select(p => p.Student).Where(id => w.Students[id].Organization != 0 &&
-                w.Students[id].Organization != w.Player.Organization && w.Students[id].School == w.Player.School));
+        Add("bt-invite", others.Select(p => p.Student).Where(id => w.Students[id].Organization != 0 &&
+            w.Students[id].Organization != w.Player.Organization && w.Students[id].School == w.Player.School &&
+            own.Points >= 28 && own.Points + OrganizationFit(w.Player,w.Students[id].Organization) >= 30));
         Add("bt-aid", battle.Assists.Where(a => a.To == me).Select(a => a.From));
         Add("bt-meet", opponents);
         Add("bt-admire", others.Where(p => p.Points >= 35 && p.Points > own.Points).Select(p => p.Student));

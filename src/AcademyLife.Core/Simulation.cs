@@ -14,7 +14,17 @@ public sealed partial class Simulation
         resolver = battleResolver ?? new ArenaResolver();
     }
 
-    public static Simulation Enroll(int seed, string name, string gender)
+    public static Simulation Enroll(int seed, string name, string gender, IReadOnlyList<int>? childhoodAnswers = null)
+    {
+        var game=BeginEnrollment(seed,name,gender);
+        var answers=childhoodAnswers ?? new[]{0,0,0};
+        if(answers.Count!=3) throw new ArgumentException("プロローグの回答は3件です。");
+        foreach(int answer in answers) game.AnswerChildhood(answer);
+        game.OpenSchool();
+        return game;
+    }
+
+    public static Simulation BeginEnrollment(int seed, string name, string gender)
     {
         if (string.IsNullOrWhiteSpace(name) || !Campus.Genders.Contains(gender))
             throw new ArgumentException("名前・性別を確認してください。");
@@ -32,22 +42,31 @@ public sealed partial class Simulation
         w.PlayerId = p.Id;
         p.Name = name.Trim();
         p.Gender = gender;
+        foreach(var npc in w.Students.Where(s=>s.Id!=p.Id)) game.NpcChildhood(npc);
+        w.ProloguePlan=game.ChildhoodPlan(p);
+        w.Admission=AdmissionPhase.Prologue;
+        return game;
+    }
+
+    void FinishEnrollment()
+    {
+        var w=World;
+        var p=w.Player;
         w.InitialSkills = [.. p.Skills];
         var entryState = PublicSnapshot.Capture(w, all: true);
         foreach (var s in w.Students)
         {
-            var peer = rng.Pick(w.Students.Where(t => t.Id != s.Id && s.School == t.School && s.Grade == t.Grade).ToArray());
-            game.Contact(s, peer, 0);
+            var peer = R.Pick(w.Students.Where(t => t.Id != s.Id && s.School == t.School && s.Grade == t.Grade).ToArray());
+            Contact(s, peer, 0);
         }
-        game.InitialCandidates();
+        InitialCandidates();
         w.InitialConditions = $"{Campus.Appearances[p.Appearance]}・{Campus.Origins[p.Origin]}・{Campus.Organizations[p.Organization]}";
-        w.Journal.Add(new(0, $"{Campus.Academies[school].Name}に入学した。"));
-        w.Diary.Random.State = unchecked((ulong)(long)seed) ^ 0xe4a73c1567UL;
+        w.Journal.Add(new(0, $"{Campus.Academies[p.School].Name}に入学した。"));
+        w.Diary.Random.State = unchecked((ulong)(long)w.Seed) ^ 0xe4a73c1567UL;
         var acquaintance = w.Relations.Values.First(r => r.From == p.Id);
         var firstContact = entryState.Compare(PublicSnapshot.Capture(w, all: true), w, "入学時の顔合わせ")
             .Where(c => c.Peer == acquaintance.To).ToList();
-        game.Observe("door", w.Students[acquaintance.To], 0, changes: firstContact);
-        return game;
+        Observe("door", w.Students[acquaintance.To], 0, changes: firstContact);
     }
 
     void AddClass(int school, int grade)
@@ -65,27 +84,23 @@ public sealed partial class Simulation
                 Organization = R.Chance(0.5) ? 0 : 1 + R.Index(4)
             };
             s.Rank = s.Organization == 0 ? 0 : Math.Min(grade - 1, 1);
-            for (int j = 0; j < s.Skills.Length; j++)
-            {
-                s.Skills[j] = Rules.InitialMin + R.Index(Rules.InitialMax - Rules.InitialMin + 1);
-                s.Cap[j] = Math.Max((int)s.Skills[j], Rules.CapMin + R.Index(Rules.CapMax - Rules.CapMin + 1));
-                s.Talent[j] = Rules.TalentMin + R.Unit() * (Rules.TalentMax - Rules.TalentMin);
-            }
+            GenerateBackground(s);
+            if (World.Weeks>0) NpcChildhood(s);
             World.Students.Add(s);
         }
     }
 
     public void SetPolicy(WeeklyPolicy policy)
     {
-        if (!policy.Valid()) throw new ArgumentException("週間方針は合計10ポイントです。");
-        if (World.Phase != WeekPhase.Start || World.Record != null) throw new InvalidOperationException("週の開始時に変更できます。");
+        if (!policy.Valid()) throw new ArgumentException("重点活動を一つ選んでください。");
+        if (World.Admission != AdmissionPhase.Enrolled || World.Phase != WeekPhase.Start || World.Record != null) throw new InvalidOperationException("週の開始時に変更できます。");
         World.Player.Policy = policy;
     }
 
     public void AdvanceWeek()
     {
         var w = World;
-        if (w.Pending != null || w.Record != null || w.BattleScreen != BattleScreen.None) return;
+        if (w.Admission != AdmissionPhase.Enrolled || w.Pending != null || w.Record != null || w.BattleScreen != BattleScreen.None) return;
         if (w.Phase == WeekPhase.Start)
         {
             w.CurrentReport = new() { Week = Now, Opening = PublicSnapshot.Capture(w, all: true) };
@@ -212,12 +227,12 @@ public sealed partial class Simulation
         var friends = w.Relations.Values.Where(x => x.From == p.Id && x.Trust >= 25)
             .OrderByDescending(x => x.Trust).Take(4).Select(x => w.Students[x.To].Name);
         string role = w.Story.Hero == p.Id ? "主人公" : w.Story.Friend == p.Id ? "友人" : "モブ";
-        var identity = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { p.Name, p.Gender, Diary.Entries }, Catalog.Json);
+        var identity = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { p.Name, p.Gender, Background=p.Profile.Public(), Diary.Entries }, Catalog.Json);
         string signature = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(identity))[..16];
         return new($"{w.Seed}_{p.Id}_{w.Random.State:x16}_{signature}", w.Seed, p.Name, Campus.Academies[p.School].Name,
             w.Weeks, role, Campus.Organizations[p.Organization], p.Organization == 0 ? "役職なし" : Campus.Ranks[p.Rank],
             string.Join("、", friends), p.Partner is int id ? w.Students[id].Name : "なし",
             w.Definition.Name, w.Story.Ending, w.InitialSkills, [.. p.Skills], [.. w.Journal], w.InitialConditions, [.. w.Story.Roles],
-            AlbumMemories(Diary.Entries));
+            AlbumMemories(Diary.Entries), p.Profile.Public());
     }
 }
