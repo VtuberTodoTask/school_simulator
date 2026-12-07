@@ -14,11 +14,8 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
     string screen = "表紙", tab = "週間手帳", name = "", gender = "その他", status = "";
     int[] draft = WeeklyPolicy.Balanced.Values();
     int scroll, subScroll, facility, albumPage;
-    enum Pace { Manual, Auto, Fast, Skip }
-    Pace pace;
     bool reveal, exit;
     int review = -1, displayed = -1;
-    double nextTick;
     LifeRecord? record;
     List<LifeRecord> albums = [];
     static readonly string[] Tabs = ["週間手帳", "能力", "施設", "交友", "競技記録", "デバッグ"];
@@ -41,7 +38,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
-            { pace = Pace.Manual; status = ex.Message; }
+            { clock.Set(Pace.Manual); status = ex.Message; }
             if (status.Length > 0) ui.Text(string.Concat(status.Take(82)), 30, 689, 15, Muted);
             Paper.End();
         }
@@ -109,10 +106,11 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
         sim = game;
         draft = W.Player.Policy.Values();
         scroll = subScroll = 0;
-        pace = Pace.Manual;
+        clock.Set(Pace.Manual);
         review = displayed = -1;
         reveal = false;
         status = "";
+        journalWeek = -1;
         tab = "週間手帳";
         screen = "在学";
         if (W.Record != null && W.Diary.Unread == null) Graduate();
@@ -121,7 +119,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
     void Graduate()
     {
         record = W.Record!;
-        pace = Pace.Manual;
+        clock.Set(Pace.Manual);
         reveal = false;
         scroll = 0;
         storage.Archive(record);
@@ -147,17 +145,17 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
         if (W.Record != null && W.Diary.Unread == null && review < 0) { Graduate(); return; }
         var diary = W.Diary;
         var entry = review >= 0 ? diary.Entries[review] : diary.Unread;
-        Header(entry?.Date ?? $"第{W.Year}年度　 第{W.Week:00}週");
+        Header(entry == null ? $"週間手帳　{WeekReport.Date(LatestWeek)}" : WeekReport.Date(entry.Week));
         if (ui.Button("保存", 1002, 99, 86))
         { storage.Save(W); status = "この時点の手帳を保存しました。"; }
         if (ui.Button("保存して表紙へ", 1098, 99, 150))
-        { storage.Save(W); pace = Pace.Manual; status = ""; screen = "表紙"; return; }
+        { storage.Save(W); clock.Set(Pace.Manual); status = ""; screen = "表紙"; return; }
         if (entry != null) { ReadScene(entry); return; }
         displayed = -1;
         if (W.Pending is { } choice) { ChoiceScreen(choice); return; }
         for (int i = 0; i < Tabs.Length; i++)
             if (ui.Button(Tabs[i], 30 + i * 130, 99, 122, primary: tab == Tabs[i]))
-            { tab = Tabs[i]; scroll = subScroll = 0; pace = Pace.Manual; }
+            { tab = Tabs[i]; scroll = subScroll = 0; journalWeek = -1; clock.Reset(); }
         switch (tab)
         {
             case "週間手帳": WeekDesk(); break;
@@ -167,12 +165,12 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
             case "競技記録": Battles(); break;
             default: DebugView(); break;
         }
-        if (pace != Pace.Manual && Raylib.GetTime() >= nextTick)
-        { Step(pace == Pace.Skip ? 12 : 1); nextTick = Raylib.GetTime() + 0.15; }
+        if (review < 0) WeekTransport();
     }
 
     void ChoiceScreen(Choice choice)
     {
+        W.Diary.OpenSeparateChoice(W.ChoiceStops);
         Panel(100, 168, 1080, 455);
         Box(100, 168, 8, 455, Gold);
         ui.Text("重要な選択", 146, 207, 32);
@@ -185,41 +183,9 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
                 SaveGraduation();
                 return;
             }
+        Transport("choice-" + W.Weeks + choice.Kind, "回答", () => { }, blocked: "戦闘方針の選択待ち");
     }
 
-    void WeekDesk()
-    {
-        var p = W.Player;
-        Panel(30, 162, 568, 490);
-        ui.Text("週間方針", 54, 188, 30);
-        ui.Text($"配分　{draft.Sum()} / 10", 384, 199, 19, Teal);
-        Rule(54, 236, 518);
-        for (int i = 0; i < 5; i++)
-        {
-            int y = 255 + 54 * i;
-            ui.Text(C.Activities[i], 55, y + 8, 22);
-            for (int j = 0; j < 10; j++) Box(201 + j * 15, y + 12, 11, 16, j < draft[i] ? Teal : Line);
-            if (ui.Button("−", 374, y, 44, 38, enabled: draft[i] > 0)) { draft[i]--; pace = Pace.Manual; }
-            ui.Text(draft[i].ToString(), 436, y + 9, 21);
-            if (ui.Button("＋", 482, y, 44, 38, enabled: draft[i] < 10)) { draft[i]++; pace = Pace.Manual; }
-        }
-        Rule(54, 535, 518);
-        bool valid = draft.Sum() == 10;
-        if (valid && !draft.SequenceEqual(p.Policy.Values())) sim!.SetPolicy(new(draft[0], draft[1], draft[2], draft[3], draft[4]));
-        ui.Text(valid ? "次の週にもこの配分を引き継ぎます。" : "進行するには合計を10にしてください。", 55, 549, 17, Muted);
-        if (ui.Button("1週進む", 54, 590, 117, 42, true, valid)) { pace = Pace.Manual; Step(1); }
-        PaceButtons(180, 590, valid);
-        Panel(620, 162, 630, 166);
-        ui.Text(p.Name, 644, 183, p.Name.Length > 21 ? 24 : 27);
-        ui.Text($"{C.Academies[p.School].Name}　{C.Organizations[p.Organization]}　{Rank(p)}", 644, 230, 18);
-        ui.Text($"健康 {p.Health:0}　疲労 {p.Fatigue:0}　幸福 {p.Happiness:0}　気力 {p.Energy:0}", 644, 273, 18, Teal);
-        Panel(620, 346, 630, 306);
-        ui.Text("今週までの記録", 644, 369, 25);
-        if (ui.Button("手帳を読み返す", 1043, 356, 179, enabled: W.Diary.Entries.Count > 0))
-        { review = W.Diary.Entries.Count - 1; pace = Pace.Manual; }
-        Rule(644, 412, 578);
-        ui.Lines(W.Diary.Entries.AsEnumerable().Reverse().Select(e => $"{e.Date}　{e.Title}"), 644, 430, 576, 8, ref scroll);
-    }
     static string Rank(Student s) => s.Organization == 0 ? "—" : C.Ranks[s.Rank];
     static string LogLine(LogEntry e) => e.Week == 0 ? $"入学　{e.Text}" : $"{(e.Week - 1) / 52 + 1}年{(e.Week - 1) % 52 + 1:00}週　{e.Text}";
 }

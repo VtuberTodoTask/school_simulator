@@ -21,7 +21,7 @@
     "result": "二人で座れる場所を一つ覚えた。",
     "focus": 2,
     "cast": "known",
-    "importance": 2,
+    "importance": 1,
     "follows": [
       "bench-rain"
     ]
@@ -70,7 +70,8 @@
     "follows": [
       "return-notes"
     ],
-    "when": {}
+    "when": {},
+    "importance": 0
   },
   {
     "id": "return-notes",
@@ -126,7 +127,8 @@
     "focus": 2,
     "when": {
       "throughWeek": 92
-    }
+    },
+    "importance": 0
   },
   {
     "id": "errand",
@@ -135,7 +137,8 @@
     "body": "放送が途切れ、{peer}と廊下の両側に伝言を運んだ。最後の教室で同じ文を言えるか確かめ合う。",
     "dialogue": "{peer}「大事なところ、一字も違わなかった」",
     "result": "聞き間違いのない集合場所が行き渡った。",
-    "focus": 2
+    "focus": 2,
+    "importance": 0
   },
   {
     "id": "thermos",
@@ -201,7 +204,7 @@
     "dialogue": "{peer}「手伝ってもらってもいいかな」",
     "result": "頼みを引き受けると、残りを持つ肩が軽く見えた。",
     "focus": 2,
-    "importance": 2,
+    "importance": 1,
     "decider": "peer",
     "options": [
       {

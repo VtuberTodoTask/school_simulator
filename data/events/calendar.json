@@ -358,7 +358,7 @@
     },
     "maxCount": 3,
     "cooldown": 45,
-    "importance": 2,
+    "importance": 1,
     "cast": "none",
     "years": {
       "2": {

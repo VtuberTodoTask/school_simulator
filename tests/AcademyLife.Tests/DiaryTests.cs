@@ -38,7 +38,7 @@ public class DiaryTests
     [Fact]
     public void BranchRemembersTheAnswerAndUsesTheSameActor()
     {
-        var g = Enroll();
+        var g = Simulation.Enroll(43, "検証生", "その他");
         Play(g, w => w.Pending?.Kind == "life" && w.Diary.Entries[w.Diary.Awaiting!.Value].Id == "chalk");
         var state = JsonSerializer.Serialize(g.World, Catalog.Json);
         var alternate = new Simulation(JsonSerializer.Deserialize<WorldState>(state, Catalog.Json)!);

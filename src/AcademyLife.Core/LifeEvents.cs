@@ -25,17 +25,22 @@ public sealed class Experience
     public required string Body { get; init; }
     public required string Dialogue { get; init; }
     public int Week { get; init; }
-    public int Importance { get; init; }
+    public int Importance { get; set; }
     public int? Peer { get; init; }
     public string Cast { get; init; } = "";
     public string Past { get; init; } = "";
     public string Answer { get; set; } = "";
     public string Result { get; set; } = "";
+    public List<StatChange> Changes { get; set; } = [];
+    [JsonIgnore] public bool Dedicated => Importance >= 2;
     public string Date => Week == 0 ? "入学の日" : $"{(Week - 1) / 52 + 1}年目 第{(Week - 1) % 52 + 1}週";
 }
 
 public sealed class Diary
 {
+    public int DedicatedScreens { get; set; }
+    public int LastOpenedEntry { get; set; } = -1;
+    public int LastOpenedChoice { get; set; } = -1;
     public RandomStream Random { get; set; } = new();
     public List<Experience> Entries { get; set; } = [];
     public HashSet<string> Flags { get; set; } = [];
@@ -48,6 +53,18 @@ public sealed class Diary
     {
         if (Unread == null || ReadCount == Awaiting) return;
         ReadCount++;
+    }
+    public void OpenForwardEntry()
+    {
+        if (ReadCount == LastOpenedEntry || Unread?.Dedicated != true) return;
+        DedicatedScreens++;
+        LastOpenedEntry = ReadCount;
+    }
+    public void OpenSeparateChoice(int choiceNumber)
+    {
+        if (LastOpenedChoice == choiceNumber) return;
+        DedicatedScreens++;
+        LastOpenedChoice = choiceNumber;
     }
     public void OmitReadings(bool skipAll)
     {
@@ -66,7 +83,7 @@ public static class EventLibrary
             .ToDictionary(e => e.Id);
         foreach (var e in events.Values)
         {
-            if (e.Chance is < 0 or > 1 || e.MaxCount <= 0 || e.Focus is < -1 or > 4 ||
+            if (e.Chance is < 0 or > 1 || e.MaxCount <= 0 || e.Focus is < -1 or > 4 || e.Importance is < 0 or > 3 ||
                 (e.Requires != null && !events.ContainsKey(e.Requires)) ||
                 (e.Follows ?? []).Any(id => !events.TryGetValue(id, out var child) || child.Requires != e.Id) ||
                 (e.Source == "fact" && (e.Effect != null || e.Options != null)) ||
@@ -166,12 +183,13 @@ public sealed partial class Simulation
         .Replace("{player}", World.Player.Name);
 
     // An observation records a transaction already committed by campus or battle rules.
-    void Observe(string id, Student? peer = null, int? week = null, string? detail = null)
+    void Observe(string id, Student? peer = null, int? week = null, string? detail = null, List<StatChange>? changes = null)
     {
         var e = EventLibrary.All[id];
         int date = week ?? Now;
         if (!Available(e, date)) return;
         var scene = RecordScene(e, date, peer);
+        if (changes != null) scene.Changes.AddRange(changes);
         if (detail != null) scene.Result += detail;
     }
 
@@ -193,7 +211,9 @@ public sealed partial class Simulation
     void OfferLifeEvent(LifeEvent e, Student? peer)
     {
         var scene = RecordScene(e, Now, peer);
+        var before = e.Effect == null ? null : PublicSnapshot.Capture(World, peer?.Id);
         ApplyEffect(e.Effect, peer);
+        scene.Changes.AddRange(Measure(before, e.Title, peer?.Id));
         if (e.Options is not { Length: > 0 } options) return;
         if (e.Decider == "peer" && peer != null)
         {
@@ -205,7 +225,7 @@ public sealed partial class Simulation
         }
         scene.Result = "";
         Diary.Awaiting = Diary.Entries.Count - 1;
-        World.Pending = new("life", scene.Body, options.Select(o => o.Label).ToArray());
+        AwaitChoice("life", scene.Body, options.Select(o => o.Label).ToArray());
     }
 
     void ResolveOption(Experience scene, EventOption option)
@@ -213,36 +233,45 @@ public sealed partial class Simulation
         var peer = scene.Peer is int id ? World.Students[id] : null;
         scene.Answer = option.Label;
         scene.Result = RenderScene(option.Result, peer);
+        var before = option.Effect == null ? null : PublicSnapshot.Capture(World, peer?.Id);
         ApplyEffect(option.Effect, peer);
+        scene.Changes.AddRange(Measure(before, option.Label, peer?.Id));
     }
 
     void WeeklyEvents()
     {
-        var rng = Diary.Random;
-        foreach (var e in EventLibrary.All.Values.Where(e => e.Source == "calendar" && Available(e, Now)))
+        var w = World;
+        w.RemainingEvents ??= RollWeeklyEvents();
+        while (w.RemainingEvents.Count > 0)
         {
+            var e = EventLibrary.All[w.RemainingEvents[0]];
+            w.RemainingEvents.RemoveAt(0);
+            if (!Available(e, Now)) continue;
             var peer = Actor(e);
-            if ((peer != null || e.Cast == "none") && rng.Chance(e.Chance)) OfferLifeEvent(e, peer);
-            if (World.Pending != null) return;
+            if (peer != null || e.Cast == "none") OfferLifeEvent(e, peer);
+            if (w.Pending != null) return;
         }
-        // Select from eligible experiences. Recent encounters and the timetable can fill a week on their own.
-        int shown = Diary.Entries.TakeLast(5).Count(x => x.Week == Now);
-        int slots = Math.Max(0, (rng.Chance(0.55) ? 2 : 1) - shown);
+        w.RemainingEvents = null;
+    }
+
+    List<string> RollWeeklyEvents()
+    {
+        List<string> rolled = [];
         var policy = World.Player.Policy.Values();
-        for (int n = 0; n < slots && World.Pending == null; n++)
+        foreach (var e in EventLibrary.All.Values)
         {
-            var pool = EventLibrary.All.Values.Where(e => e.Source == "life" && Available(e, Now) &&
-                (e.Focus < 0 || policy[e.Focus] > 0) && rng.Chance(e.Chance)).ToList();
-            while (pool.Count > 0)
+            if (e.Source is not ("calendar" or "life") || !Available(e, Now)) continue;
+            double probability = e.Chance;
+            if (e.Source == "life")
             {
-                int index = rng.Weighted(pool.Select(e => (e.Focus < 0 ? 3 : 1 + policy[e.Focus] * policy[e.Focus]) *
-                    (e.Requires != null && EventLibrary.All[e.Requires].Follows?.Contains(e.Id) == true ? 4 : 1)).ToArray());
-                var e = pool[index];
-                var peer = Actor(e);
-                if (peer != null || e.Cast == "none") { OfferLifeEvent(e, peer); break; }
-                pool.RemoveAt(index);
+                int focus = e.Focus < 0 ? 2 : policy[e.Focus];
+                if (focus == 0) continue;
+                bool sequel = e.Requires != null && EventLibrary.All[e.Requires].Follows?.Contains(e.Id) == true;
+                probability *= (sequel ? 0.042 : 0.005) * focus;
             }
+            if (Diary.Random.Chance(probability)) rolled.Add(e.Id);
         }
+        return rolled;
     }
 
     public static List<Experience> AlbumMemories(IEnumerable<Experience> entries)

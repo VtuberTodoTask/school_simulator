@@ -23,6 +23,9 @@ TestResults/
 # Local game data when ACADEMYLIFE_DATA_DIR points at the repository root
 /current.json
 /current.json.*.tmp
+/playback.json
+/playback.json.*.tmp
+/diary.md
 /album/
 
 # Windows Explorer metadata

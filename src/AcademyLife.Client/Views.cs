@@ -9,7 +9,7 @@ internal sealed partial class JournalApp
     void Abilities()
     {
         var p = W.Player;
-        Panel(30, 163, 1220, 494);
+        Panel(30, 163, 1220, 440);
         ui.Text($"{p.Name}の学生証", 55, 185, 29);
         ui.Text($"{p.Gender}　{C.Appearances[p.Appearance]}　{C.Origins[p.Origin]}　認知度 {p.Fame:0}", 55, 234, 18, Muted);
         for (int side = 0; side < 2; side++)
@@ -29,8 +29,8 @@ internal sealed partial class JournalApp
 
     void Facilities()
     {
-        Panel(30, 164, 700, 492);
-        Panel(748, 164, 502, 492);
+        Panel(30, 164, 700, 438);
+        Panel(748, 164, 502, 438);
         ui.Text(C.Academies[W.Player.School].Name, 55, 190, 28);
         ui.Text("放課後の施設観察", 55, 236, 17, Muted);
         // A plan view of the campus. Clicking a room only selects its observation panel.
@@ -42,7 +42,7 @@ internal sealed partial class JournalApp
             Box(x + 7, y - 10, 111, 11, i == facility ? Gold : Line);
             if (ui.Button(C.Facilities[i], x, y, 127, 71, i == facility)) { facility = i; scroll = 0; }
         }
-        ui.Text(C.Academies[W.Player.School].Culture, 55, 609, 16, Muted);
+        ui.Text(C.Academies[W.Player.School].Culture, 55, 578, 16, Muted);
         ui.Text(C.Facilities[facility], 773, 193, 29);
         string[] actions = ["授業・自主学習", "調べもの・読書", "個人練習・競技", "食事・学生交流", "委員会・部活動", "趣味・休息", "休養・回復"];
         ui.Text(actions[facility], 773, 239, 18, Teal);
@@ -50,14 +50,14 @@ internal sealed partial class JournalApp
         var visitors = W.Active.Where(s => s.Facility == facility && s.VisitingSchool == W.Player.School).ToArray();
         ui.Text($"滞在学生　{visitors.Length}人", 773, 309, 21);
         ui.Lines(visitors.Select(s => $"{s.Grade}年　{s.Name}　{C.Organizations[s.Organization]}"),
-            773, 358, 448, 10, ref scroll);
+            773, 358, 448, 9, ref scroll);
     }
 
     void Relationships()
     {
         var p = W.Player;
-        Panel(30, 163, 715, 494);
-        Panel(763, 163, 487, 494);
+        Panel(30, 163, 715, 440);
+        Panel(763, 163, 487, 440);
         ui.Text("交友名簿", 54, 189, 28);
         ui.Text("感情値は自分から相手への気持ちです。", 54, 237, 17, Muted);
         var people = W.Relations.Values.Where(r => r.From == p.Id)
@@ -72,15 +72,15 @@ internal sealed partial class JournalApp
                 yield return $"　信頼 {r.Trust:0}　恋愛 {r.Love:0}　敵意 {r.Hostility:0}　嫌悪 {r.Dislike:0}";
             }
         }
-        ui.Lines(Known(), 54, 286, 658, 13, ref scroll);
+        ui.Lines(Known(), 54, 286, 658, 12, ref scroll);
         ui.Text("交流履歴", 785, 189, 28);
         ui.Lines(W.SocialHistory.AsEnumerable().Reverse().Select(LogLine).DefaultIfEmpty("新しい記録はまだありません。"),
-            785, 249, 440, 14, ref subScroll);
+            785, 249, 440, 13, ref subScroll);
     }
 
     void Battles()
     {
-        Panel(30, 163, 1220, 494);
+        Panel(30, 163, 1220, 440);
         ui.Text("出場した試合・戦闘", 55, 187, 28);
         IEnumerable<string> Entries()
         {
@@ -94,19 +94,21 @@ internal sealed partial class JournalApp
                     {
                         var p = b.Performances.First(x => x.Student == id);
                         string injury = p.Recovery switch { 0 => "負傷なし", 1 => "軽傷", 3 => "中傷", _ => "重傷" };
-                        string bond = b.Request.Teams[t].Length > 1 ? $"　仲間への信頼 +{p.TrustGain}" : "";
-                        yield return $"　{W.Students[id].Name}　{p.Used}　実績 {p.Points:0}　{injury}（回復 {p.Recovery}週）{bond}";
+                        yield return $"　{W.Students[id].Name}　{p.Used}　実績 {p.Points:0}　{injury}（回復 {p.Recovery}週）";
                     }
                 }
+                var score = W.Diary.Entries.FirstOrDefault(e => e.Week == b.Request.Week && e.Id is "score-win" or "score-loss");
+                if (score != null)
+                    foreach (var change in score.Changes.Where(c => c.Field == "信頼")) yield return change.Describe();
                 yield return "";
             }
         }
-        ui.Lines(Entries().DefaultIfEmpty("出場すると編成・勝敗・実績が記録されます。"), 55, 251, 1160, 14, ref scroll);
+        ui.Lines(Entries().DefaultIfEmpty("出場すると編成・勝敗・実績が記録されます。"), 55, 251, 1160, 13, ref scroll);
     }
 
     void DebugView()
     {
-        Panel(30, 163, 1220, 494);
+        Panel(30, 163, 1220, 440);
         ui.Text("デバッグ / 世界全体", 55, 188, 28);
         string Person(int? id) => id is int i ? W.Students[i].Name + $" (#{i})" : "未決定";
         var s = W.Story;
@@ -119,7 +121,7 @@ internal sealed partial class JournalApp
             foreach (var t in W.Students)
                 yield return $"#{t.Id}　{t.Name}　{C.Academies[t.School].Name}　{(t.Graduated ? "卒業" : t.Grade + "年")}　{t.Candidate}候補　{C.Organizations[t.Organization]}　{Rank(t)}　関与 {t.Involvement}";
         }
-        ui.Lines(Rows(), 55, 250, 1160, 14, ref scroll);
+        ui.Lines(Rows(), 55, 250, 1160, 13, ref scroll);
     }
 
     void Album()
@@ -168,6 +170,7 @@ internal sealed partial class JournalApp
                     if (e.Dialogue.Length > 0) yield return e.Dialogue;
                     if (e.Answer.Length > 0) yield return "選んだこと　" + e.Answer;
                     yield return e.Result;
+                    foreach (var change in e.Changes) yield return $"{change.Describe()}　／　{change.Cause}";
                 }
                 yield return "";
             }

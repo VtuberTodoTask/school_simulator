@@ -21,7 +21,7 @@
     "focus": -1,
     "source": "story",
     "cast": "classmate",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "f03",
@@ -61,7 +61,7 @@
     "focus": -1,
     "source": "story",
     "cast": "none",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "f06",
@@ -114,7 +114,7 @@
     "focus": -1,
     "source": "story",
     "cast": "none",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "f09",
@@ -164,7 +164,7 @@
     "focus": -1,
     "source": "story",
     "cast": "none",
-    "importance": 2,
+    "importance": 1,
     "succession": "新しい名簿で、卒業した{former}から{successor}へ代表が引き継がれたことを知った。"
   },
   {
@@ -246,7 +246,7 @@
     "focus": -1,
     "source": "story",
     "cast": "classmate",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "o03",
@@ -286,7 +286,7 @@
     "focus": -1,
     "source": "story",
     "cast": "none",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "o06",
@@ -310,7 +310,7 @@
     "focus": -1,
     "source": "story",
     "cast": "none",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "o08",
@@ -372,7 +372,7 @@
     "focus": -1,
     "source": "story",
     "cast": "none",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "o11",
@@ -396,7 +396,7 @@
     "focus": -1,
     "source": "story",
     "cast": "none",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "o13",

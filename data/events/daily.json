@@ -139,7 +139,8 @@
     "cast": "returning",
     "when": {
       "delay": 3
-    }
+    },
+    "importance": 0
   },
   {
     "id": "bread",
@@ -152,7 +153,8 @@
     "cast": "none",
     "follows": [
       "recipe"
-    ]
+    ],
+    "importance": 0
   },
   {
     "id": "recipe",
@@ -175,7 +177,8 @@
     "focus": 4,
     "when": {
       "throughWeek": 92
-    }
+    },
+    "importance": 0
   },
   {
     "id": "clock",
@@ -188,7 +191,8 @@
     "cast": "none",
     "when": {
       "fromWeek": 111
-    }
+    },
+    "importance": 0
   },
   {
     "id": "parcel",
@@ -200,7 +204,8 @@
     "focus": 4,
     "when": {
       "throughWeek": 92
-    }
+    },
+    "importance": 0
   },
   {
     "id": "tram",
@@ -210,7 +215,8 @@
     "dialogue": "車掌「学園の裏門は、朝と夕方で違う顔をするよ」",
     "result": "夕焼けの裏門を手帳に描いた。",
     "focus": 4,
-    "cast": "none"
+    "cast": "none",
+    "importance": 0
   },
   {
     "id": "button",
@@ -220,7 +226,8 @@
     "dialogue": "寮監「去年ここで直していった子たちのだよ」",
     "result": "自分のボタンを縫い直し、糸を次の人へ残した。",
     "focus": 4,
-    "cast": "none"
+    "cast": "none",
+    "importance": 0
   },
   {
     "id": "lunch",
@@ -229,7 +236,8 @@
     "body": "{peer}の弁当が鞄の中で片側に寄った。ふたを皿にして二人で盛り直す。",
     "dialogue": "{peer}「崩れると、何が入ってたかよく分かる」",
     "result": "昼休みの終わりまで、互いの家の味を話した。",
-    "focus": 4
+    "focus": 4,
+    "importance": 0
   },
   {
     "id": "sky",
@@ -270,7 +278,8 @@
     "result": "三組が元に戻り、残った一枚は人形になった。",
     "focus": 4,
     "chance": 0.35,
-    "cast": "none"
+    "cast": "none",
+    "importance": 0
   },
   {
     "id": "book",
@@ -306,7 +315,8 @@
     "cast": "none",
     "when": {
       "fromWeek": 60
-    }
+    },
+    "importance": 0
   },
   {
     "id": "kite",
@@ -316,7 +326,8 @@
     "dialogue": "{peer}「飛ばさなくても風向きは分かるね」",
     "result": "寮の窓に、小さな風見ができた。",
     "focus": 4,
-    "chance": 0.35
+    "chance": 0.35,
+    "importance": 0
   },
   {
     "id": "bath",
@@ -329,7 +340,8 @@
     "cast": "none",
     "when": {
       "fromWeek": 20
-    }
+    },
+    "importance": 0
   },
   {
     "id": "lantern",
@@ -347,7 +359,8 @@
     "body": "食堂の返却口で皿の山が傾いた。{peer}が反対側から盆を差し入れる。",
     "dialogue": "{peer}「せーので置こう」",
     "result": "一枚も割れず、二人で大きく息を吐いた。",
-    "focus": 4
+    "focus": 4,
+    "importance": 0
   },
   {
     "id": "letter",
@@ -360,7 +373,7 @@
     "effect": {
       "flag": "sealed"
     },
-    "importance": 2,
+    "importance": 1,
     "cast": "none",
     "follows": [
       "openletter"
@@ -391,7 +404,8 @@
     "dialogue": "{peer}「踏まないように泳がせよう」",
     "result": "廊下を曲がるたびに見るものが増えた。",
     "focus": 4,
-    "chance": 0.35
+    "chance": 0.35,
+    "importance": 0
   },
   {
     "id": "lastkey",

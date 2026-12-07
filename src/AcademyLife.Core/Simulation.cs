@@ -33,6 +33,7 @@ public sealed partial class Simulation
         p.Name = name.Trim();
         p.Gender = gender;
         w.InitialSkills = [.. p.Skills];
+        var entryState = PublicSnapshot.Capture(w, all: true);
         foreach (var s in w.Students)
         {
             var peer = rng.Pick(w.Students.Where(t => t.Id != s.Id && s.School == t.School && s.Grade == t.Grade).ToArray());
@@ -43,7 +44,9 @@ public sealed partial class Simulation
         w.Journal.Add(new(0, $"{Campus.Academies[school].Name}に入学した。"));
         w.Diary.Random.State = unchecked((ulong)(long)seed) ^ 0xe4a73c1567UL;
         var acquaintance = w.Relations.Values.First(r => r.From == p.Id);
-        game.Observe("door", w.Students[acquaintance.To], 0);
+        var firstContact = entryState.Compare(PublicSnapshot.Capture(w, all: true), w, "入学時の顔合わせ")
+            .Where(c => c.Peer == acquaintance.To).ToList();
+        game.Observe("door", w.Students[acquaintance.To], 0, changes: firstContact);
         return game;
     }
 
@@ -85,13 +88,14 @@ public sealed partial class Simulation
         if (w.Pending != null || w.Record != null) return;
         if (w.Phase == WeekPhase.Start)
         {
+            w.CurrentReport = new() { Week = Now, Opening = PublicSnapshot.Capture(w, all: true) };
             var active = w.Active.ToArray();
             CampusWeek(active);
             w.StagedBattle = MakeBattle(active);
             w.Phase = WeekPhase.Battle;
             if (w.StagedBattle?.Teams.Any(team => team.Contains(w.PlayerId)) == true)
             {
-                w.Pending = new("strategy", w.StagedBattle.Match ? "交流試合に出場します。個人方針を選んでください。" : "自治学園の競技区で戦闘が発生。個人方針を選んでください。", Enum.GetNames<Strategy>());
+                AwaitChoice("strategy", w.StagedBattle.Match ? "交流試合に出場します。個人方針を選んでください。" : "自治学園の競技区で戦闘が発生。個人方針を選んでください。", Enum.GetNames<Strategy>());
                 return;
             }
         }
@@ -109,11 +113,17 @@ public sealed partial class Simulation
         }
         if (w.Phase == WeekPhase.Events)
         {
-            w.Phase = WeekPhase.Finish;
             WeeklyEvents();
             if (w.Pending != null) return;
+            w.Phase = WeekPhase.Finish;
         }
         if (w.Phase == WeekPhase.Finish) FinishWeek();
+    }
+
+    void AwaitChoice(string kind, string prompt, string[] options)
+    {
+        World.Pending = new(kind, prompt, options);
+        World.ChoiceStops++;
     }
 
     public void Answer(int option)
@@ -127,7 +137,7 @@ public sealed partial class Simulation
             w.StagedBattle = w.StagedBattle! with { Personal = (Strategy)option };
             if (w.StagedBattle.Captains.Contains(w.PlayerId))
             {
-                w.Pending = new("command", "指揮官として部隊に示す方針を選んでください。", Enum.GetNames<Strategy>());
+                AwaitChoice("command", "指揮官として部隊に示す方針を選んでください。", Enum.GetNames<Strategy>());
                 return;
             }
         }
@@ -154,10 +164,16 @@ public sealed partial class Simulation
         {
             bool justInjured = latestBattle?.Request.Week == w.Weeks + 1 &&
                 latestBattle.Performances.Any(p => p.Student == s.Id && p.Recovery > 0);
-            if (!justInjured) s.Recovery--;
+            if (!justInjured)
+            {
+                var before = s.Id == w.PlayerId ? PublicSnapshot.Capture(w) : null;
+                s.Recovery--;
+                Measure(before, "保健室での回復");
+            }
         }
         if ((w.Weeks + 1) % 13 == 0)
             w.Log($"今期の記録　交流 {w.Player.Contacts}回／競技勝利 {w.Player.Wins}回。");
+        CloseReport();
         w.Weeks++;
         w.Phase = WeekPhase.Start;
         if (w.Weeks % 52 != 0) return;

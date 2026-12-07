@@ -95,7 +95,11 @@ public record LifeRecord(string Key, int Seed, string Name, string School, int W
 
 public sealed class WorldState
 {
-    public int SchemaVersion { get; set; } = 2;
+    public int SchemaVersion { get; set; } = 3;
+    public WeekReport? CurrentReport { get; set; }
+    public List<WeekReport> Reports { get; set; } = [];
+    public List<string>? RemainingEvents { get; set; }
+    public int ChoiceStops { get; set; }
     public Diary Diary { get; set; } = new();
     public int Seed { get; set; }
     public RandomStream Random { get; set; } = new();

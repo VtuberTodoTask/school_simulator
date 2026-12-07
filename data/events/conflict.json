@@ -83,7 +83,8 @@
     "dialogue": "売店係「返してから、元の場所へどうぞ」",
     "result": "誰かを責める前に列の隙間を開けた。",
     "focus": 2,
-    "cast": "none"
+    "cast": "none",
+    "importance": 0
   },
   {
     "id": "ink",
@@ -129,7 +130,8 @@
     "body": "最後の鍋に大きなお玉一杯。{peer}と列の人数を数えると、全員には足りない。",
     "dialogue": "調理員「分け方を決める間、火を止めよう」",
     "result": "少量ずつよそうための小さなお玉が出た。",
-    "focus": 2
+    "focus": 2,
+    "importance": 0
   },
   {
     "id": "window",
@@ -138,7 +140,8 @@
     "body": "暑い窓際と寒い廊下側で口論になった。{peer}が一時間だけ席を替わろうと言う。",
     "dialogue": "{peer}「座ってみたら足首が冷えた」",
     "result": "窓を少しだけ開け、席替えの希望を集めた。",
-    "focus": 2
+    "focus": 2,
+    "importance": 0
   },
   {
     "id": "lostscore",
@@ -175,7 +178,7 @@
     "focus": 2,
     "requires": "rumor",
     "cast": "returning",
-    "importance": 2
+    "importance": 1
   },
   {
     "id": "paint",
@@ -198,6 +201,6 @@
     "result": "今日はそこまでにして別れた。",
     "focus": 2,
     "cast": "known",
-    "importance": 2
+    "importance": 1
   }
 ]

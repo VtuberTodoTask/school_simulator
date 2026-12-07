@@ -10,7 +10,7 @@
     "source": "fact",
     "maxCount": 50,
     "cooldown": 0,
-    "importance": 2,
+    "importance": 1,
     "cast": "none"
   },
   {
@@ -23,7 +23,7 @@
     "focus": 1,
     "source": "fact",
     "maxCount": 50,
-    "importance": 2,
+    "importance": 1,
     "cast": "none"
   },
   {
@@ -70,7 +70,8 @@
     },
     "when": {
       "fromWeek": 75
-    }
+    },
+    "importance": 0
   },
   {
     "id": "clockstop",
@@ -117,7 +118,8 @@
       "skill": 3,
       "growth": 0.18
     },
-    "cast": "none"
+    "cast": "none",
+    "importance": 0
   },
   {
     "id": "commentary",
@@ -165,7 +167,8 @@
     },
     "follows": [
       "retirebib"
-    ]
+    ],
+    "importance": 0
   },
   {
     "id": "draw",
@@ -276,7 +279,8 @@
     },
     "when": {
       "fromWeek": 111
-    }
+    },
+    "importance": 0
   },
   {
     "id": "benchcoach",

@@ -73,15 +73,11 @@ public sealed partial class Simulation
         foreach (var p in result.Performances)
         {
             var s = World.Students[p.Student];
+            var before = s.Id == World.PlayerId ? PublicSnapshot.Capture(World, all: true) : null;
             bool won = request.Teams[result.Winner].Contains(s.Id);
             s.Wins += won ? 1 : 0;
             s.Fame = Bound(s.Fame + (won ? 5 : 2));
             Grow(s, 8 + R.Index(8), Life.BattleGrowth);
-            if (p.Recovery > 0)
-            {
-                s.Recovery = p.Recovery;
-                s.Health = Bound(s.Health - 4 * p.Recovery);
-            }
             var team = request.Teams.First(t => t.Contains(s.Id));
             foreach (int mate in team.Where(id => id != s.Id))
             {
@@ -94,9 +90,16 @@ public sealed partial class Simulation
                 var rival = World.Students[request.Captains[1 - s.School]];
                 string kind = request.Match ? "交流試合" : "学園間戦闘";
                 Observe(won ? "score-win" : "score-loss", rival,
-                    detail: $"今日の{kind}の相手は、{rival.Name}が率いる{Campus.Academies[rival.School].Name}だった。");
-                if (p.Recovery > 0) Observe("infirmary");
+                    detail: $"今日の{kind}の相手は、{rival.Name}が率いる{Campus.Academies[rival.School].Name}だった。",
+                    changes: Measure(before, kind, all: true));
                 World.Log($"{(request.Match ? "交流試合" : "学園間戦闘")}で{(won ? "勝利" : "敗北")}。回復期間 {p.Recovery}週。");
+            }
+            if (p.Recovery > 0)
+            {
+                var prior = s.Id == World.PlayerId ? PublicSnapshot.Capture(World) : null;
+                s.Recovery = p.Recovery;
+                s.Health = Bound(s.Health - 4 * p.Recovery);
+                if (s.Id == World.PlayerId) Observe("infirmary", changes: Measure(prior, "戦闘で負傷"));
             }
         }
     }

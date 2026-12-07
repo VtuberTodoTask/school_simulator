@@ -8,7 +8,7 @@
     "result": "最初の当番表を受け取った。",
     "focus": 3,
     "source": "fact",
-    "importance": 2,
+    "importance": 1,
     "maxCount": 100,
     "cast": "none"
   },
@@ -21,7 +21,7 @@
     "result": "所属を離れ、一枚だけ持ち帰った。",
     "focus": 3,
     "source": "fact",
-    "importance": 2,
+    "importance": 1,
     "maxCount": 100,
     "cast": "none"
   },
@@ -93,7 +93,8 @@
     "effect": {
       "skill": 7,
       "growth": 0.18
-    }
+    },
+    "importance": 0
   },
   {
     "id": "locker",
@@ -110,7 +111,8 @@
     "effect": {
       "skill": 7,
       "growth": 0.18
-    }
+    },
+    "importance": 0
   },
   {
     "id": "audit",
@@ -128,7 +130,8 @@
     "effect": {
       "skill": 7,
       "growth": 0.18
-    }
+    },
+    "importance": 0
   },
   {
     "id": "shift",
@@ -145,7 +148,8 @@
     "effect": {
       "skill": 7,
       "growth": 0.18
-    }
+    },
+    "importance": 0
   },
   {
     "id": "recruit",
@@ -361,6 +365,7 @@
     "effect": {
       "skill": 7,
       "growth": 0.18
-    }
+    },
+    "importance": 0
   }
 ]

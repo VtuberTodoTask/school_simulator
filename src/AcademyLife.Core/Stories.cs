@@ -79,7 +79,7 @@ public sealed partial class Simulation
             Diary.Awaiting = Diary.Entries.Count - 1;
             var def = EventLibrary.All[node.Scene];
             string[] options = w.Story.Friend == w.PlayerId && def.CompanionOptions != null ? def.CompanionOptions : [node.Yes, node.No];
-            w.Pending = new("story", scene.Body, options);
+            AwaitChoice("story", scene.Body, options);
             return;
         }
         CompleteNode(null);

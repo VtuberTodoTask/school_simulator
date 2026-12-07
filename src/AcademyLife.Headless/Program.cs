@@ -49,16 +49,20 @@ static int Run(string[] args)
             var w = sim.World;
             while (w.Record == null)
             {
+                ReadForward(w);
                 if (w.Pending != null) sim.Answer(0);
                 else sim.AdvanceWeek();
             }
+            ReadForward(w);
             var r = w.Record;
             if (diary != null) WriteDiary(diary, w, policy);
             rows.Add(new(w.Seed, policy, r.World, r.Role, r.Weeks, r.FinalSkills.Zip(r.InitialSkills, (a, b) =>
                 Math.Round(a - b, 2)).ToArray(), w.Player.EverDated, w.Player.Contacts, r.Organization,
                 r.Rank, w.Battles.Count(x => x.Request.Match), w.Battles.Count(x => !x.Request.Match),
                 w.Battles.Sum(x => x.Performances.Count(p => p.Recovery > 0)), r.Ending, w.Story.Hero,
-                w.Diary.Entries.Count, w.Diary.Entries.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count())));
+                w.Diary.Entries.Count, w.Diary.Entries.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count()),
+                w.Diary.DedicatedScreens, w.ChoiceStops,
+                w.Reports.Count(report => report.EventCount == 0)));
         }
         timer.Stop();
         var roles = rows.GroupBy(r => r.Role).ToDictionary(g => g.Key, g => g.Count());
@@ -76,6 +80,20 @@ static int Run(string[] args)
     { Console.Error.WriteLine(ex.Message); return 2; }
 }
 
+static void ReadForward(WorldState w)
+{
+    var d = w.Diary;
+    d.OmitReadings(false);
+    while (d.Unread != null)
+    {
+        d.OpenForwardEntry();
+        if (d.Awaiting == d.ReadCount) return;
+        d.MarkRead();
+        d.OmitReadings(false);
+    }
+    if (w.Pending != null) d.OpenSeparateChoice(w.ChoiceStops);
+}
+
 static void WriteDiary(string path, WorldState w, string policy)
 {
     using var file = new StreamWriter(path, false, new UTF8Encoding(false));
@@ -89,6 +107,7 @@ static void WriteDiary(string path, WorldState w, string policy)
         if (e.Dialogue.Length > 0) file.WriteLine($"\n> {e.Dialogue}");
         if (e.Answer.Length > 0) file.WriteLine($"\n選択　{e.Answer}");
         file.WriteLine($"\n{e.Result}");
+        foreach (var change in e.Changes) file.WriteLine($"\n- {change.Describe()}　／　{change.Cause}");
     }
     file.WriteLine($"\n## 卒業\n\n{w.Record.School}を卒業。最終所属は{w.Record.Organization}。");
 }
@@ -96,15 +115,16 @@ static void WriteDiary(string path, WorldState w, string policy)
 static string Csv(IEnumerable<Report> rows)
 {
     var text = new StringBuilder("seed,policy,world,role,weeks,dated,contacts,organization,rank,matches,battles,injuries,ending,heroId,");
-    text.AppendLine(string.Join(",", Catalog.Campus.Skills) + ",eventCount");
+    text.AppendLine(string.Join(",", Catalog.Campus.Skills) + ",eventCount,dedicatedScreens,choiceStops,emptyWeeks");
     foreach (var r in rows)
     {
         object?[] fields = [r.Seed, r.Policy, r.World, r.Role, r.Weeks, r.Dated, r.Contacts, r.Organization,
-            r.Rank, r.Matches, r.Battles, r.Injuries, r.Ending, r.HeroId, ..r.Growth.Cast<object>(), r.EventCount];
+            r.Rank, r.Matches, r.Battles, r.Injuries, r.Ending, r.HeroId, ..r.Growth.Cast<object>(), r.EventCount,
+            r.DedicatedScreens, r.ChoiceStops, r.EmptyWeeks];
         text.AppendLine(string.Join(",", fields.Select(v => "\"" + Convert.ToString(v, CultureInfo.InvariantCulture)?.Replace("\"", "\"\"") + "\"")));
     }
     return text.ToString();
 }
 record Report(int Seed, string Policy, string World, string Role, int Weeks, double[] Growth, bool Dated,
     int Contacts, string Organization, string Rank, int Matches, int Battles, int Injuries, string Ending, int? HeroId,
-    int EventCount, Dictionary<string, int> Categories);
+    int EventCount, Dictionary<string, int> Categories, int DedicatedScreens, int ChoiceStops, int EmptyWeeks);

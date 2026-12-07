@@ -131,7 +131,7 @@
     "dialogue": "{peer}「自分の字で、一行だけ書くよ」",
     "result": "便箋の最初の一行が埋まった。",
     "focus": 2,
-    "importance": 2,
+    "importance": 1,
     "decider": "peer",
     "options": [
       {
