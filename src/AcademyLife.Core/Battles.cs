@@ -3,103 +3,125 @@ namespace AcademyLife.Core;
 public interface IBattleResolver
 {
     BattleResult Resolve(WorldState world, BattleRequest request);
-}
-
-public sealed class NumericalBattle : IBattleResolver
-{
-    public BattleResult Resolve(WorldState w, BattleRequest request)
-    {
-        if (request.Teams.Length != 2 || request.Teams.Any(t => t.Length is < 1 or > 4) ||
-            request.Teams.SelectMany(t => t).Distinct().Count() != request.Teams.Sum(t => t.Length))
-            throw new ArgumentException("各チームは1〜4人、重複出場はできません。");
-        var rng = new RandomStream { State = request.MapSeed };
-        List<Performance> results = [];
-        double[] score = new double[2];
-        for (int t = 0; t < 2; t++)
-        {
-            var captain = w.Students[request.Captains[t]];
-            var order = captain.Id == w.PlayerId ? request.Command : (Strategy)rng.Index(5);
-            foreach (int id in request.Teams[t])
-            {
-                var s = w.Students[id];
-                var own = id == w.PlayerId ? request.Personal : (Strategy)rng.Index(5);
-                double trust = w.FindRelation(id, captain.Id)?.Trust ?? 0;
-                bool obey = id != captain.Id && order != Strategy.自律 &&
-                    rng.Chance((captain.Skills[15] + trust + s.Discipline) / 260);
-                var used = obey ? order : own;
-                int specialty = used switch
-                {
-                    Strategy.攻撃重視 => 8, Strategy.生存重視 => 11, Strategy.支援重視 => 14,
-                    Strategy.目標重視 => 12, _ => 9
-                };
-                double points = s.Skills.Skip(8).Average() * 0.5 + s.Skills[specialty] * 0.5 +
-                    trust / 12 + rng.Unit() * 32 + (obey ? 3 : 0);
-                int injury = 0;
-                if (!request.Match && rng.Chance(Catalog.Rules.InjuryChance * (used == Strategy.生存重視 ? 0.6 : 1)))
-                    injury = rng.Pick(new[] { 1, 1, 1, 3, 3, 6 });
-                results.Add(new(id, used, obey, points, injury, 1 + rng.Index(3)));
-                score[t] += points;
-            }
-        }
-        return new(request, score[0] >= score[1] ? 0 : 1, results);
-    }
+    Arena? Start(WorldState world, BattleRequest request) => null;
 }
 
 public sealed partial class Simulation
 {
+    static readonly (string Title, string Reason)[] Fixtures = [
+        ("入学時の実力測定試合", "新入生の合同測定。新入生名簿から二組を編成した。"),
+        ("体育授業での試合", "体育の実技で担当校の受講生を二組に分ける。"),
+        ("自主訓練試合", "放課後の練習枠に、訓練を希望する生徒が集まった。"),
+        ("戦術競技部の練習試合", "部活動日に競技部員が組を分けて練習する。"),
+        ("学園内大会", "学内大会の週。校内エントリーから二組を編成する。"),
+        ("学園代表選考", "代表選考会で、能力とこれまでの実績をもとに招集された。"),
+        ("学園間対抗戦", "両校の年間対抗戦。各校が交流競技の代表を送り出す。"),
+        ("風紀委員会の活動", "風紀当番と相手校の当番が競技区の使用権を争う。"),
+        ("学園間の小競り合い", "両校の競技区の使用時間が重なり、臨時の対戦が組まれた。")
+    ];
+
     BattleRequest? MakeBattle(Student[] active)
     {
-        if ((World.Weeks + 1) % Rules.BattleInterval != 0) return null;
-        var teams = new int[2][];
-        int size = 1 + R.Index(4);
-        for (int school = 0; school < 2; school++)
+        var w = World;
+        int week = w.Week;
+        int kind;
+        if (Now == 1) kind = 0;
+        else if (week == 20) kind = 4;
+        else if (week == 30) kind = 5;
+        else if (week == 36) kind = 6;
+        else if (R.Chance(.13 + .01 * w.Player.Policy.Training)) kind = R.Weighted([0, 5, 4, 3, 0, 0, 0, 2, 1 + (100 - w.SchoolRelations) / 22]);
+        else return null;
+        int school = kind == 0 ? w.Player.School : R.Index(2);
+        var eligible = active.Where(s => s.Recovery == 0 && s.Health >= 50 &&
+            (kind >= 6 || s.School == school) && (kind != 0 || s.Grade == 1) &&
+            (kind != 3 || s.Organization == 3) && (kind != 7 || s.Organization == 2)).ToArray();
+        double Priority(Student s)
         {
-            teams[school] = active.Where(s => s.School == school && s.Recovery == 0 && s.Health >= 50)
-                .Select(s => (s.Id, Priority: R.Unit() * 9 + s.Policy.Training * 0.45 + (s.Organization == 3 ? 1 : 0)))
-                .OrderByDescending(x => x.Priority).Take(size).Select(x => x.Id).ToArray();
-            size = Math.Min(size, teams[school].Length);
-            if (size == 0) return null;
+            double points = R.Unit() * 10 + s.Policy.Training * .8;
+            if (kind == 0 && s.Id == w.PlayerId) points += 100;
+            if (kind == 2) points += s.Policy.Training + s.Discipline * .04;
+            if (kind is 5 or 6) points += s.Skills.Skip(8).Average() * .14 + s.Fame * .07 + s.Wins * .1;
+            if (kind == 5 && s.Id == w.PlayerId && Diary.Flags.Contains("arena-nominee")) points += 3;
+            return points;
         }
-        teams[0] = teams[0].Take(size).ToArray();
-        bool match = !R.Chance(Rules.ConflictChance * (1.3 - World.SchoolRelations / 160.0));
-        return new(World.Weeks + 1, match, R.Next(), teams, Strategy.自律, Strategy.自律,
-            teams.Select(t => t.MaxBy(id => World.Students[id].Skills[15])).ToArray());
+        var order = eligible.OrderByDescending(Priority).ToArray();
+        int size = kind == 0 ? 4 : R.Index(4) + 1;
+        int[][] teams;
+        if (kind >= 6) teams = [order.Where(s=>s.School==0).Take(size).Select(s=>s.Id).ToArray(),
+            order.Where(s=>s.School==1).Take(size).Select(s=>s.Id).ToArray()];
+        else teams = [order.Where((_,i)=>i%2==0).Take(size).Select(s=>s.Id).ToArray(),
+            order.Where((_,i)=>i%2==1).Take(size).Select(s=>s.Id).ToArray()];
+        size = teams.Min(t => t.Length);
+        if (size == 0) return null;
+        teams = teams.Select(t => t.Take(size).ToArray()).ToArray();
+        int[] captains = teams.Select(t => t.MaxBy(id => w.Students[id].Skills[15] + w.Students[id].Skills[7] * .25)).ToArray();
+        return new(Now, kind < 7, R.Next(), teams, w.LastStrategy, w.LastCommand, captains, Fixtures[kind].Title, Fixtures[kind].Reason);
     }
 
-    void ResolveBattle(BattleRequest request)
+    Arena? watching;
+    public Arena CurrentArena => World.BattleScreen == BattleScreen.Running
+        ? watching ??= resolver.Start(World, World.StagedBattle!) ?? throw new InvalidOperationException("競技を再開できません。")
+        : throw new InvalidOperationException("競技は進行していません。");
+
+    public void CompleteArena()
     {
-        var result = resolver.Resolve(World, request);
-        World.Battles.Add(result);
+        if (World.BattleScreen != BattleScreen.Running) return;
+        ApplyBattle(CurrentArena.Finish());
+        watching = null;
+        World.StagedBattle = null;
+        World.Phase = WeekPhase.Story;
+        World.BattleScreen = BattleScreen.Result;
+    }
+
+    public void LeaveBattleResult()
+    {
+        if (World.BattleScreen != BattleScreen.Result) return;
+        World.BattleScreen = BattleScreen.None;
+        AdvanceWeek();
+    }
+
+    void ApplyBattle(BattleResult result)
+    {
+        var w = World;
+        var request = result.Request;
+        w.Battles.Add(result);
         foreach (var p in result.Performances)
         {
-            var s = World.Students[p.Student];
-            var before = s.Id == World.PlayerId ? PublicSnapshot.Capture(World, all: true) : null;
-            bool won = request.Teams[result.Winner].Contains(s.Id);
+            var s = w.Students[p.Student];
+            var before = PublicSnapshot.Capture(w, all: true, subject: s);
+            int side = Array.FindIndex(request.Teams, t => t.Contains(s.Id));
+            bool won = result.Winner == side;
             s.Wins += won ? 1 : 0;
-            s.Fame = Bound(s.Fame + (won ? 5 : 2));
-            Grow(s, 8 + R.Index(8), Life.BattleGrowth);
-            var team = request.Teams.First(t => t.Contains(s.Id));
-            foreach (int mate in team.Where(id => id != s.Id))
+            s.Fame = Bound(s.Fame + Math.Min(7, .5 + p.Points / 18 + (won ? 1 : 0)));
+            int skill = p.Supports > p.Hits ? 14 : p.Hits > 0 ? 8 : 10;
+            Grow(s, skill, Life.BattleGrowth * (.35 + Math.Min(2, p.Points / 35)));
+            foreach (int mate in request.Teams[side].Where(id => id != s.Id))
             {
-                var link = World.Link(s.Id, mate);
-                link.Trust = Bound(link.Trust + p.TrustGain);
+                var link = w.Link(s.Id, mate);
+                double aid = result.Assists.Where(a => a.From == mate && a.To == s.Id).Sum(a => a.Amount);
+                link.Trust = Bound(link.Trust + p.TrustGain + Math.Min(3, aid / 15));
                 link.LastWeek = request.Week;
             }
-            if (s.Id == World.PlayerId)
+            var changes = before.Compare(PublicSnapshot.Capture(w, all: true, subject: s), w, request.Event + "・個人評価");
+            result.Changes[s.Id] = [.. changes];
+            if (s.Id == w.PlayerId)
             {
-                var rival = World.Students[request.Captains[1 - s.School]];
-                string kind = request.Match ? "交流試合" : "学園間戦闘";
-                Observe(won ? "score-win" : "score-loss", rival,
-                    detail: $"今日の{kind}の相手は、{rival.Name}が率いる{Campus.Academies[rival.School].Name}だった。",
-                    changes: Measure(before, kind, all: true));
-                World.Log($"{(request.Match ? "交流試合" : "学園間戦闘")}で{(won ? "勝利" : "敗北")}。回復期間 {p.Recovery}週。");
+                w.CurrentReport?.Transactions.AddRange(changes);
+                var rival = w.Students[request.Captains[1 - side]];
+                Observe(result.Winner < 0 ? "score-draw" : won ? "score-win" : "score-loss", rival,
+                    detail: $" {request.Event}。相手組の指揮官は{rival.Name}。個人評価 {p.Points:0.0}。", changes: changes);
+                w.Log($"{request.Event}　{result.Outcome}。個人評価 {p.Points:0.0}。");
             }
-            if (p.Recovery > 0)
+            if (p.Recovery == 0) continue;
+            var prior = PublicSnapshot.Capture(w, subject: s);
+            s.Recovery = p.Recovery;
+            s.Health = Bound(s.Health - 4 * p.Recovery);
+            var injury = prior.Compare(PublicSnapshot.Capture(w, subject: s), w, "競技区での負傷");
+            result.Changes[s.Id].AddRange(injury);
+            if (s.Id == w.PlayerId)
             {
-                var prior = s.Id == World.PlayerId ? PublicSnapshot.Capture(World) : null;
-                s.Recovery = p.Recovery;
-                s.Health = Bound(s.Health - 4 * p.Recovery);
-                if (s.Id == World.PlayerId) Observe("infirmary", changes: Measure(prior, "戦闘で負傷"));
+                w.CurrentReport?.Transactions.AddRange(injury);
+                Observe("infirmary", changes: injury);
             }
         }
     }

@@ -1,6 +1,6 @@
 # AcademyLife 学園生活手帳
 
-2校60人の学園都市に入学し、1週間の過ごし方を決めながら卒業までの156週を遊ぶWindows用プロトタイプです。v0.3の週間手帳では、その週の出来事、能力や交友の変化、学内・対校ニュースを一緒に読めます。入学の日に隣に座った相手や選んだ返事は、後の出来事や卒業アルバムに残ります。
+2校60人の学園都市に入学し、1週間の過ごし方を決めながら卒業までの156週を遊ぶWindows用プロトタイプです。v0.4では、入学後の実力測定から最大4対4の自律競技に参加します。選手の能力、個人方針、仲間への信頼が盤面での行動に表れ、支援してくれた相手や次に競い合いたい相手が後の週間手帳に登場します。
 
 ## 起動
 
@@ -23,18 +23,28 @@ dotnet run --project src/AcademyLife.Client
 
 標準の保存先は `%LOCALAPPDATA%\AcademyLife` です。途中記録は `current.json`、卒業記録は `album\`、進行速度の設定は `playback.json` にあります。検証用に環境変数 `ACADEMYLIFE_DATA_DIR` で別のディレクトリを指定できます。Headlessはプレイ用のセーブやアルバムを更新しません。
 
+## 競技を観戦する
+
+- **出場前**　試合名、招集理由、両組の能力・過去の実績と指揮官を確認します。個人方針を選び「競技開始」を押します。自分が指揮官のときは「部隊方針へ」で指示を選びます。次の出場でも前回の方針が選択されています。
+- **コート**　濃いマスは障害物、緑のマスは被ダメージを軽減する遮蔽です。金の輪は自分です。選手は自動で移動し、タグ攻撃、回復支援、待機などを選びます。一時停止、等速、2倍速、4倍速、「結果までスキップ」を切り替えられます。全員のHPがゼロになった組が敗退します。60秒経過時は残存人数、合計HPの順で決め、両方同じなら引き分けです。
+- **結果**　選手の名前をクリックすると個人成績、実際に増減した値と原因を確認できます。戦闘で負傷した生徒には回復期間が生じます。過去の自分の対戦は「競技記録」で読み返せます。
+- **保存**　戦闘中に保存したデータは同じ編成・盤面・方針で開始時点から再生します。結果画面の保存は確定済みの結果から再開します。セーブ形式4は旧形式1〜3の途中記録も読み込めます。
+- **戦闘テスト**　表紙から入り「条件を編集」でマップseed、各組1〜4人、試合種別、参加者別の8能力・個人方針・性格・味方への信頼、両指揮官の指示を設定します。同じ生徒の評価・命中・移動・支援を直前の試行と比較できます。設定と成績はその起動中のテストコート内に保持します。
+
+能力の係数は `data/arena.json` にあります。射撃は命中率、反応は初動と行動間隔、機動は移動間隔、防御は被ダメージ、戦術は判断のばらつき、索敵は認識範囲、支援は回復量、指揮は指示への服従確率に反映されます。
+
 ## Headlessとテスト
 
 ```powershell
 dotnet test
 dotnet run -c Release --project src/AcademyLife.Headless -- --seed 42 --runs 100 --policy balanced --output report.json
 dotnet run -c Release --project src/AcademyLife.Headless -- --seed 42 --runs 100 --policy training --output training.csv
-dotnet run -c Release --project src/AcademyLife.Headless -- --seed 42 --policy balanced --diary diary.md --output report.json
+dotnet run -c Release --project src/AcademyLife.Headless -- --seed 42 --policy balanced --diary diary.md --battle-log battles.json --output report.json
 ```
 
 `--runs` は正の周回数で、seedを1ずつ増やします。方針は `balanced`（各2点）と `study`、`training`、`social`、`organization`、`rest`（指定分野6点、ほかは各1点）です。出力先の拡張子でJSONかCSVを選びます。省略するとJSONを標準出力します。
 
-各行にseed、方針、世界、配役、週数、16能力の成長量、本人の交際経験と交流回数、最終所属・役職、世界全体の試合数・戦闘数・負傷延べ人数、結末、主人公IDを記録します。進行の指標はイベント総数（`eventCount`）、通常閲覧での専用画面遷移数（`dedicatedScreens`）、選択による停止数（`choiceStops`）、イベントのない週数（`emptyWeeks`）です。JSONには分類別件数、実行秒数、配役別件数も含みます。能力配列の順序は `data/campus.json` の `skills` に対応します。`--diary` は各イベントの実際の変化量と原因を含む手帳全文をMarkdownで出力します。
+各行にseed、方針、世界、配役、週数、16能力の成長量、本人の交際経験と交流回数、最終所属・役職、世界全体の試合数・戦闘数・負傷延べ人数、結末、主人公IDを記録します。進行の指標はイベント総数（`eventCount`）、通常閲覧での専用画面遷移数（`dedicatedScreens`）、選択による停止数（`choiceStops`）、イベントのない週数（`emptyWeeks`）です。JSONには分類別件数、実行秒数、配役別件数も含みます。v0.4では引き分け数、本人の出場回数、競技に由来する後日談の件数も出力します。1周の実行では `--battle-log` に全対戦の個人成績・支援元と支援先・実際の変化・後日談の対応をJSONで書き出せます。能力配列の順序は `data/campus.json` の `skills` に対応します。`--diary` は各イベントの実際の変化量と原因を含む手帳全文をMarkdownで出力します。
 
 同じ周回を画面で追うには、例えば次のように起動します。
 
@@ -57,4 +67,4 @@ Headlessの氏名は「検証生」、性別は「その他」で、重要選択
 
 日本語フォントはビルド時に出力へコピーされます。欠落時は起動時にファイル名を表示します。配布時はフォントとOFLを一緒に含めてください。[フォント配布元](https://github.com/google/fonts/tree/main/ofl/bizudgothic)・[ライセンス](assets/OFL.txt)
 
-[v0.3のWindows操作検証と300周の集計](docs/progress-v03.md)・[v0.2の検証と3経路のプレイ記録](docs/events-v02.md)・[初版の仕様](doc/ai/SPEC.md)・[v0.1の設計記録](docs/decisions.md)・[v0.1の検証記録](docs/verification.md)
+[v0.4の競技検証](docs/battles-v04.md)・[v0.3のWindows操作検証と300周の集計](docs/progress-v03.md)・[v0.2の検証と3経路のプレイ記録](docs/events-v02.md)・[初版の仕様](doc/ai/SPEC.md)・[v0.1の設計記録](docs/decisions.md)・[v0.1の検証記録](docs/verification.md)

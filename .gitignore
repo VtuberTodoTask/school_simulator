@@ -17,6 +17,7 @@ TestResults/
 
 # Headless reports from the documented commands
 /report.json
+/battles.json
 /report.csv
 /training.csv
 

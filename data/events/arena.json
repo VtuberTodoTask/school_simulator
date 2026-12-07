@@ -1,0 +1,142 @@
+[
+  {
+    "id": "bt-invite",
+    "category": "戦闘",
+    "source": "aftermatch",
+    "title": "部室までの招待状",
+    "body": "{peer}が前の競技の成績表を持ってきた。評価の欄に小さな丸がついている。",
+    "dialogue": "{peer}「うちの組織にも、一度見学に来ない？」",
+    "result": "見学日の連絡先を手帳に挟んだ。",
+    "effect": {
+      "flag": "battle-invited"
+    },
+    "importance": 1,
+    "cast": "known",
+    "maxCount": 2,
+    "cooldown": 18
+  },
+  {
+    "id": "bt-aid",
+    "category": "戦闘",
+    "source": "aftermatch",
+    "title": "お礼は給水所で",
+    "body": "記録に残った支援の欄を見て、給水所で{peer}に声をかけた。",
+    "dialogue": "{player}「あの時、助かったよ」",
+    "result": "競技の最中に言えなかったお礼が届いた。",
+    "effect": {
+      "trust": 2
+    },
+    "importance": 1,
+    "cast": "known",
+    "maxCount": 2,
+    "cooldown": 18
+  },
+  {
+    "id": "bt-meet",
+    "category": "戦闘",
+    "source": "aftermatch",
+    "title": "対戦表から日常へ",
+    "body": "廊下ですれ違った{peer}を思い出した。前の対戦表で向かいの組にいた人だ。",
+    "dialogue": "{peer}「今日は名札を見なくても分かったよ」",
+    "result": "今度は制服の姿で名前を覚えた。",
+    "effect": {
+      "trust": 1
+    },
+    "importance": 1,
+    "cast": "known",
+    "maxCount": 2,
+    "cooldown": 18
+  },
+  {
+    "id": "bt-admire",
+    "category": "戦闘",
+    "source": "aftermatch",
+    "title": "私の成績表の余白",
+    "body": "前の競技で高評価だった{peer}に、成績表を見せてもらった。",
+    "dialogue": "{player}「次は自分も、ここまでできるかな」",
+    "result": "自分の目標を余白に一行書いた。",
+    "effect": {
+      "happiness": 1
+    },
+    "importance": 1,
+    "cast": "known",
+    "maxCount": 2,
+    "cooldown": 18
+  },
+  {
+    "id": "bt-rival",
+    "category": "戦闘",
+    "source": "aftermatch",
+    "title": "次こそ同じ盤面で",
+    "body": "負けた日の記録を整理していたら、相手組の{peer}と目が合った。",
+    "dialogue": "{player}「次の対戦を楽しみにしてる」",
+    "result": "次に競い合いたい相手として、手帳に名前を書き込んだ。",
+    "effect": {
+      "hostility": 1
+    },
+    "importance": 1,
+    "cast": "known",
+    "maxCount": 2,
+    "cooldown": 18
+  },
+  {
+    "id": "bt-repeat",
+    "category": "戦闘",
+    "source": "aftermatch",
+    "title": "おなじ組の二枚の名札",
+    "body": "二枚の対戦表を並べると、どちらにも同じ組に{peer}の名がある。",
+    "dialogue": "{peer}「また一緒だったね」",
+    "result": "顔なじみの仲間と次の活動予定を見に行った。",
+    "effect": {
+      "trust": 2
+    },
+    "importance": 1,
+    "cast": "known",
+    "maxCount": 2,
+    "cooldown": 18
+  },
+  {
+    "id": "bt-visit",
+    "category": "戦闘",
+    "source": "aftermatch",
+    "title": "窓辺の見舞い客",
+    "body": "競技区で負傷した{peer}を保健室に訪ね、授業のプリントを机に置いた。",
+    "dialogue": "{peer}「来てくれてありがとう」",
+    "result": "次の授業の予定を二人で確認した。",
+    "effect": {
+      "trust": 2
+    },
+    "importance": 1,
+    "cast": "known",
+    "maxCount": 2,
+    "cooldown": 18
+  },
+  {
+    "id": "bt-nominate",
+    "category": "戦闘",
+    "source": "aftermatch",
+    "title": "推薦用紙の一行目",
+    "body": "同じ試合に出た{peer}が、自分の成績表を添えて代表選考の推薦用紙を届けてくれた。",
+    "dialogue": "{peer}「この記録なら、選考で読んでもらいたい」",
+    "result": "次の代表選考に向けた推薦が記録された。",
+    "effect": {
+      "flag": "arena-nominee"
+    },
+    "importance": 1,
+    "cast": "known",
+    "maxCount": 2,
+    "cooldown": 18
+  },
+  {
+    "id": "score-draw",
+    "category": "戦闘",
+    "source": "fact",
+    "importance": 1,
+    "cast": "none",
+    "title": "ふたつの同点欄",
+    "body": "終了の合図で両組の記録が並んだ。",
+    "dialogue": "記録係「引き分けです」",
+    "result": "同じ結果を両方の欄に書き込んだ。",
+    "maxCount": 156
+  }
+]

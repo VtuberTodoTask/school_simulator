@@ -25,7 +25,7 @@ public sealed class Storage(string? root = null)
     {
         using var file = File.OpenRead(SavePath);
         using var doc = JsonDocument.Parse(file);
-        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() is not (1 or 2 or 3))
+        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() is not (1 or 2 or 3 or 4))
             throw new InvalidDataException("未対応のセーブ形式です。");
         var w = doc.Deserialize<WorldState>(Catalog.Json) ?? throw new InvalidDataException("セーブが空です。");
         if (w.Weeks is < 0 or > 156 || w.PlayerId < 0 || w.PlayerId >= w.Students.Count ||
@@ -46,7 +46,20 @@ public sealed class Storage(string? root = null)
         if (w.Diary.ReadCount < 0 || w.Diary.ReadCount > w.Diary.Entries.Count ||
             (w.Diary.Awaiting is int i && (i < w.Diary.ReadCount || i >= w.Diary.Entries.Count)))
             throw new InvalidDataException("手帳の閲覧位置が不正です。");
-        w.SchemaVersion = 3;
+        if (version.GetInt32() < 4)
+        {
+            static BattleRequest Legacy(BattleRequest b) => b with {
+                Event = b.Match ? "交流試合" : "学園間戦闘", Reason = "両校の出場名簿に選ばれた。" };
+            if (w.StagedBattle is { } staged) w.StagedBattle = Legacy(staged);
+            for (int n=0; n<w.Battles.Count; n++)
+                w.Battles[n] = w.Battles[n] with { Request = Legacy(w.Battles[n].Request) };
+        }
+        if (!Enum.IsDefined(w.BattleScreen) || w.BattleScreen == BattleScreen.Running &&
+            (w.Phase != WeekPhase.Battle || w.StagedBattle == null || w.Pending != null) ||
+            w.BattleScreen == BattleScreen.Result && (w.Phase != WeekPhase.Story ||
+                w.Battles.LastOrDefault()?.Request.Week != w.Weeks + 1 || w.StagedBattle != null))
+            throw new InvalidDataException("競技の保存位置が不正です。");
+        w.SchemaVersion = 4;
         return new(w);
     }
     public void Archive(LifeRecord record)

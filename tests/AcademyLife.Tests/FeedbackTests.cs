@@ -58,11 +58,14 @@ public class FeedbackTests
         game.Answer(1);
         var change = Assert.Single(scene.Changes, c => c.Field == Catalog.Campus.Skills[skill]);
         Assert.Equal(before, change.Before);
-        Assert.Equal(p.Skills[skill], change.After);
+        var report = w.CurrentReport ?? w.Reports[^1];
+        Assert.Contains(change, report.Transactions);
+        Assert.Equal(change.After - before, change.Delta);
         Assert.InRange(change.Delta!.Value, double.Epsilon, 0.1);
         Assert.Equal(scene.Answer, change.Cause);
+        double afterAllEvents = p.Skills[skill];
         w.Diary.MarkRead();
-        Assert.Equal(change.After, p.Skills[skill]);
+        Assert.Equal(afterAllEvents, p.Skills[skill]);
     }
 
     [Fact]

@@ -83,9 +83,20 @@ public sealed class ScenarioState
 }
 public enum Strategy { 自律, 攻撃重視, 生存重視, 支援重視, 目標重視 }
 public record BattleRequest(int Week, bool Match, ulong MapSeed, int[][] Teams, Strategy Personal,
-    Strategy Command, int[] Captains);
-public record Performance(int Student, Strategy Used, bool Followed, double Points, int Recovery, double TrustGain);
-public record BattleResult(BattleRequest Request, int Winner, List<Performance> Performances);
+    Strategy Command, int[] Captains, string Event = "学園間対抗戦", string Reason = "両校の交流日程による出場。",
+    Strategy[]? TeamStrategies = null, Strategy[]? TeamOrders = null, Dictionary<int,Strategy>? PersonalPolicies = null);
+public record Performance(int Student, Strategy Used, bool Followed, double Points, int Recovery, double TrustGain,
+    int Damage = 0, int Received = 0, int Attacks = 0, int Hits = 0, int Knockouts = 0, int Supports = 0,
+    double Survival = 0, int Obeyed = 0, int Declined = 0, int Hp = 0, int Steps = 0);
+public record Aid(int From, int To, int Amount);
+public record BattleResult(BattleRequest Request, int Winner, List<Performance> Performances)
+{
+    public double Seconds { get; init; }
+    public List<Aid> Assists { get; init; } = [];
+    public Dictionary<int,List<StatChange>> Changes { get; init; } = [];
+    public string Outcome => Winner < 0 ? "引き分け" : (Winner == 0 ? "青組" : "紅組") + "の勝利";
+}
+public enum BattleScreen { None, Running, Result }
 public record Choice(string Kind, string Text, string[] Options);
 public enum WeekPhase { Start, Battle, Story, Finish, Events }
 public record LifeRecord(string Key, int Seed, string Name, string School, int Weeks, string Role,
@@ -95,7 +106,10 @@ public record LifeRecord(string Key, int Seed, string Name, string School, int W
 
 public sealed class WorldState
 {
-    public int SchemaVersion { get; set; } = 3;
+    public int SchemaVersion { get; set; } = 4;
+    public BattleScreen BattleScreen { get; set; }
+    public Strategy LastStrategy { get; set; }
+    public Strategy LastCommand { get; set; }
     public WeekReport? CurrentReport { get; set; }
     public List<WeekReport> Reports { get; set; } = [];
     public List<string>? RemainingEvents { get; set; }

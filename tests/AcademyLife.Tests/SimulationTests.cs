@@ -145,7 +145,7 @@ public class SimulationTests
         }
         Assert.Contains(g.World.Battles, b => !b.Request.Match && b.Performances.Any(p => p.Recovery > 0));
         var bad = g.World.Battles[0].Request with { Teams = [[1,2,3,4,5], [6]] };
-        Assert.Throws<ArgumentException>(() => new NumericalBattle().Resolve(g.World, bad));
+        Assert.Throws<ArgumentException>(() => new ArenaResolver().Resolve(g.World, bad));
     }
 
     [Fact]
@@ -174,7 +174,7 @@ public class SimulationTests
         Until(g, s => s.Weeks == 5);
         Assert.Equal(6, w.Player.Facility);
         Assert.Equal(0, w.Player.Recovery);
-        Assert.DoesNotContain(w.PlayerId, Assert.Single(w.Battles).Request.Teams.SelectMany(t => t));
+        Assert.DoesNotContain(w.Battles.Where(b=>b.Request.Week == 5).SelectMany(b=>b.Request.Teams).SelectMany(t=>t), id=>id == w.PlayerId);
     }
 
     [Fact]

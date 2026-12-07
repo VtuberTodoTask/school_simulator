@@ -142,7 +142,7 @@ internal sealed partial class JournalApp
         var notes = W.Diary.Entries.Where(e => e.Category is "年間行事" or "学園社会" || publicNodes.Contains(e.Id))
             .Select(e => (e.Week, Text: $"{e.Title}　{e.Result}"));
         var matches = W.Battles.Where(b => b.Request.Match)
-            .Select(b => (b.Request.Week, Text: $"対校試合　{C.Academies[b.Winner].Name}が勝利。"));
+            .Select(b => (b.Request.Week, Text: $"{b.Request.Event}　{b.Outcome}。"));
         var news = notes.Concat(matches).OrderByDescending(n => n.Week).Take(8)
             .Select(n => $"{WeekReport.Date(n.Week)}　{n.Text}").DefaultIfEmpty("掲示されたニュースはまだありません。");
         ui.Lines(news, 376, 506, 462, 4, ref newsScroll, 15);

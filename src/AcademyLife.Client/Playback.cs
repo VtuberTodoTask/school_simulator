@@ -74,10 +74,10 @@ internal sealed partial class JournalApp
     PlaybackSettings timings = PlaybackSettings.Read();
     static readonly string[] ModeNames = ["手動", "自動", "高速", "スキップ"];
 
-    void Transport(string key, string target, Action advance, Experience? scene = null, string? blocked = null)
+    void Transport(string key, string target, Action advance, Experience? scene = null, string? blocked = null, double minimum = 0)
     {
         double now = Raylib.GetTime();
-        clock.Enter(key + "|" + blocked, timings.Seconds(clock.Mode, scene), now);
+        clock.Enter(key + "|" + blocked, Math.Max(minimum,timings.Seconds(clock.Mode, scene)), now);
         bool timed = clock.Mode != Pace.Manual && !clock.Paused && blocked == null;
         string message = blocked ?? (clock.Paused ? $"一時停止中　残り {clock.Remaining(now):0.0} 秒" : clock.Mode == Pace.Manual ? "手動操作待ち" :
             $"{target}まで {clock.Remaining(now):0.0} 秒");

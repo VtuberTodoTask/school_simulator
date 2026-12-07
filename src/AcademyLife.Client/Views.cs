@@ -20,9 +20,10 @@ internal sealed partial class JournalApp
             {
                 int i = k + 8 * side, y = 332 + k * 37;
                 ui.Text(C.Skills[i], x, y, 18);
-                Box(x + 116, y + 4, 290, 12, Line);
-                Box(x + 116, y + 4, (int)(2.9 * p.Skills[i]), 12, Teal);
-                ui.Text($"{p.Skills[i]:0.0}  (+{p.Skills[i] - W.InitialSkills[i]:0.0})", x + 420, y, 16);
+                Box(x + 95, y + 4, 105, 12, Line);
+                Box(x + 95, y + 4, (int)(1.05 * p.Skills[i]), 12, Teal);
+                ui.Text($"{p.Skills[i]:0.0} (+{p.Skills[i] - W.InitialSkills[i]:0.0})", x + 215, y, 16);
+                ui.Text(SkillNotes[i], x + 350, y, 15, Muted);
             }
         }
     }
@@ -86,20 +87,26 @@ internal sealed partial class JournalApp
         {
             foreach (var b in W.Battles.AsEnumerable().Reverse().Where(b => b.Request.Teams.Any(t => t.Contains(W.PlayerId))))
             {
-                yield return $"通算{b.Request.Week}週　{(b.Request.Match ? "試合" : "戦闘")}　勝利校：{C.Academies[b.Winner].Name}";
+                yield return $"通算{b.Request.Week}週　{b.Request.Event}　{b.Outcome}";
                 for (int t = 0; t < 2; t++)
                 {
-                    yield return C.Academies[t].Name;
+                    yield return t == 0 ? "青組" : "紅組";
                     foreach (var id in b.Request.Teams[t])
                     {
                         var p = b.Performances.First(x => x.Student == id);
                         string injury = p.Recovery switch { 0 => "負傷なし", 1 => "軽傷", 3 => "中傷", _ => "重傷" };
                         yield return $"　{W.Students[id].Name}　{p.Used}　実績 {p.Points:0}　{injury}（回復 {p.Recovery}週）";
+                        if (b.Seconds > 0)
+                        {
+                            yield return $"　与ダメージ {p.Damage}／被ダメージ {p.Received}　攻撃 {p.Attacks}・命中 {p.Hits}・撃破 {p.Knockouts}・支援 {p.Supports}";
+                            yield return $"　生存 {p.Survival:0.0}秒　服従 {p.Obeyed}・不服従 {p.Declined}";
+                            foreach (var change in b.Changes.GetValueOrDefault(id) ?? [])
+                                yield return $"　{change.Describe()}　／　{change.Cause}";
+                        }
                     }
                 }
-                var score = W.Diary.Entries.FirstOrDefault(e => e.Week == b.Request.Week && e.Id is "score-win" or "score-loss");
-                if (score != null)
-                    foreach (var change in score.Changes.Where(c => c.Field == "信頼")) yield return change.Describe();
+                if (b.Seconds == 0 && W.Diary.Entries.FirstOrDefault(e => e.Week == b.Request.Week && e.Id is "score-win" or "score-loss") is { } legacy)
+                    foreach (var change in legacy.Changes.Where(c => c.Field == "信頼")) yield return change.Describe();
                 yield return "";
             }
         }

@@ -24,7 +24,7 @@ public class DiaryTests
     public void PublishedCatalogueHasAllTenCategoriesAndScheduledScenes()
     {
         var expected = new Dictionary<string, int> { ["日常"]=30, ["友情"]=20, ["恋愛"]=20, ["対立"]=15,
-            ["学業"]=15, ["戦闘"]=20, ["組織"]=20, ["年間行事"]=15, ["学園社会"]=15, ["メインシナリオ"]=30 };
+            ["学業"]=15, ["戦闘"]=29, ["組織"]=20, ["年間行事"]=15, ["学園社会"]=15, ["メインシナリオ"]=30 };
         Assert.Equal(expected.OrderBy(x => x.Key), EventLibrary.All.Values.GroupBy(e => e.Category)
             .ToDictionary(g => g.Key, g => g.Count()).OrderBy(x => x.Key));
         foreach (var scenario in Catalog.Scenarios)
@@ -100,7 +100,7 @@ public class DiaryTests
         Play(g, w => w.Record != null);
         var w = g.World;
         var appearances = w.Battles.Where(b => b.Performances.Any(p => p.Student == w.PlayerId)).ToArray();
-        Assert.Equal(appearances.Length, w.Diary.Entries.Count(e => e.Id is "score-win" or "score-loss"));
+        Assert.Equal(appearances.Length, w.Diary.Entries.Count(e => e.Id is "score-win" or "score-loss" or "score-draw"));
         Assert.Equal(appearances.Count(b => b.Performances.Any(p => p.Student == w.PlayerId && p.Recovery > 0)),
             w.Diary.Entries.Count(e => e.Id == "infirmary"));
         Assert.Equal(w.MembershipHistory.Count(m => m.Student == w.PlayerId && m.Rank > 0), w.Diary.Entries.Count(e => e.Id == "promotion"));

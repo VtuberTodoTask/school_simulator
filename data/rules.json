@@ -10,8 +10,6 @@
   "heroPercent": 30,
   "friendPercent": 40,
   "exclusiveEmotions": false,
-  "battleInterval": 5,
-  "conflictChance": 0.28,
   "injuryChance": 0.19,
   "datingThreshold": 12,
   "breakupChance": 0.009,

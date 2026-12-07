@@ -1,0 +1,18 @@
+{
+  "hitBase": 0.43,
+  "aim": 0.005,
+  "reaction": 0.009,
+  "mobility": 0.012,
+  "defense": 0.064,
+  "tactics": 0.008,
+  "vision": 0.067,
+  "aid": 0.13,
+  "command": 0.003,
+  "leadership": 0.0018,
+  "stamina": 0.42,
+  "composure": 0.045,
+  "health": 0.3,
+  "fatigue": 0.18,
+  "trust": 0.003,
+  "discipline": 0.0025
+}

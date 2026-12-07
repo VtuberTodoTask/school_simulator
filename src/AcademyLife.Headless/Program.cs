@@ -8,14 +8,14 @@ return Run(args);
 
 static int Run(string[] args)
 {
-    const string usage = "AcademyLife.Headless --seed 42 --runs 100 --policy balanced|study|training|social|organization|rest --output report.json|report.csv [--diary play.md (1周)]";
+    const string usage = "AcademyLife.Headless --seed 42 --runs 100 --policy balanced|study|training|social|organization|rest --output report.json|report.csv [--diary play.md] [--battle-log battles.json (1周)]";
     if (args.Contains("--help")) { Console.WriteLine(usage); return 0; }
     try
     {
         int seed = 42, runs = 1;
         string policy = "balanced";
         string? output = null;
-        string? diary = null;
+        string? diary = null, battleLog = null;
         for (int i = 0; i < args.Length; i += 2)
         {
             if (i + 1 >= args.Length) throw new ArgumentException(usage);
@@ -27,6 +27,7 @@ static int Run(string[] args)
                 case "--policy": policy = value; break;
                 case "--output": output = value; break;
                 case "--diary": diary = value; break;
+                case "--battle-log": battleLog = value; break;
                 default: throw new ArgumentException(usage);
             }
         }
@@ -40,6 +41,10 @@ static int Run(string[] args)
             throw new ArgumentException("--diary は1周のプレイ記録を .md に出力します。");
         if (output != null && Path.GetExtension(output).ToLowerInvariant() is not (".json" or ".csv"))
             throw new ArgumentException("出力形式は .json または .csv です。");
+        if (battleLog != null && (runs != 1 || !Path.GetExtension(battleLog).Equals(".json",StringComparison.OrdinalIgnoreCase)))
+            throw new ArgumentException("--battle-log は1周の競技履歴を .json に出力します。");
+        if (battleLog != null && output != null && string.Equals(Path.GetFullPath(battleLog),Path.GetFullPath(output),StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("競技履歴と集計には別の出力先を指定してください。");
         var timer = Stopwatch.StartNew();
         List<Report> rows = [];
         for (int run = 0; run < runs; run++)
@@ -56,13 +61,20 @@ static int Run(string[] args)
             ReadForward(w);
             var r = w.Record;
             if (diary != null) WriteDiary(diary, w, policy);
+            if (battleLog != null)
+            {
+                var ledger = new { w.Seed, w.PlayerId, Students = w.Students.Select(s=>new {s.Id,s.Name}),
+                    w.Battles, Followups = w.Diary.Entries.Where(e=>e.BattleWeek.HasValue) };
+                File.WriteAllText(battleLog,JsonSerializer.Serialize(ledger,Catalog.Json));
+            }
             rows.Add(new(w.Seed, policy, r.World, r.Role, r.Weeks, r.FinalSkills.Zip(r.InitialSkills, (a, b) =>
                 Math.Round(a - b, 2)).ToArray(), w.Player.EverDated, w.Player.Contacts, r.Organization,
                 r.Rank, w.Battles.Count(x => x.Request.Match), w.Battles.Count(x => !x.Request.Match),
                 w.Battles.Sum(x => x.Performances.Count(p => p.Recovery > 0)), r.Ending, w.Story.Hero,
                 w.Diary.Entries.Count, w.Diary.Entries.GroupBy(e => e.Category).ToDictionary(g => g.Key, g => g.Count()),
                 w.Diary.DedicatedScreens, w.ChoiceStops,
-                w.Reports.Count(report => report.EventCount == 0)));
+                w.Reports.Count(report => report.EventCount == 0), w.Battles.Count(b=>b.Winner<0),
+                w.Battles.Count(b=>b.Performances.Any(p=>p.Student==w.PlayerId)),w.Diary.Entries.Count(e=>e.BattleWeek.HasValue)));
         }
         timer.Stop();
         var roles = rows.GroupBy(r => r.Role).ToDictionary(g => g.Key, g => g.Count());
@@ -115,16 +127,16 @@ static void WriteDiary(string path, WorldState w, string policy)
 static string Csv(IEnumerable<Report> rows)
 {
     var text = new StringBuilder("seed,policy,world,role,weeks,dated,contacts,organization,rank,matches,battles,injuries,ending,heroId,");
-    text.AppendLine(string.Join(",", Catalog.Campus.Skills) + ",eventCount,dedicatedScreens,choiceStops,emptyWeeks");
+    text.AppendLine(string.Join(",", Catalog.Campus.Skills) + ",eventCount,dedicatedScreens,choiceStops,emptyWeeks,draws,appearances,battleFollowups");
     foreach (var r in rows)
     {
         object?[] fields = [r.Seed, r.Policy, r.World, r.Role, r.Weeks, r.Dated, r.Contacts, r.Organization,
             r.Rank, r.Matches, r.Battles, r.Injuries, r.Ending, r.HeroId, ..r.Growth.Cast<object>(), r.EventCount,
-            r.DedicatedScreens, r.ChoiceStops, r.EmptyWeeks];
+            r.DedicatedScreens, r.ChoiceStops, r.EmptyWeeks, r.Draws, r.Appearances, r.BattleFollowups];
         text.AppendLine(string.Join(",", fields.Select(v => "\"" + Convert.ToString(v, CultureInfo.InvariantCulture)?.Replace("\"", "\"\"") + "\"")));
     }
     return text.ToString();
 }
 record Report(int Seed, string Policy, string World, string Role, int Weeks, double[] Growth, bool Dated,
     int Contacts, string Organization, string Rank, int Matches, int Battles, int Injuries, string Ending, int? HeroId,
-    int EventCount, Dictionary<string, int> Categories, int DedicatedScreens, int ChoiceStops, int EmptyWeeks);
+    int EventCount, Dictionary<string, int> Categories, int DedicatedScreens, int ChoiceStops, int EmptyWeeks, int Draws, int Appearances, int BattleFollowups);

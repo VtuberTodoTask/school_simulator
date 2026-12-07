@@ -32,6 +32,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
                 {
                     case "表紙": Cover(); break;
                     case "入学": Enrollment(); break;
+                    case "競技テスト": LabScreen(); break;
                     case "アルバム": Album(); break;
                     case "卒業": Epilogue(); break;
                     default: Desk(); break;
@@ -68,7 +69,8 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
         if (ui.Button("途中から再開", 670, 294, 460, 56, enabled: storage.HasSave)) Enter(storage.Load());
         if (ui.Button("卒業アルバム", 670, 366, 460, 56))
         { albums = storage.Album().ToList(); albumPage = 0; screen = "アルバム"; status = ""; }
-        if (ui.Button("終了", 670, 467, 200)) exit = true;
+        if (ui.Button("戦闘テスト", 670, 438, 460, 56)) { screen = "競技テスト"; status = ""; }
+        if (ui.Button("終了", 670, 520, 200)) exit = true;
     }
 
     void Enrollment()
@@ -104,6 +106,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
     void Enter(Simulation game)
     {
         sim = game;
+        observedArena = null; preparation = null;
         draft = W.Player.Policy.Values();
         scroll = subScroll = 0;
         clock.Set(Pace.Manual);
@@ -141,15 +144,18 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
 
     void Desk()
     {
+        if (W.BattleScreen != BattleScreen.None)
+        {
+            if (W.BattleScreen == BattleScreen.Running) ArenaView(sim!.CurrentArena, false);
+            else ResultView(W.Battles[^1], W, false);
+            return;
+        }
         OmitReadings();
         if (W.Record != null && W.Diary.Unread == null && review < 0) { Graduate(); return; }
         var diary = W.Diary;
         var entry = review >= 0 ? diary.Entries[review] : diary.Unread;
         Header(entry == null ? $"週間手帳　{WeekReport.Date(LatestWeek)}" : WeekReport.Date(entry.Week));
-        if (ui.Button("保存", 1002, 99, 86))
-        { storage.Save(W); status = "この時点の手帳を保存しました。"; }
-        if (ui.Button("保存して表紙へ", 1098, 99, 150))
-        { storage.Save(W); clock.Set(Pace.Manual); status = ""; screen = "表紙"; return; }
+        if (SaveButtons()) return;
         if (entry != null) { ReadScene(entry); return; }
         displayed = -1;
         if (W.Pending is { } choice) { ChoiceScreen(choice); return; }
@@ -168,22 +174,19 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
         if (review < 0) WeekTransport();
     }
 
+    bool SaveButtons()
+    {
+        if (ui.Button("保存", 1002, 99, 86))
+        { storage.Save(W); status = "この時点の手帳を保存しました。"; }
+        if (ui.Button("保存して表紙へ", 1098, 99, 150))
+        { storage.Save(W); clock.Set(Pace.Manual); status = ""; screen = "表紙"; return true; }
+        return false;
+    }
+
     void ChoiceScreen(Choice choice)
     {
         W.Diary.OpenSeparateChoice(W.ChoiceStops);
-        Panel(100, 168, 1080, 455);
-        Box(100, 168, 8, 455, Gold);
-        ui.Text("重要な選択", 146, 207, 32);
-        int y = 284;
-        foreach (string line in Wrap(choice.Text, 950, 25)) { ui.Text(line, 146, y, 25); y += 38; }
-        for (int i = 0; i < choice.Options.Length; i++)
-            if (ui.Button(choice.Options[i], 145 + 190 * i, 478, 180, 57, i == 0))
-            {
-                sim!.Answer(i);
-                SaveGraduation();
-                return;
-            }
-        Transport("choice-" + W.Weeks + choice.Kind, "回答", () => { }, blocked: "戦闘方針の選択待ち");
+        Preparation(choice);
     }
 
     static string Rank(Student s) => s.Organization == 0 ? "—" : C.Ranks[s.Rank];

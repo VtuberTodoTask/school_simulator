@@ -9,9 +9,9 @@ public sealed record PublicSnapshot(double[] Values, Dictionary<int, double[]> F
     public static readonly string[] Emotions = ["信頼", "恋愛", "敵意", "嫌悪"];
     static readonly double[] Neutral = [0, 0, 0, 0];
 
-    public static PublicSnapshot Capture(WorldState w, int? peer = null, bool all = false)
+    public static PublicSnapshot Capture(WorldState w, int? peer = null, bool all = false, Student? subject = null)
     {
-        var p = w.Player;
+        var p = subject ?? w.Player;
         Dictionary<int, double[]> feelings = [];
         if (all)
             foreach (var person in w.Students) Add(person.Id);

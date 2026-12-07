@@ -8,7 +8,7 @@ public record Campus(Academy[] Academies, string[] Appearances, string[] Origins
     string[] Organizations, string[] Ranks, string[] Facilities, string[] Activities, string[] Skills);
 public record Rules(int InitialMin, int InitialMax, int CapMin, int CapMax, double TalentMin, double TalentMax,
     double Growth, bool PlayerCandidateBias, int HeroPercent, int FriendPercent, bool ExclusiveEmotions,
-    int BattleInterval, double ConflictChance, double InjuryChance, int DatingThreshold, double BreakupChance,
+    double InjuryChance, int DatingThreshold, double BreakupChance,
     WeeklyLife WeeklyLife);
 public record WeeklyLife(int FreePeriods, double ClassGrowth, double RestGrowth, double BattleGrowth,
     double FatigueDivisor, double ForcedRestFatigue, double ForcedRestHealth, double ClinicHealth,
@@ -30,6 +30,7 @@ public static class Catalog
         ?? throw new InvalidDataException(name);
     public static Campus Campus { get; } = Read<Campus>("campus");
     public static Rules Rules { get; } = Read<Rules>("rules");
+    public static ArenaRules Arena { get; } = Read<ArenaRules>("arena");
     public static ScenarioDefinition[] Scenarios { get; } = Read<ScenarioDefinition[]>("scenarios");
 }
 

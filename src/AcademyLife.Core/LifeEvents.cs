@@ -8,7 +8,7 @@ public sealed record EventCondition(int Week = 0, int SeasonWeek = 0, int MinYea
     int FromWeek = 0, int ThroughWeek = 156, int MinFocus = 0, int Delay = 1);
 public sealed record SceneText(string Body, string Dialogue, string Result);
 public sealed record EventEffect(int Skill = -1, double Growth = 0, double Trust = 0, double Happiness = 0,
-    string? Flag = null, int Involvement = 0);
+    string? Flag = null, int Involvement = 0, double Hostility = 0);
 public sealed record EventOption(string Label, string Result, EventEffect? Effect = null, string Trait = "curiosity");
 public sealed record LifeEvent(string Id, string Category, string Title, string Body, string Dialogue, string Result,
     string Source = "life", string Cast = "classmate", int Importance = 1, double Chance = 1,
@@ -27,6 +27,7 @@ public sealed class Experience
     public int Week { get; init; }
     public int Importance { get; set; }
     public int? Peer { get; init; }
+    public int? BattleWeek { get; set; }
     public string Cast { get; init; } = "";
     public string Past { get; init; } = "";
     public string Answer { get; set; } = "";
@@ -204,6 +205,11 @@ public sealed partial class Simulation
             link.Trust = Bound(link.Trust + effect.Trust);
         }
         p.Happiness = Bound(p.Happiness + effect.Happiness);
+        if (peer != null && effect.Hostility != 0)
+        {
+            var link = World.Link(p.Id,peer.Id);
+            link.Hostility = Bound(link.Hostility + effect.Hostility);
+        }
         p.Involvement += effect.Involvement;
         if (effect.Flag != null) Diary.Flags.Add(effect.Flag);
     }

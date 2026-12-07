@@ -11,7 +11,7 @@ public sealed partial class Simulation
     public Simulation(WorldState world, IBattleResolver? battleResolver = null)
     {
         World = world;
-        resolver = battleResolver ?? new NumericalBattle();
+        resolver = battleResolver ?? new ArenaResolver();
     }
 
     public static Simulation Enroll(int seed, string name, string gender)
@@ -85,12 +85,13 @@ public sealed partial class Simulation
     public void AdvanceWeek()
     {
         var w = World;
-        if (w.Pending != null || w.Record != null) return;
+        if (w.Pending != null || w.Record != null || w.BattleScreen != BattleScreen.None) return;
         if (w.Phase == WeekPhase.Start)
         {
             w.CurrentReport = new() { Week = Now, Opening = PublicSnapshot.Capture(w, all: true) };
             var active = w.Active.ToArray();
             CampusWeek(active);
+            AfterBattleLife();
             w.StagedBattle = MakeBattle(active);
             w.Phase = WeekPhase.Battle;
             if (w.StagedBattle?.Teams.Any(team => team.Contains(w.PlayerId)) == true)
@@ -101,7 +102,7 @@ public sealed partial class Simulation
         }
         if (w.Phase == WeekPhase.Battle)
         {
-            if (w.StagedBattle != null) ResolveBattle(w.StagedBattle);
+            if (w.StagedBattle != null) ApplyBattle(resolver.Resolve(w,w.StagedBattle));
             w.StagedBattle = null;
             w.Phase = WeekPhase.Story;
         }
@@ -126,7 +127,7 @@ public sealed partial class Simulation
         World.ChoiceStops++;
     }
 
-    public void Answer(int option)
+    public void Answer(int option, bool watchBattle = false)
     {
         var w = World;
         var choice = w.Pending ?? throw new InvalidOperationException("回答待ちのイベントがありません。");
@@ -134,14 +135,19 @@ public sealed partial class Simulation
         w.Pending = null;
         if (choice.Kind == "strategy")
         {
-            w.StagedBattle = w.StagedBattle! with { Personal = (Strategy)option };
+            w.LastStrategy = (Strategy)option;
+            w.StagedBattle = w.StagedBattle! with { Personal = w.LastStrategy };
             if (w.StagedBattle.Captains.Contains(w.PlayerId))
             {
                 AwaitChoice("command", "指揮官として部隊に示す方針を選んでください。", Enum.GetNames<Strategy>());
                 return;
             }
         }
-        else if (choice.Kind == "command") w.StagedBattle = w.StagedBattle! with { Command = (Strategy)option };
+        else if (choice.Kind == "command")
+        {
+            w.LastCommand = (Strategy)option;
+            w.StagedBattle = w.StagedBattle! with { Command = w.LastCommand };
+        }
         else if (choice.Kind == "life")
         {
             var scene = Diary.Entries[Diary.Awaiting!.Value];
@@ -152,6 +158,12 @@ public sealed partial class Simulation
         {
             CompleteNode(option == 0, choice.Options[option]);
             w.Phase = WeekPhase.Events;
+        }
+        if (watchBattle && choice.Kind is ("command" or "strategy") && resolver.Start(w,w.StagedBattle!) is { } arena)
+        {
+            watching = arena;
+            w.BattleScreen = BattleScreen.Running;
+            return;
         }
         AdvanceWeek();
     }
