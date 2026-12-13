@@ -1,0 +1,59 @@
+{
+  "baseRate": 0.047,
+  "activities": [
+    {
+      "知力": 1,
+      "器用さ": 1,
+      "戦術": 1
+    },
+    {
+      "体力": 1,
+      "射撃": 1,
+      "反応": 1,
+      "機動": 1,
+      "防御": 1,
+      "索敵": 1
+    },
+    {
+      "社交性": 1,
+      "魅力": 1,
+      "交渉力": 0.96
+    },
+    {
+      "統率力": 1,
+      "指揮": 1,
+      "交渉力": 0.96,
+      "支援": 1
+    },
+    {
+      "精神力": 1
+    }
+  ],
+  "bands": [
+    {
+      "from": 0,
+      "factor": 1
+    },
+    {
+      "from": 70,
+      "factor": 0.65
+    },
+    {
+      "from": 90,
+      "factor": 0.3
+    }
+  ],
+  "normalFatigue": 55,
+  "fatiguePenalty": 0.006,
+  "healthThreshold": 65,
+  "healthPenalty": 0.008,
+  "injuredFactor": 0.65,
+  "minCondition": 0.45,
+  "rest": {
+    "fatigue": 0.8,
+    "health": 0.14,
+    "happiness": 0.16,
+    "energy": 0.22
+  },
+  "bonusScale": 0.35
+}

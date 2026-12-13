@@ -53,7 +53,7 @@ public class FeedbackTests
         var scene = w.Diary.Unread!;
         const int skill = 7;
         var p = w.Player;
-        p.Skills[skill] = p.Cap[skill] - 0.1;
+        p.Skills[skill] = WeeklyGrowth.Maximum - 0.1;
         double before = p.Skills[skill];
         game.Answer(1);
         var change = Assert.Single(scene.Changes, c => c.Field == Catalog.Campus.Skills[skill]);

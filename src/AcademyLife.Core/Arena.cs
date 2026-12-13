@@ -46,7 +46,7 @@ public sealed class Arena
     BattleResult? result;
     static ArenaRules Rules => Catalog.Arena;
 
-    public Arena(WorldState world, BattleRequest request)
+    public Arena(WorldState world, BattleRequest request, IReadOnlyDictionary<int,Student>? competitors = null)
     {
         var all = request.Teams.SelectMany(t => t).ToArray();
         if (request.Teams.Length != 2 || request.Teams.Any(t => t.Length is < 1 or > 4) ||
@@ -59,12 +59,12 @@ public sealed class Arena
         random = new() { State = request.MapSeed ^ 0xB136F52DUL };
         for (int team = 0; team < 2; team++)
         {
-            var captain = world.Students[request.Captains[team]];
+            var captain = competitors?[request.Captains[team]] ?? world.Students[request.Captains[team]];
             Orders[team] = request.TeamOrders?[team] ?? (captain.Id == world.PlayerId ? request.Command : Preference(captain));
             int index = 0;
             foreach (int id in request.Teams[team])
             {
-                var p = world.Students[id];
+                var p = competitors?[id] ?? world.Students[id];
                 var own = request.PersonalPolicies?.TryGetValue(id, out var policy) == true ? policy :
                     request.TeamStrategies?[team] ?? (id == world.PlayerId ? request.Personal : Preference(p));
                 int row = 2 + (index++ * 4) + (4 - request.Teams[team].Length) * 2;
@@ -109,7 +109,7 @@ public sealed class Arena
     void ChoosePolicy(ArenaPlayer a)
     {
         var p = a.Person;
-        var captain = world.Students[Request.Captains[a.Team]];
+        var captain = Players.First(m => m.Id == Request.Captains[a.Team]).Person;
         Strategy order = Orders[a.Team];
         a.Used = a.Own;
         if (captain.Id == a.Id && order != Strategy.自律) a.Used = order;

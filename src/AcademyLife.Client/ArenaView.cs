@@ -59,18 +59,8 @@ internal sealed partial class JournalApp
         Transport("arena-plan-" + choice.Kind, "回答", () => { }, blocked: "競技方針の確認待ち");
     }
 
-    void ArenaView(Arena arena, bool lab)
+    void DrawBoard(Arena arena, WorldState world)
     {
-        var world = lab ? labWorld! : W;
-        if (observedArena != arena)
-        {
-            observedArena = arena; accumulator = 0; arenaPaused = false;
-            speed = !lab && clock.Mode is Pace.Fast or Pace.Skip ? 4 : 1;
-            skipAfterIntro = !lab && clock.Mode == Pace.Skip;
-        }
-        Header(arena.Request.Event);
-        if (!lab && SaveButtons()) return;
-        ui.Text($"{(arena.Request.Match ? "試合" : "戦闘")}　{arena.Seconds:00.0} / 60 秒　　{(arenaPaused ? "一時停止中" : speed + "倍速")}", 32, 101, 21, Blue);
         const int left = 32, top = 143, size = 26;
         for (int cell = 0; cell < arena.Map.Tiles.Length; cell++)
         {
@@ -103,6 +93,21 @@ internal sealed partial class JournalApp
             string label = Fit(p.Person.Name.Split(' ')[0], 5);
             ui.Text(label, Math.Clamp(x - 12, left, left + 24 * size - 52), y + 7, 12, Ink);
         }
+    }
+
+    void ArenaView(Arena arena, bool lab)
+    {
+        var world = lab ? labWorld! : W;
+        if (observedArena != arena)
+        {
+            observedArena = arena; accumulator = 0; arenaPaused = false;
+            speed = !lab && clock.Mode is Pace.Fast or Pace.Skip ? 4 : 1;
+            skipAfterIntro = !lab && clock.Mode == Pace.Skip;
+        }
+        Header(arena.Request.Event);
+        if (!lab && SaveButtons()) return;
+        ui.Text($"{(arena.Request.Match ? "試合" : "戦闘")}　{arena.Seconds:00.0} / 60 秒　　{(arenaPaused ? "一時停止中" : speed + "倍速")}", 32, 101, 21, Blue);
+        DrawBoard(arena, world);
         Panel(676, 143, 577, 468);
         for (int t = 0; t < 2; t++)
         {

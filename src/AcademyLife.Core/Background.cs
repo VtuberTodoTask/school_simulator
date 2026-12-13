@@ -3,12 +3,12 @@ using System.Text.Json.Serialization;
 namespace AcademyLife.Core;
 
 public enum AdmissionPhase { Enrolled, Prologue, Introduction }
-public record OriginSkill(int[] Range, int Initial, double Talent, int Cap);
+public record OriginSkill(int[] Range, int Initial, double Talent);
 public record Temperament(int Curiosity = 0, int Discipline = 0, int Sociability = 0, int Ambition = 0);
 public record OriginDefinition(string Id, string Name, string Description, int Weight,
     Dictionary<string, OriginSkill> Skills, Temperament Temperament, string[] Traits, string[] Prologue, int[]? HealthRange = null);
 public record BirthDefinition(string Id, string? PublicName, string? PublicDescription, int Weight, int Initial,
-    double Talent, int Cap, string[] Skills, string? Trait, bool SingleSpecialty = false, int OtherInitial = 0, double OtherTalent = 0);
+    double Talent, string[] Skills, string? Trait, bool SingleSpecialty = false, int OtherInitial = 0, double OtherTalent = 0);
 public record BirthTable(int OrdinaryWeight, BirthDefinition[] Variants);
 public record ChildhoodOption(string Label, int Order, int Good, string Skill, string Trait);
 public record ChildhoodEvent(string Id, string Title, string Body, string Personality, ChildhoodOption[] Options);
@@ -59,13 +59,12 @@ public sealed class LifeProfile
 public static class StudentAssessment
 {
     public static string TalentRank(double v) => v switch { >= 1.45 => "S", >= 1.25 => "A", >= 1.05 => "B", >= .90 => "C", >= .75 => "D", _ => "E" };
-    public static string CapRank(int v) => v switch { >= 100 => "S", >= 94 => "A", >= 87 => "B", >= 80 => "C", >= 73 => "D", _ => "E" };
     public static string Strengths(Student s)
     {
         int best = Enumerable.Range(0, 16).MaxBy(i => s.Skills[i]);
-        int future = Enumerable.Range(0, 16).MaxBy(i => s.Talent[i] * (s.Cap[i] - s.Skills[i]));
+        int future = Enumerable.Range(0, 16).MaxBy(i => s.Talent[i] * WeeklyGrowth.Band(s.Skills[i]));
         var names = Catalog.Campus.Skills;
-        return $"現在の得意分野は{names[best]}（{s.Skills[best]:0}）。伸びしろは{names[future]}（適性 {TalentRank(s.Talent[future])}・潜在 {CapRank(s.Cap[future])}）。";
+        return $"現在の得意分野は{names[best]}（{s.Skills[best]:0}）。伸ばしやすいのは{names[future]}（適性 {TalentRank(s.Talent[future])}）。";
     }
 }
 
@@ -104,13 +103,11 @@ public sealed partial class Simulation
             int max = modifier?.Range[1] ?? Rules.InitialMax;
             bool applies = birth != null && (specialty >= 0 ? i == specialty : birth.Skills.Length == 0 || birth.Skills.Contains(name));
             int initial = min + R.Index(max - min + 1) + (modifier?.Initial ?? 0);
-            int cap = Rules.CapMin + R.Index(Rules.CapMax - Rules.CapMin + 1) + (modifier?.Cap ?? 0);
             double talent = Rules.TalentMin + R.Unit() * (Rules.TalentMax - Rules.TalentMin) + (modifier?.Talent ?? 0);
-            if (applies) { initial += birth!.Initial; cap += birth.Cap; talent += birth.Talent; }
+            if (applies) { initial += birth!.Initial; talent += birth.Talent; }
             else if (birth != null) { initial += birth.OtherInitial; talent += birth.OtherTalent; }
-            s.Cap[i] = Math.Clamp(cap, 45, 100);
-            s.Skills[i] = Math.Clamp(initial, 1, s.Cap[i]);
-            s.Talent[i] = Math.Clamp(talent, .4, 1.9);
+            s.Skills[i] = Math.Clamp(initial, 1, WeeklyGrowth.Maximum);
+            s.Talent[i] = birth == null ? Math.Clamp(talent, .7, 1.5) : Math.Clamp(talent, .4, 1.9);
         }
     }
 
@@ -142,12 +139,12 @@ public sealed partial class Simulation
         s.Profile.EntryAlignment = s.Profile.Alignment;
     }
 
-    static void Recall(Student s, ChildhoodEvent scene, int option)
+    internal static void Recall(Student s, ChildhoodEvent scene, int option)
     {
         if ((uint)option >= scene.Options.Length) throw new ArgumentOutOfRangeException(nameof(option));
         var answer = scene.Options[option];
         int skill = Array.IndexOf(Campus.Skills, answer.Skill);
-        s.Skills[skill] = Math.Min(s.Cap[skill], s.Skills[skill] + 2);
+        s.Skills[skill] = Math.Min(WeeklyGrowth.Maximum, s.Skills[skill] + 2);
         s.Profile.Shift(answer.Order, answer.Good);
         if (!s.Profile.Traits.Contains(answer.Trait)) s.Profile.Traits.Add(answer.Trait);
         s.Profile.Memories.Add(new(scene.Id, option, scene.Title, answer.Label));

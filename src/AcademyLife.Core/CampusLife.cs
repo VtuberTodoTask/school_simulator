@@ -2,8 +2,6 @@ namespace AcademyLife.Core;
 
 public sealed partial class Simulation
 {
-    static readonly int[][] ActivitySkills = [[0, 2, 3, 12], [1, 8, 9, 10, 11, 12, 13, 14, 15],
-        [4, 5, 6], [2, 6, 7, 14, 15], [1, 3, 5]];
     static double Bound(double value) => Math.Clamp(value, 0, 100);
     static WeeklyLife Life => Rules.WeeklyLife;
 
@@ -12,12 +10,11 @@ public sealed partial class Simulation
         foreach (var s in active)
         {
             if (s.Id != World.PlayerId) s.Policy = NpcPolicy(s);
-            if (s.Recovery == 0)
-            {
-                var before = s.Id == World.PlayerId ? PublicSnapshot.Capture(World) : null;
-                Grow(s, 0, Life.ClassGrowth);
-                Measure(before, "必修授業");
-            }
+            var before = s.Id == World.PlayerId ? PublicSnapshot.Capture(World) : null;
+            double condition = WeeklyGrowth.Condition(s);
+            for (int i = 0; i < s.Skills.Length; i++)
+                s.Skills[i] += WeeklyGrowth.Predict(s, s.Policy, i, condition);
+            Measure(before, $"週間育成（{Campus.Activities[s.Policy.Focus]}重点）");
         }
         for (int slot = 0; slot < Life.FreePeriods; slot++)
         {
@@ -31,8 +28,8 @@ public sealed partial class Simulation
         foreach (var s in active)
         {
             var before = s.Id == World.PlayerId ? PublicSnapshot.Capture(World) : null;
-            s.Health = Bound(s.Health + (s.Fatigue < Life.HealthyFatigue ? Life.HealthRecovery : -Life.HealthLoss));
-            s.Energy = Bound(100 - s.Fatigue * Life.EnergyCost);
+            var vitals = WeeklyGrowth.PredictWeekEnd(s, s.Policy);
+            (s.Fatigue, s.Health, s.Happiness, s.Energy) = (vitals.Fatigue, vitals.Health, vitals.Happiness, vitals.Energy);
             Measure(before, "週末の体調");
             OrganizationWeek(s, active);
         }
@@ -47,7 +44,7 @@ public sealed partial class Simulation
         if(s.Recovery>0 || s.Health<Life.ForcedRestHealth) return WeeklyPolicy.For(4);
         weights[4]+=(int)((100-s.Health)/10);
         for(int i=0;i<weights.Length;i++)
-            weights[i]+=s.Profile.Affinity(i)*3+(int)(ActivitySkills[i].Average(k=>s.Talent[k])*5);
+            weights[i]+=s.Profile.Affinity(i)*3+(int)(WeeklyGrowth.ActivitySkills[i].Average(k=>s.Talent[k])*5);
         return WeeklyPolicy.For(R.Weighted(weights));
     }
 
@@ -67,7 +64,6 @@ public sealed partial class Simulation
             _ => s.Recovery > 0 || s.Health < Life.ClinicHealth ? 6 : 5
         };
         if (action == 2 && (World.Weeks + 1) % 8 == 0 && R.Chance(0.5)) s.VisitingSchool = 1 - s.School;
-        Grow(s, R.Pick(ActivitySkills[action]), (action == 4 ? Life.RestGrowth : 1) * s.Policy.GrowthMultiplier(action));
         s.Fatigue = Bound(s.Fatigue + (action == 4 ? -Life.RestRelief : action == 1 ? Life.TrainingFatigue : Life.OtherFatigue));
         s.Happiness = Bound(s.Happiness + (action is 2 or 4 ? Life.HappinessGain : -Life.HappinessLoss));
         if (s.Facility == 6) s.Health = Bound(s.Health + Life.ClinicRecovery);
@@ -77,9 +73,7 @@ public sealed partial class Simulation
 
     void Grow(Student s, int index, double amount)
     {
-        double room = (s.Cap[index] - s.Skills[index]) / s.Cap[index];
-        s.Skills[index] += Math.Min(s.Cap[index] - s.Skills[index],
-            amount * Rules.Growth * s.Talent[index] * Math.Max(0, 1 - s.Fatigue / Life.FatigueDivisor) * room);
+        s.Skills[index] += WeeklyGrowth.Gain(s, index, amount * Catalog.Growth.BonusScale, WeeklyGrowth.Condition(s));
     }
 
     void MeetGroup(IEnumerable<Student> members, double chance)
@@ -188,6 +182,6 @@ public sealed partial class Simulation
     static double OrganizationFit(Student s,int kind)
     {
         int activity=kind switch { 1=>2,2=>3,3=>1,_=>0 };
-        return s.Profile.Affinity(activity) + s.Profile.Order/100.0 + ActivitySkills[activity].Average(i=>s.Talent[i]);
+        return s.Profile.Affinity(activity) + s.Profile.Order/100.0 + WeeklyGrowth.ActivitySkills[activity].Average(i=>s.Talent[i]);
     }
 }

@@ -69,7 +69,7 @@ public sealed partial class Simulation
         Observe("door", w.Students[acquaintance.To], 0, changes: firstContact);
     }
 
-    void AddClass(int school, int grade)
+    internal void AddClass(int school, int grade)
     {
         var names = Campus.Academies[school];
         for (int i = 0; i < 10; i++)

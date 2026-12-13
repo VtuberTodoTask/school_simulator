@@ -248,6 +248,7 @@
     "when": {
       "minYear": 3,
       "minFocus": 3,
+      "alternativeToFocus": { "skill": "知力", "minimum": 70 },
       "fromWeek": 123
     },
     "importance": 2,

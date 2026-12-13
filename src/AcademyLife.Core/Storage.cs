@@ -9,7 +9,7 @@ public sealed class Storage(string? root = null)
     string SavePath => Path.Combine(directory, "current.json");
     public bool HasSave => File.Exists(SavePath);
 
-    static void Write<T>(string path, T model)
+    internal static void Write<T>(string path, T model)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
@@ -25,7 +25,7 @@ public sealed class Storage(string? root = null)
     {
         using var file = File.OpenRead(SavePath);
         using var doc = JsonDocument.Parse(file);
-        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() is <1 or >5)
+        if (!doc.RootElement.TryGetProperty("schemaVersion", out var version) || version.GetInt32() is <1 or >6)
             throw new InvalidDataException("未対応のセーブ形式です。");
         var w = doc.Deserialize<WorldState>(Catalog.Json) ?? throw new InvalidDataException("セーブが空です。");
         if(version.GetInt32()<5)
@@ -70,7 +70,8 @@ public sealed class Storage(string? root = null)
              w.ProloguePlan.Any(id=>!Catalog.Childhood.ContainsKey(id)) ||
              (w.Admission==AdmissionPhase.Prologue ? w.Player.Profile.Memories.Count>=3 : w.Player.Profile.Memories.Count!=3)))
             throw new InvalidDataException("入学前の保存位置が不正です。");
-        w.SchemaVersion = 5;
+        // Versions 1–5 stored an individual cap array. The serializer ignores that retired field.
+        w.SchemaVersion = 6;
         return new(w);
     }
     public void Archive(LifeRecord record)

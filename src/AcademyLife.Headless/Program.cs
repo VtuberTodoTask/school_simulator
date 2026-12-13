@@ -4,16 +4,18 @@ using System.Text;
 using System.Text.Json;
 using AcademyLife.Core;
 
-return Run(args);
+return args.FirstOrDefault() == "--legacy" ? Run(args[1..]) : CampaignRunner.Run(args);
 
 static int Run(string[] args)
 {
-    const string usage = "AcademyLife.Headless --seed 42 --runs 100 --policy study|training|social|organization|rest --output report.json|report.csv [--prologue 1,2,3] [--diary play.md] [--battle-log battles.json (1周)]";
+    const string usage = "AcademyLife.Headless --seed 42 --runs 100 --policy study|training|social|organization|rest --output report.json|report.csv [--prologue 1,2,3] [--switch-at 53:training] [--diary play.md] [--battle-log battles.json (1周)]";
     if (args.Contains("--help")) { Console.WriteLine(usage); return 0; }
     try
     {
         int seed = 42, runs = 1;
         string policy = "study";
+        int switchWeek = 0;
+        string? switchPolicy = null;
         int[] answers=[0,0,0];
         string? output = null;
         string? diary = null, battleLog = null;
@@ -26,6 +28,12 @@ static int Run(string[] args)
                 case "--seed": seed = int.Parse(value, CultureInfo.InvariantCulture); break;
                 case "--runs": runs = int.Parse(value, CultureInfo.InvariantCulture); break;
                 case "--policy": policy = value == "balanced" ? "study" : value; break;
+                case "--switch-at":
+                    string[] parts = value.Split(':');
+                    if (parts.Length != 2 || !int.TryParse(parts[0], out switchWeek) || switchWeek is < 2 or > 156)
+                        throw new ArgumentException("--switch-at は変更する週と方針を 53:training の形式で指定します。");
+                    switchPolicy = parts[1];
+                    break;
                 case "--prologue":
                     answers=value.Split(',').Select(n=>int.Parse(n,CultureInfo.InvariantCulture)-1).ToArray();
                     if(answers.Length!=3 || answers.Any(n=>n is <0 or >2)) throw new ArgumentException("--prologue は1〜3の回答を3件指定します。");
@@ -38,7 +46,7 @@ static int Run(string[] args)
         }
         string[] policies=["study","training","social","organization","rest"];
         int focus=Array.IndexOf(policies,policy);
-        if(focus<0) throw new ArgumentException(usage);
+        if(focus<0 || switchPolicy != null && !policies.Contains(switchPolicy)) throw new ArgumentException(usage);
         var allocation=WeeklyPolicy.For(focus);
         if (runs <= 0) throw new ArgumentException("--runs は正の整数です。");
         if (diary != null && (runs != 1 || !Path.GetExtension(diary).Equals(".md", StringComparison.OrdinalIgnoreCase)))
@@ -56,11 +64,18 @@ static int Run(string[] args)
             var sim = Simulation.Enroll(unchecked(seed + run), "検証生", "その他", answers);
             sim.SetPolicy(allocation);
             var w = sim.World;
+            List<GrowthCheckpoint> checkpoints = [GrowthCheckpoint.Capture(w)];
+            HashSet<int> weeks = [4, 13, 52, 104, 156];
+            if (switchWeek > 0)
+                foreach (int offset in new[] { -1, 3, 12 }) weeks.Add(switchWeek + offset);
             while (w.Record == null)
             {
+                if (switchPolicy != null && w.Weeks == switchWeek - 1 && w.Phase == WeekPhase.Start)
+                    sim.SetPolicy(WeeklyPolicy.For(Array.IndexOf(policies, switchPolicy)));
                 ReadForward(w);
                 if (w.Pending != null) sim.Answer(0);
                 else sim.AdvanceWeek();
+                if (weeks.Remove(w.Weeks)) checkpoints.Add(GrowthCheckpoint.Capture(w));
             }
             ReadForward(w);
             var r = w.Record;
@@ -80,7 +95,7 @@ static int Run(string[] args)
                 w.Diary.DedicatedScreens, w.ChoiceStops,
                 w.Reports.Count(report => report.EventCount == 0), w.Battles.Count(b=>b.Winner<0),
                 w.Battles.Count(b=>b.Performances.Any(p=>p.Student==w.PlayerId)),w.Diary.Entries.Count(e=>e.BattleWeek.HasValue),
-                r.Background!,r.InitialSkills,r.FinalSkills,w.Player.Talent,w.Player.Cap,personal.Sum(p=>p.Points),
+                r.Background!,r.InitialSkills,r.FinalSkills,w.Player.Talent,checkpoints,switchPolicy == null ? null : $"{switchWeek}:{switchPolicy}",personal.Sum(p=>p.Points),
                 personal.Sum(p=>p.Damage),personal.Sum(p=>p.Supports),w.Player.Wins));
         }
         timer.Stop();
@@ -140,18 +155,19 @@ static string Csv(IEnumerable<Report> rows)
 {
     var text = new StringBuilder("seed,policy,world,role,weeks,dated,contacts,organization,rank,matches,battles,injuries,ending,heroId,");
     text.Append(string.Join(",", Catalog.Campus.Skills) + ",eventCount,dedicatedScreens,choiceStops,emptyWeeks,draws,appearances,battleFollowups,origin,birth,entryAlignment,alignment,battlePoints,damage,supports,wins,");
-    text.AppendLine(string.Join(",",new[]{"初期","最終","適性","潜在"}.SelectMany(prefix=>Catalog.Campus.Skills.Select(skill=>prefix+skill))));
+    text.Append("policyChange,");
+    text.AppendLine(string.Join(",",new[]{"初期","最終","適性"}.SelectMany(prefix=>Catalog.Campus.Skills.Select(skill=>prefix+skill))));
     foreach (var r in rows)
     {
         object?[] fields = [r.Seed, r.Policy, r.World, r.Role, r.Weeks, r.Dated, r.Contacts, r.Organization,
             r.Rank, r.Matches, r.Battles, r.Injuries, r.Ending, r.HeroId, ..r.Growth.Cast<object>(), r.EventCount,
             r.DedicatedScreens, r.ChoiceStops, r.EmptyWeeks, r.Draws, r.Appearances, r.BattleFollowups, r.Background.Origin,r.Background.Birth,r.Background.EntryAlignment,r.Background.Alignment,
-            r.BattlePoints,r.Damage,r.Supports,r.Wins,..r.InitialSkills.Cast<object>(),..r.FinalSkills.Cast<object>(),..r.Talent.Cast<object>(),..r.Cap.Cast<object>()];
+            r.BattlePoints,r.Damage,r.Supports,r.Wins,r.PolicyChange,..r.InitialSkills.Cast<object>(),..r.FinalSkills.Cast<object>(),..r.Talent.Cast<object>()];
         text.AppendLine(string.Join(",", fields.Select(v => "\"" + Convert.ToString(v, CultureInfo.InvariantCulture)?.Replace("\"", "\"\"") + "\"")));
     }
     return text.ToString();
 }
 record Report(int Seed, string Policy, string World, string Role, int Weeks, double[] Growth, bool Dated,
     int Contacts, string Organization, string Rank, int Matches, int Battles, int Injuries, string Ending, int? HeroId,
-    int EventCount, Dictionary<string, int> Categories, int DedicatedScreens, int ChoiceStops, int EmptyWeeks, int Draws, int Appearances, int BattleFollowups, PublicBackground Background,double[] InitialSkills,double[] FinalSkills,double[] Talent,int[] Cap,
+    int EventCount, Dictionary<string, int> Categories, int DedicatedScreens, int ChoiceStops, int EmptyWeeks, int Draws, int Appearances, int BattleFollowups, PublicBackground Background,double[] InitialSkills,double[] FinalSkills,double[] Talent,List<GrowthCheckpoint> Checkpoints,string? PolicyChange,
     double BattlePoints,int Damage,int Supports,int Wins);

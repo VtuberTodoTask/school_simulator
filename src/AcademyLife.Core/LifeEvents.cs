@@ -3,10 +3,21 @@ using System.Text.Json.Serialization;
 
 namespace AcademyLife.Core;
 
+public sealed record SkillThreshold(string Skill, double Minimum);
 public sealed record EventCondition(int Week = 0, int SeasonWeek = 0, int MinYear = 1, int MaxYear = 3,
     string? Flag = null, string? WithoutFlag = null, bool Member = false, bool Dating = false,
     int FromWeek = 0, int ThroughWeek = 156, int MinFocus = 0, int Delay = 1,
-    string? Origin = null, string? Birth = null, string? Trait = null, int MinGood = -100, int MinOrder = -100);
+    string? Origin = null, string? Birth = null, string? Trait = null, int MinGood = -100, int MinOrder = -100,
+    SkillThreshold? AlternativeToFocus = null)
+{
+    public bool MeetsFocus(Student student, int activity)
+    {
+        if (MinFocus == 0 || activity >= 0 && student.Policy.Values()[activity] >= MinFocus) return true;
+        if (AlternativeToFocus == null) return false;
+        int index = Array.IndexOf(Catalog.Campus.Skills, AlternativeToFocus.Skill);
+        return index >= 0 && student.Skills[index] >= AlternativeToFocus.Minimum;
+    }
+}
 public sealed record SceneText(string Body, string Dialogue, string Result);
 public sealed record EventEffect(int Skill = -1, double Growth = 0, double Trust = 0, double Happiness = 0,
     string? Flag = null, int Involvement = 0, double Hostility = 0, int Order = 0, int Good = 0);
@@ -112,8 +123,7 @@ public sealed partial class Simulation
             (e.Requires == null || d.LastIndex.TryGetValue(e.Requires, out int prev) &&
                 week - d.Entries[prev].Week >= (c?.Delay ?? 1)) &&
             (c == null || (c.Week == 0 || c.Week == week) && (c.SeasonWeek == 0 || c.SeasonWeek == World.Week) &&
-                week >= c.FromWeek && week <= c.ThroughWeek && (c.MinFocus == 0 || e.Focus >= 0 &&
-                World.Player.Policy.Values()[e.Focus] >= c.MinFocus) &&
+                week >= c.FromWeek && week <= c.ThroughWeek && c.MeetsFocus(World.Player, e.Focus) &&
                 World.Year >= c.MinYear && World.Year <= c.MaxYear && (!c.Member || World.Player.Organization != 0) &&
                 (c.Origin==null || profile.OriginId==c.Origin) && (c.Birth==null || profile.BirthId==c.Birth) &&
                 (c.Trait==null || profile.Traits.Contains(c.Trait)) && profile.Good>=c.MinGood && profile.Order>=c.MinOrder &&

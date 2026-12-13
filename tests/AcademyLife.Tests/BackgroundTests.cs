@@ -19,7 +19,6 @@ public class BackgroundTests
             for (int activity = 0; activity < 5; activity++)
             {
                 Assert.Equal(activity == focus ? 10 : 2, policy.Values()[activity]);
-                Assert.Equal(activity == focus ? 1.5 : 1.0, policy.GrowthMultiplier(activity));
             }
         }
         double ClassGrowth(double talent)
@@ -28,7 +27,7 @@ public class BackgroundTests
             game.SetPolicy(WeeklyPolicy.For(4));
             game.World.Player.Talent[0] = talent;
             game.AdvanceWeek();
-            var change = Assert.Single(game.World.CurrentReport!.Transactions, t => t.Cause == "必修授業");
+            var change = Assert.Single(game.World.CurrentReport!.Transactions, t => t.Field == Catalog.Campus.Skills[0] && t.Cause.StartsWith("週間育成"));
             return change.After - change.Before;
         }
         double baseline = ClassGrowth(.5);
@@ -62,7 +61,7 @@ public class BackgroundTests
                 double before = student.Skills[skill];
                 int order = student.Profile.Order, good = student.Profile.Good;
                 game.AnswerChildhood(answer);
-                Assert.Equal(before + Math.Min(2, student.Cap[skill] - before), student.Skills[skill]);
+                Assert.Equal(before + Math.Min(2, WeeklyGrowth.Maximum - before), student.Skills[skill]);
                 Assert.Equal((order + option.Order, good + option.Good), (student.Profile.Order, student.Profile.Good));
                 Assert.Contains(option.Trait, student.Profile.Traits);
             }
@@ -105,7 +104,6 @@ public class BackgroundTests
                 Assert.Null(s.Profile.OriginId);
                 Assert.Equal(w.Students[s.Id].Skills, s.Skills);
                 Assert.Equal(w.Students[s.Id].Talent, s.Talent);
-                Assert.Equal(w.Students[s.Id].Cap, s.Cap);
             });
         }
         finally { dir.Delete(true); }

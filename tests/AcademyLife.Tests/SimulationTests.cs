@@ -30,7 +30,7 @@ public class SimulationTests
         Assert.Equal(6, w.Students.GroupBy(s => (s.School, s.Grade)).Count());
         Assert.All(w.Active.GroupBy(s => (s.School, s.Grade)), g => Assert.Equal(10, g.Count()));
         Assert.Contains(w.Relations.Values, r => r.From == w.PlayerId);
-        Assert.All(w.Active, s => Assert.All(Enumerable.Range(0,16), i => Assert.InRange(s.Skills[i], 1, s.Cap[i])));
+        Assert.All(w.Active, s => Assert.All(Enumerable.Range(0,16), i => Assert.InRange(s.Skills[i], 1, WeeklyGrowth.Maximum)));
     }
 
     [Fact]
@@ -77,9 +77,9 @@ public class SimulationTests
     }
 
     [Theory]
-    [InlineData(42, "モブ")]
-    [InlineData(47, "友人")]
-    [InlineData(54, "主人公")]
+    [InlineData(43, "モブ")]
+    [InlineData(99, "友人")]
+    [InlineData(42, "主人公")]
     public void StoriesFinishWithExpectedCast(int seed, string role)
     {
         var g = Start(seed);
@@ -181,7 +181,7 @@ public class SimulationTests
     [Fact]
     public void ResearchCanEndWithoutAnActiveLead()
     {
-        var g = Start(42);
+        var g = Start(52);
         Until(g, w => w.Record != null);
         Assert.Null(g.World.Story.Hero);
         Assert.Equal("観測計画は未解明", g.World.Story.Ending);

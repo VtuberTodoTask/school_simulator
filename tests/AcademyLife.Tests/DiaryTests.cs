@@ -110,7 +110,7 @@ public class DiaryTests
     [Fact]
     public void VersionOnePendingStoryResumesAtTheOldDecision()
     {
-        var game = Simulation.Enroll(54, "検証生", "その他");
+        var game = Simulation.Enroll(42, "検証生", "その他");
         Play(game, w => w.Pending?.Kind == "story");
         var json = JsonSerializer.SerializeToNode(game.World, Catalog.Json)!.AsObject();
         json.Remove("diary");

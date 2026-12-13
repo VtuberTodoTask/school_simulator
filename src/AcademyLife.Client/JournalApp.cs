@@ -30,6 +30,8 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
             {
                 switch (screen)
                 {
+                    case "育成": CampaignDesk(); break;
+                    case "卒業記録": CampaignAlbums(); break;
                     case "表紙": Cover(); break;
                     case "入学": Enrollment(); break;
                     case "競技テスト": LabScreen(); break;
@@ -60,39 +62,44 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
         Box(54, 80, 62, 6, Gold);
         ui.Text("ACADEMY LIFE", 52, 118, 43, Mint);
         ui.Text("学園生活手帳", 46, 204, 68, White);
-        ui.Text("あなたは主人公になれるか、", 54, 330, 24, White);
-        ui.Text("それともモブになるか？", 54, 370, 24, White);
-        ui.Text("入学から卒業までの記録", 54, 642, 19, Mint);
+        ui.Text("生まれ持った力を、どう育てるか。", 54, 330, 24, White);
+        ui.Text("自治学園で過ごす、あなたの三年間。", 54, 370, 24, White);
+        ui.Text("出生から卒業までの記録　／　v0.7", 54, 642, 19, Mint);
         ui.Text("手帳を開く", 670, 128, 38);
         Rule(670, 191, 460);
-        if (ui.Button("新しく入学する", 670, 222, 460, 56, true)) { screen = "入学"; status = ""; }
-        if (ui.Button("途中から再開", 670, 294, 460, 56, enabled: storage.HasSave)) Enter(storage.Load());
+        if (ui.Button("新しい人生を始める", 670, 222, 460, 56, true)) { screen = "入学"; forceCoup = false; unlocked = store.Encounters(); status = ""; }
+        if (ui.Button("途中から再開", 670, 294, 460, 56, enabled: store.HasSave)) OpenCampaign(store.Load());
         if (ui.Button("卒業アルバム", 670, 366, 460, 56))
-        { albums = storage.Album().ToList(); albumPage = 0; screen = "アルバム"; status = ""; }
+        { showAchievements = false; graduations = store.Albums(); earned = store.Achievements(); albumPage = scroll = 0; screen = "卒業記録"; status = ""; }
         if (ui.Button("戦闘テスト", 670, 438, 460, 56)) { screen = "競技テスト"; status = ""; }
         if (ui.Button("終了", 670, 520, 200)) exit = true;
     }
 
     void Enrollment()
     {
-        Header("入学届");
+        Header("出生届");
         Panel(196, 130, 888, 452);
-        ui.Text("新入生登録", 236, 164, 32);
+        ui.Text("新しい人生", 236, 164, 32);
         Rule(236, 216, 800);
         ui.Text("氏名", 236, 255, 20);
         if (ui.Button(name.Length == 0 ? "クリックして名前を入力" : name, 395, 242, 610, 50)) EditName();
         ui.Text("性別", 236, 335, 20);
         for (int i = 0; i < C.Genders.Length; i++)
             if (ui.Button(C.Genders[i], 395 + i * 166, 322, 156, 48, gender == C.Genders[i])) gender = C.Genders[i];
-        ui.Text("学園、外見、能力、初期の交友関係は入学時に決まります。", 236, 417, 19, Muted);
+        if (unlocked.Contains(Coup.Definition.Id))
+        {
+            if (ui.Button(forceCoup ? "事件設定　クーデター確定" : "事件設定　通常抽選",395,396,440,48,forceCoup))
+                forceCoup = !forceCoup;
+        }
+        else ui.Text("生い立ち・才能・超常性は出生時に決まります。", 236, 417, 19, Muted);
         if (ui.Button("表紙へ", 236, 490, 144)) screen = "表紙";
-        if (ui.Button("入学する", 784, 480, 220, 54, true, !string.IsNullOrWhiteSpace(name)))
-            Enter(Simulation.BeginEnrollment(fixedSeed ?? Random.Shared.Next(), name, gender));
+        if (ui.Button("人生を始める", 784, 480, 220, 54, true, !string.IsNullOrWhiteSpace(name)))
+            StartCampaign();
     }
 
     void EditName()
     {
-        using var form = new Form { Text = "入学届　氏名", ClientSize = new(380, 108),
+        using var form = new Form { Text = "出生届　氏名", ClientSize = new(380, 108),
             FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
             StartPosition = FormStartPosition.CenterScreen, TopMost = true };
         var input = new TextBox { Text = name, MaxLength = 24, Left = 16, Width = 348, Top = 16, ImeMode = ImeMode.On };

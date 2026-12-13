@@ -6,12 +6,12 @@ namespace AcademyLife.Core;
 public record Academy(string Name, string Culture, string[] Family, string[] Given);
 public record Campus(Academy[] Academies, string[] Appearances, string[] Origins, string[] Genders,
     string[] Organizations, string[] Ranks, string[] Facilities, string[] Activities, string[] Skills);
-public record Rules(int InitialMin, int InitialMax, int CapMin, int CapMax, double TalentMin, double TalentMax,
-    double Growth, bool PlayerCandidateBias, int HeroPercent, int FriendPercent, bool ExclusiveEmotions,
+public record Rules(int InitialMin, int InitialMax, double TalentMin, double TalentMax,
+    bool PlayerCandidateBias, int HeroPercent, int FriendPercent, bool ExclusiveEmotions,
     double InjuryChance, int DatingThreshold, double BreakupChance,
     WeeklyLife WeeklyLife);
-public record WeeklyLife(int FreePeriods, double ClassGrowth, double RestGrowth, double BattleGrowth,
-    double FatigueDivisor, double ForcedRestFatigue, double ForcedRestHealth, double ClinicHealth,
+public record WeeklyLife(int FreePeriods, double BattleGrowth,
+    double ForcedRestFatigue, double ForcedRestHealth, double ClinicHealth,
     double RestRelief, double TrainingFatigue, double OtherFatigue, double HealthyFatigue, double HealthRecovery,
     double HealthLoss, double ClinicRecovery, double HappinessGain, double HappinessLoss, double EnergyCost);
 public record EventNode(int Week, string Notice, string Prompt, string Yes, string No, string Kind, string Scene);
@@ -25,11 +25,12 @@ public static class Catalog
         NumberHandling = JsonNumberHandling.Strict,
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.Create(System.Text.Unicode.UnicodeRanges.All)
     };
-    static T Read<T>(string name) => JsonSerializer.Deserialize<T>(
+    internal static T Read<T>(string name) => JsonSerializer.Deserialize<T>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "data", name + ".json")), Json)
         ?? throw new InvalidDataException(name);
     public static Campus Campus { get; } = Read<Campus>("campus");
     public static Rules Rules { get; } = Read<Rules>("rules");
+    public static GrowthRules Growth { get; } = Read<GrowthRules>("growth");
     public static OriginDefinition[] Origins { get; } = Read<OriginDefinition[]>("origins");
     public static BirthTable Births { get; } = Read<BirthTable>("births");
     public static IReadOnlyDictionary<string, ChildhoodEvent> Childhood { get; } =

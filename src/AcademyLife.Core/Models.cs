@@ -16,11 +16,16 @@ public sealed record WeeklyPolicy(int Study, int Training, int Social, int Organ
     };
     public int[] Values() => [Study, Training, Social, Organization, Rest];
     public bool Valid() => Focus >= 0 && this == For(Focus);
-    public double GrowthMultiplier(int activity) => activity == Focus ? 1.5 : 1.0;
 }
 
 public sealed class Student
 {
+    internal Student ArenaCopy()
+    {
+        var copy = (Student)MemberwiseClone();
+        copy.Skills = [.. Skills];
+        return copy;
+    }
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public string Gender { get; set; } = "";
@@ -32,7 +37,6 @@ public sealed class Student
     public bool Graduated { get; set; }
     public double[] Skills { get; set; } = new double[16];
     public double[] Talent { get; set; } = new double[16];
-    public int[] Cap { get; set; } = new int[16];
     public int Curiosity { get; set; }
     public int Sociability { get; set; }
     public int Discipline { get; set; }
@@ -117,7 +121,7 @@ public record LifeRecord(string Key, int Seed, string Name, string School, int W
 
 public sealed class WorldState
 {
-    public int SchemaVersion { get; set; } = 5;
+    public int SchemaVersion { get; set; } = 6;
     public AdmissionPhase Admission { get; set; }
     public string[] ProloguePlan { get; set; } = [];
     public BattleScreen BattleScreen { get; set; }

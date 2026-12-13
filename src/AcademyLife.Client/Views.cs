@@ -12,19 +12,26 @@ internal sealed partial class JournalApp
         Panel(30, 163, 1220, 440);
         ui.Text($"{p.Name}の学生証", 55, 185, 29);
         if(ui.Button("人物紹介",1020,181,190,42)) { browseProfile=true; subScroll=0; clock.Reset(); }
-        ui.Text($"{p.Gender}　{C.Appearances[p.Appearance]}　{C.Origins[p.Origin]}　認知度 {p.Fame:0}", 55, 234, 18, Muted);
+        ui.Text($"{p.Gender}　{C.Appearances[p.Appearance]}　{C.Origins[p.Origin]}　認知度 {p.Fame:0}　／　体調による成長効率 {WeeklyGrowth.Condition(p):0%}（健康 {p.Health:0}・疲労 {p.Fatigue:0}・負傷 {p.Recovery}週）", 55, 234, 18, Muted);
         for (int side = 0; side < 2; side++)
         {
             int x = 56 + 600 * side;
             ui.Text(side == 0 ? "基礎能力" : "戦闘能力", x, 281, 24, Teal);
+            foreach (var (label, left) in new[] { ("能力", 0), ("入学", 71), ("現在", 119), ("累計", 165),
+                ("前週", 218), ("適性", 269), ("域補正", 322), ("用途", 378) })
+                ui.Text(label, x + left, 316, 14, Muted);
             for (int k = 0; k < 8; k++)
             {
-                int i = k + 8 * side, y = 332 + k * 37;
-                ui.Text(C.Skills[i], x, y, 18);
-                Box(x + 95, y + 4, 105, 12, Line);
-                Box(x + 95, y + 4, (int)(1.05 * p.Skills[i]), 12, Teal);
-                ui.Text($"{p.Skills[i]:0.0} (+{p.Skills[i] - W.InitialSkills[i]:0.0})", x + 215, y, 16);
-                ui.Text(SkillNotes[i], x + 350, y, 15, Muted);
+                int i = k + 8 * side, y = 346 + k * 30;
+                double last = W.Reports.LastOrDefault()?.Totals.FirstOrDefault(c => c.Field == C.Skills[i])?.Delta ?? 0;
+                ui.Text(C.Skills[i], x, y, 16);
+                ui.Text($"{W.InitialSkills[i]:0.0}", x + 71, y, 15);
+                ui.Text($"{p.Skills[i]:0.0}", x + 119, y, 15);
+                ui.Text(StatChange.Signed(p.Skills[i] - W.InitialSkills[i]), x + 165, y, 15, Teal);
+                ui.Text(W.Reports.Count > 0 ? StatChange.Signed(last) : "—", x + 218, y, 15);
+                ui.Text($"×{p.Talent[i]:0.00}", x + 269, y, 15);
+                ui.Text($"{WeeklyGrowth.Band(p.Skills[i]):0%}", x + 322, y, 15);
+                ui.Text(SkillNotes[i], x + 378, y, 14, Muted);
             }
         }
     }

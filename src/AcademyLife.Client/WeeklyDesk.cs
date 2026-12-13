@@ -6,6 +6,7 @@ namespace AcademyLife.Client;
 internal sealed partial class JournalApp
 {
     int journalWeek = -1, eventPage, skillScroll, relationScroll, newsScroll;
+    bool allGrowth;
     int LatestWeek => W.CurrentReport?.Week ?? Math.Max(1, W.Weeks);
     static string Fit(string text, int chars) => text.Length <= chars ? text : text[..(chars - 1)] + "…";
 
@@ -21,6 +22,8 @@ internal sealed partial class JournalApp
             if (ui.Button(C.Activities[i] + (focused ? "　●" : ""), 39, 205 + i*35, 291, 30, focused))
             {
                 sim!.SetPolicy(WeeklyPolicy.For(i));
+                allGrowth = false;
+                skillScroll = 0;
                 clock.Reset();
             }
         }
@@ -44,20 +47,31 @@ internal sealed partial class JournalApp
         DrawWeekLog();
         DrawNews();
         Panel(870, 153, 386, 203);
-        ui.Text("今週の能力変動", 886, 168, 22);
-        ui.Text("現在値　／　週差", 1111, 174, 14, Muted);
+        ui.Text(allGrowth ? "全能力の週間育成" : $"{C.Activities[p.Policy.Focus]}の週間育成", 886, 168, 20);
+        if (ui.Button(allGrowth ? "重点のみ" : "全能力", 1160, 161, 84, 32))
+        { allGrowth = !allGrowth; skillScroll = 0; }
+        ui.Text("能力　　　適性　　 週間予測　 前週実績", 886, 201, 14, Muted);
+        string Previous(string field) => report == null ? "—" :
+            StatChange.Signed(report.Totals.FirstOrDefault(c => c.Field == field)?.Delta ?? 0);
         IEnumerable<string> Skills()
         {
-            foreach (var change in report?.Totals.Where(c => c.Field is "所属" or "役職" or "交際" or "負傷") ?? [])
-                yield return change.Describe();
-            foreach (var i in Enumerable.Range(0, p.Skills.Length)
-                         .OrderByDescending(i => report?.Totals.Any(c => c.Field == C.Skills[i]) == true))
+            double condition = WeeklyGrowth.Condition(p);
+            foreach (int i in allGrowth ? Enumerable.Range(0, p.Skills.Length) : WeeklyGrowth.ActivitySkills[p.Policy.Focus])
             {
-                var change = report?.Totals.FirstOrDefault(c => c.Field == C.Skills[i]);
-                yield return $"{C.Skills[i]}　{p.Skills[i]:0.##}　{(change?.Delta is double d ? StatChange.Signed(d) + "　" + change.Cause : "—")}";
+                double forecast = WeeklyGrowth.Predict(p, p.Policy, i, condition);
+                string label = C.Skills[i].PadRight(4, '　');
+                yield return $"{label}　×{p.Talent[i]:0.00}　　 +{forecast:0.00}　　 {Previous(C.Skills[i])}";
+            }
+            if (p.Policy.Focus == 4 && !allGrowth)
+            {
+                var end = WeeklyGrowth.PredictWeekEnd(p, p.Policy);
+                foreach (var (field, delta) in new[] { ("幸福", end.Happiness - p.Happiness), ("健康", end.Health - p.Health),
+                    ("気力", end.Energy - p.Energy), ("疲労", end.Fatigue - p.Fatigue) })
+                    yield return $"{field}　　　週末分　　 {StatChange.Signed(delta)}　　 {Previous(field)}";
+                yield return "週末分は現在の体調から試算。実績は活動込み。";
             }
         }
-        ui.Lines(Skills(), 886, 205, 351, 6, ref skillScroll, 15);
+        ui.Lines(Skills(), 886, 222, 352, 6, ref skillScroll, 13);
         Panel(870, 366, 386, 237);
         ui.Text("交友と今週の変化", 886, 384, 22);
         IEnumerable<string> Friends()
@@ -102,7 +116,7 @@ internal sealed partial class JournalApp
         if (entries.Length == 0)
         {
             ui.Text("この週は大きな出来事なし", 378, 226, 19, Muted);
-            if (week == latest) ui.Text("授業・自由活動の成果は右の週差に反映。", 378, 265, 16);
+            if (week == latest) ui.Text("週間育成の成果は右の前週実績に反映。", 378, 265, 16);
         }
         eventPage = Math.Clamp(eventPage, 0, Math.Max(0, (entries.Length - 1) / 3));
         for (int k = 0; k < 3 && eventPage * 3 + k < entries.Length; k++)

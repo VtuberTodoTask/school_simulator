@@ -11,8 +11,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "指揮": {
         "range": [
@@ -20,8 +19,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "精神力": {
         "range": [
@@ -29,8 +27,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -58,8 +55,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "社交性": {
         "range": [
@@ -67,8 +63,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "統率力": {
         "range": [
@@ -76,8 +71,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -106,8 +100,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "索敵": {
         "range": [
@@ -115,8 +108,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "戦術": {
         "range": [
@@ -124,8 +116,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -153,8 +144,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "魅力": {
         "range": [
@@ -162,8 +152,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "社交性": {
         "range": [
@@ -171,8 +160,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -200,8 +188,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "支援": {
         "range": [
@@ -209,8 +196,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "知力": {
         "range": [
@@ -218,8 +204,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -248,8 +233,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "魅力": {
         "range": [
@@ -257,8 +241,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "指揮": {
         "range": [
@@ -266,8 +249,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -296,8 +278,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "機動": {
         "range": [
@@ -305,8 +286,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "反応": {
         "range": [
@@ -314,8 +294,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -343,8 +322,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "機動": {
         "range": [
@@ -352,8 +330,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "精神力": {
         "range": [
@@ -361,8 +338,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -392,8 +368,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "知力": {
         "range": [
@@ -401,8 +376,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "索敵": {
         "range": [
@@ -410,8 +384,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       },
       "体力": {
         "range": [
@@ -419,8 +392,7 @@
           48
         ],
         "initial": -3,
-        "talent": -0.08,
-        "cap": -6
+        "talent": -0.08
       }
     },
     "temperament": {
@@ -448,8 +420,7 @@
           66
         ],
         "initial": 2,
-        "talent": 0.05,
-        "cap": 8
+        "talent": 0.05
       },
       "支援": {
         "range": [
@@ -457,8 +428,7 @@
           64
         ],
         "initial": 2,
-        "talent": 0.05,
-        "cap": 5
+        "talent": 0.05
       },
       "精神力": {
         "range": [
@@ -466,8 +436,7 @@
           64
         ],
         "initial": 2,
-        "talent": 0.05,
-        "cap": 5
+        "talent": 0.05
       }
     },
     "temperament": {},
@@ -493,8 +462,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "器用さ": {
         "range": [
@@ -502,8 +470,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "防御": {
         "range": [
@@ -511,8 +478,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {
@@ -540,8 +506,7 @@
           66
         ],
         "initial": 9,
-        "talent": 0.23,
-        "cap": 8
+        "talent": 0.23
       },
       "戦術": {
         "range": [
@@ -549,8 +514,7 @@
           64
         ],
         "initial": 7,
-        "talent": 0.19,
-        "cap": 5
+        "talent": 0.19
       },
       "器用さ": {
         "range": [
@@ -558,8 +522,7 @@
           64
         ],
         "initial": 5,
-        "talent": 0.15,
-        "cap": 5
+        "talent": 0.15
       }
     },
     "temperament": {

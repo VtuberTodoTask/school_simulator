@@ -45,15 +45,14 @@ internal sealed partial class JournalApp
             int x = 590 + side * 330;
             Panel(x, 163, 320, 445);
             ui.Text(side == 0 ? "基礎能力" : "戦闘能力", x + 15, 182, 24);
-            ui.Text("能力　　　　現在　適性　潜在", x + 15, 232, 17, Muted);
+            ui.Text("能力　　　　現在　成長適性", x + 15, 232, 17, Muted);
             Rule(x + 15, 261, 287);
             for (int k = 0; k < 8; k++)
             {
                 int i = side * 8 + k, y = 277 + k * 38;
                 ui.Text(C.Skills[i], x + 15, y, 18);
                 ui.Text(p.Skills[i].ToString("0.#"), x + 128, y, 18);
-                ui.Text(StudentAssessment.TalentRank(p.Talent[i]), x + 193, y, 19, Teal);
-                ui.Text(StudentAssessment.CapRank(p.Cap[i]), x + 247, y, 19, Blue);
+                ui.Text($"{StudentAssessment.TalentRank(p.Talent[i])}　×{p.Talent[i]:0.00}", x + 190, y, 17, Teal);
             }
         }
         ui.Text(StudentAssessment.Strengths(p), 33, 629, 18, Blue);

@@ -8,7 +8,6 @@
       "weight": 2,
       "initial": 4,
       "talent": 0.13,
-      "cap": 4,
       "skills": [
         "知力",
         "反応"
@@ -22,7 +21,6 @@
       "weight": 2,
       "initial": 5,
       "talent": 0.12,
-      "cap": 4,
       "skills": [
         "精神力",
         "支援",
@@ -37,7 +35,6 @@
       "weight": 3,
       "initial": -9,
       "talent": -0.08,
-      "cap": 0,
       "skills": [],
       "trait": "粘り強さ"
     },
@@ -48,7 +45,6 @@
       "weight": 2,
       "initial": 4,
       "talent": 0.06,
-      "cap": 1,
       "skills": [],
       "trait": "生活力"
     },
@@ -62,7 +58,6 @@
       "weight": 2,
       "initial": 13,
       "talent": 0.37,
-      "cap": 12,
       "skills": [],
       "trait": "集中力"
     },
@@ -73,7 +68,6 @@
       "weight": 2,
       "initial": -4,
       "talent": 0.04,
-      "cap": 3,
       "skills": [
         "知力",
         "精神力"
@@ -87,7 +81,6 @@
       "weight": 1,
       "initial": 2,
       "talent": 0.09,
-      "cap": 3,
       "skills": [
         "索敵",
         "戦術"

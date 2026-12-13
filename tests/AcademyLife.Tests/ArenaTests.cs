@@ -139,9 +139,10 @@ public class ArenaTests(ITestOutputHelper output)
     public void FixturesAndFollowupsUseActualParticipantsAndRecordedActions()
     {
         HashSet<string> seen = [], fixtures = [];
-        for (int seed = 42; seed < 82; seed++)
+        for (int seed = 42; seed < 142 && (seen.Count < 8 || fixtures.Count < 9); seed++)
         {
             var game = Simulation.Enroll(seed, "検証生", "その他");
+            game.SetPolicy(WeeklyPolicy.For(seed % 5));
             var w = game.World;
             while (w.Record == null)
                 if (w.Pending != null) game.Answer(0); else game.AdvanceWeek();

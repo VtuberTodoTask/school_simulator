@@ -1,0 +1,596 @@
+[
+  {
+    "id": "aim",
+    "name": "マシンガン射撃",
+    "effect": "arena:8",
+    "values": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "conditions": [
+      {
+        "key": "stat:8",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:1",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dodge",
+    "name": "回避行動",
+    "effect": "arena:10",
+    "values": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "conditions": [
+      {
+        "key": "stat:10",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:0",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "observe",
+    "name": "戦闘状況把握",
+    "effect": "arena:12",
+    "values": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "conditions": [
+      {
+        "key": "stat:12",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:1",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aid",
+    "name": "応急処置",
+    "effect": "arena:14",
+    "values": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "conditions": [
+      {
+        "key": "stat:14",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:3",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "command",
+    "name": "部隊指揮",
+    "effect": "arena:15",
+    "values": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "conditions": [
+      {
+        "key": "stat:15",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:3",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      },
+      {
+        "key": "event:omen",
+        "targets": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "guard",
+    "name": "護身術",
+    "effect": "arena:11",
+    "values": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "conditions": [
+      {
+        "key": "stat:11",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:0",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stamina",
+    "name": "持久走",
+    "effect": "arena:1",
+    "values": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "conditions": [
+      {
+        "key": "stat:1",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:0",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "scout",
+    "name": "偵察",
+    "effect": "arena:13",
+    "values": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "conditions": [
+      {
+        "key": "stat:13",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:2",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "analysis",
+    "name": "情報分析",
+    "effect": "evidence",
+    "values": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "conditions": [
+      {
+        "key": "stat:0",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:2",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "research",
+    "name": "学術研究",
+    "effect": "growth:2",
+    "values": [
+      0.035,
+      0.07,
+      0.105,
+      0.14,
+      0.175
+    ],
+    "conditions": [
+      {
+        "key": "stat:2",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:2",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "debate",
+    "name": "交渉術",
+    "effect": "accord",
+    "values": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "conditions": [
+      {
+        "key": "stat:6",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:4",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "listen",
+    "name": "傾聴",
+    "effect": "trust",
+    "values": [
+      0.6,
+      1.2,
+      1.8,
+      2.4,
+      3
+    ],
+    "conditions": [
+      {
+        "key": "stat:4",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:4",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      },
+      {
+        "key": "trust",
+        "targets": [
+          4,
+          8,
+          12,
+          16,
+          20
+        ]
+      }
+    ]
+  },
+  {
+    "id": "resolve",
+    "name": "集中法",
+    "effect": "calm",
+    "values": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "conditions": [
+      {
+        "key": "stat:3",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:3",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "organize",
+    "name": "議事運営",
+    "effect": "accord",
+    "values": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "conditions": [
+      {
+        "key": "stat:7",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:4",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      },
+      {
+        "key": "org:1",
+        "targets": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "id": "relay",
+    "name": "連携行動",
+    "effect": "arena:9",
+    "values": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "conditions": [
+      {
+        "key": "stat:9",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:1",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      },
+      {
+        "key": "matches",
+        "targets": [
+          1,
+          1,
+          2,
+          2,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "id": "archive",
+    "name": "記録照合",
+    "effect": "evidence",
+    "values": [
+      1.7,
+      3.4,
+      5.1,
+      6.8,
+      8.5
+    ],
+    "conditions": [
+      {
+        "key": "stat:0",
+        "targets": [
+          43,
+          51,
+          60,
+          69,
+          78
+        ]
+      },
+      {
+        "key": "focus:2",
+        "targets": [
+          2,
+          5,
+          9,
+          14,
+          19
+        ]
+      },
+      {
+        "key": "skill:analysis",
+        "targets": [
+          1,
+          2,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  }
+]
