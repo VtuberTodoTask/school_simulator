@@ -1,0 +1,638 @@
+[
+  {
+    "id": "childhood.choice",
+    "title": "{sceneTitle}",
+    "category": "幼少期",
+    "background": "子どもの頃",
+    "importance": 2,
+    "summary": "{detail}",
+    "roles": [
+      "player"
+    ],
+    "scenes": [
+      {
+        "id": "start",
+        "text": "{detail}"
+      },
+      {
+        "id": "hesitate",
+        "text": "周りの音が、ほんの少し遠のいた。どうしよう。誰かの答えを待っている時間は、もうあまりない。"
+      }
+    ],
+    "choices": [
+      "childhood"
+    ]
+  },
+  {
+    "id": "childhood.result",
+    "title": "{sceneTitle}　帰り道",
+    "category": "幼少期",
+    "background": "子どもの頃",
+    "importance": 2,
+    "summary": "{choice}。{skill}を伸ばした。",
+    "roles": [
+      "player"
+    ],
+    "scenes": [
+      {
+        "id": "rota0",
+        "text": "新しい札に墨がにじんだ。翌朝、係の子は迷わずそこに手を伸ばした。",
+        "when": [
+          "memory=rota",
+          "choice=名簿に照らして札を作り直す"
+        ]
+      },
+      {
+        "id": "rota1",
+        "text": "戸締まりの音が響く。二人の手でぶら下げた一枚の札が、しばらく揺れていた。",
+        "when": [
+          "memory=rota",
+          "choice=自分の札を貸して一緒に残る"
+        ]
+      },
+      {
+        "id": "rota2",
+        "text": "自分の欄に丸をつけた。帰るときも、係の子は机の下をのぞいていた。",
+        "when": [
+          "memory=rota",
+          "choice=先に自分の担当だけ押さえる"
+        ]
+      },
+      {
+        "id": "relay0",
+        "text": "ぬれたバトンを拭いた子が、真っ先に手を挙げた。「それ、ぼくも出ていい？」",
+        "when": [
+          "memory=relay",
+          "choice=全員で走れる別の種目を提案する"
+        ]
+      },
+      {
+        "id": "relay1",
+        "text": "最後の家に知らせて戻ると、雨が上がっていた。コースに白い線を引き直す人が見えた。",
+        "when": [
+          "memory=relay",
+          "choice=規定どおり延期の連絡を回す"
+        ]
+      },
+      {
+        "id": "relay2",
+        "text": "水たまりを一つ跳び越す。二周目には、応援席に残っていた子も帰っていた。",
+        "when": [
+          "memory=relay",
+          "choice=空いた時間を自分の練習に使う"
+        ]
+      },
+      {
+        "id": "letter0",
+        "text": "玄関先で手紙を渡した。封を切った人が、道の向こうの引っ越し荷物をじっと見ていた。",
+        "when": [
+          "memory=letter",
+          "choice=遠回りして宛先まで届ける"
+        ]
+      },
+      {
+        "id": "letter1",
+        "text": "控えの紙を折って、ポケットに入れた。手紙がどこまで行ったか、これで聞きに来られる。",
+        "when": [
+          "memory=letter",
+          "choice=受付で預かり証を書いて託す"
+        ]
+      },
+      {
+        "id": "letter2",
+        "text": "帳面の隅に小さな船の絵が増えた。封筒の角には、白く毛羽立った跡が残った。",
+        "when": [
+          "memory=letter",
+          "choice=気になる切手だけ自分の帳面にしまう"
+        ]
+      },
+      {
+        "id": "ledger0",
+        "text": "最後の皿に、鍋の底の豆がころりと落ちた。これで全員の前に湯気が立つ。",
+        "when": [
+          "memory=ledger",
+          "choice=分量を計り直して全員で分ける"
+        ]
+      },
+      {
+        "id": "ledger1",
+        "text": "自分の皿を膝に載せた。鍋の前で、誰かがもう一度人数を数え始めた。",
+        "when": [
+          "memory=ledger",
+          "choice=割り当てられた自分の分を確保する"
+        ]
+      },
+      {
+        "id": "ledger2",
+        "text": "不揃いな野菜を刻んだスープ。ひと口飲んだ子が、鍋の中をのぞき込んだ。",
+        "when": [
+          "memory=ledger",
+          "choice=献立を変え、余った材料で一皿作る"
+        ]
+      },
+      {
+        "id": "petition0",
+        "text": "紙のいちばん下に、まだ字の書けない子がクレヨンで丸を描いた。丸ごと窓口に届けた。",
+        "when": [
+          "memory=petition",
+          "choice=利用者の声を集めて正式に提出する"
+        ]
+      },
+      {
+        "id": "petition1",
+        "text": "石で引いた線の内側に、小さな靴跡がいくつもついた。",
+        "when": [
+          "memory=petition",
+          "choice=先に遊び場を作って皆を招く"
+        ]
+      },
+      {
+        "id": "petition2",
+        "text": "希望の時間帯に団体名を書いた。窓口の人が、空いた欄を指で数えた。",
+        "when": [
+          "memory=petition",
+          "choice=自分の団体に有利な枠を申請する"
+        ]
+      },
+      {
+        "id": "notebook0",
+        "text": "空白の下に、雨よけの図を描いた。発表の練習では、そのページでいちばん長く話した。",
+        "when": [
+          "memory=notebook",
+          "choice=欠測と書き、次の観察方法を示す"
+        ]
+      },
+      {
+        "id": "notebook1",
+        "text": "二冊の帳面を並べると、同じ日の風向きまで違っていた。話すことが一つ増えた。",
+        "when": [
+          "memory=notebook",
+          "choice=隣の班に共同発表を持ちかける"
+        ]
+      },
+      {
+        "id": "notebook2",
+        "text": "図には一本のきれいな線が通った。隣の班の帳面を、そっと元の位置へ戻した。",
+        "when": [
+          "memory=notebook",
+          "choice=出典を伏せて自分の図を仕上げる"
+        ]
+      },
+      {
+        "id": "clock0",
+        "text": "一番、と書いた小さな紙。時計の持ち主は、それを文字盤の上に重ねて包んだ。",
+        "when": [
+          "memory=clock",
+          "choice=受付票を作り翌日の最初に回す"
+        ]
+      },
+      {
+        "id": "clock1",
+        "text": "隣の店の明かりが消えた。机の上には小さなねじと、時計を買った日の話が残った。",
+        "when": [
+          "memory=clock",
+          "choice=店じまいを延ばして一緒に調べる"
+        ]
+      },
+      {
+        "id": "clock2",
+        "text": "自分の作品に札を立てた。向こうの列が短くなり、時計を抱えた人の姿も消えていた。",
+        "when": [
+          "memory=clock",
+          "choice=自分の展示品を先に仕上げる"
+        ]
+      },
+      {
+        "id": "library0",
+        "text": "壁の時計の下に、次に座れる時刻を書いた紙が並んだ。",
+        "when": [
+          "memory=library",
+          "choice=交代の時間を決めて掲示する"
+        ]
+      },
+      {
+        "id": "library1",
+        "text": "階段では、電車が着くたびにページを押さえた。窓際の席で鉛筆が動き始めた。",
+        "when": [
+          "memory=library",
+          "choice=席を譲って階段で本を読む"
+        ]
+      },
+      {
+        "id": "library2",
+        "text": "椅子に掛けた鞄を引き寄せて座った。席を探す足音が背中を通り過ぎた。",
+        "when": [
+          "memory=library",
+          "choice=荷物を置いて自分の席を確保する"
+        ]
+      },
+      {
+        "id": "stall0",
+        "text": "事務所の引き出しに、日付を書いた小袋がひとつ収まった。",
+        "when": [
+          "memory=stall",
+          "choice=帳簿に記して事務所に預ける"
+        ]
+      },
+      {
+        "id": "stall1",
+        "text": "息を切らして最後の客に追いついた。二人で手のひらの小銭を数えた。",
+        "when": [
+          "memory=stall",
+          "choice=走って客を一人ずつ呼び止める"
+        ]
+      },
+      {
+        "id": "stall2",
+        "text": "財布の留め金がいつもより固い。帳簿の合計欄を空けたまま、店の幕を下ろした。",
+        "when": [
+          "memory=stall",
+          "choice=余りを自分の取り分にする"
+        ]
+      },
+      {
+        "id": "memory",
+        "text": "あの日の選択　「{choice}」\n身についたもの　{trait}　／　{skill} +2",
+        "effect": "記録"
+      }
+    ]
+  },
+  {
+    "id": "growth.gift",
+    "title": "{sceneTitle}",
+    "category": "育成",
+    "background": "幼い日の記憶",
+    "importance": 2,
+    "summary": "超常性「{gift}」が発覚した。",
+    "roles": [
+      "player"
+    ],
+    "scenes": [
+      {
+        "id": "discovery",
+        "text": "{detail}"
+      },
+      {
+        "id": "sturdy",
+        "text": "膝を曲げても痛くない。傷を探していた大人の指のほうが、震えていた。",
+        "when": [
+          "giftId=sturdy"
+        ]
+      },
+      {
+        "id": "ears",
+        "text": "扉を二枚隔てても、鍵の転がる音と、拾い上げる音が聞き分けられた。",
+        "when": [
+          "giftId=ears"
+        ]
+      },
+      {
+        "id": "wings",
+        "text": "足の下に、いつもの曲がり角。帽子はずっと下で、木の枝に引っかかっていた。",
+        "when": [
+          "giftId=wings"
+        ]
+      },
+      {
+        "id": "memory",
+        "text": "絵の隅の小さな折り目まで、鉛筆で描き込んでいた。",
+        "when": [
+          "giftId=memory"
+        ]
+      },
+      {
+        "id": "charisma",
+        "text": "止まった会話の続きを、みんながこちらを向いて待っている。",
+        "when": [
+          "giftId=charisma"
+        ]
+      },
+      {
+        "id": "strength",
+        "text": "石のあったところだけ、草が白い。両手を開くと土がぱらぱらと落ちた。",
+        "when": [
+          "giftId=strength"
+        ]
+      },
+      {
+        "id": "reflex",
+        "text": "両手の中で水が揺れている。こぼれた雫は、ようやく床に着いた。",
+        "when": [
+          "giftId=reflex"
+        ]
+      },
+      {
+        "id": "empathy",
+        "text": "笑い声がやんでからも、胸の奥に小さな冷たさが残っていた。",
+        "when": [
+          "giftId=empathy"
+        ]
+      },
+      {
+        "id": "name",
+        "text": "あとで教わった呼び名を、何度も口の中で転がした。「{gift}」。自分に、そんなことができるのか。"
+      }
+    ]
+  },
+  {
+    "id": "growth.rank",
+    "title": "{sceneTitle}",
+    "category": "育成",
+    "background": "練習の合間",
+    "importance": 2,
+    "summary": "{gift}がランク{rank}になった。",
+    "roles": [
+      "player"
+    ],
+    "scenes": [
+      {
+        "id": "second",
+        "text": "偶然だと思っていた。けれど、今日は「今だ」と思った瞬間に、あの日と同じ感覚が戻ってきた。",
+        "when": [
+          "rank=II"
+        ]
+      },
+      {
+        "id": "third",
+        "text": "途中でやめてみる。もう一度、ほんの少しだけ。力を出すより、加減するほうがずっと難しかった。",
+        "when": [
+          "rank=III"
+        ]
+      },
+      {
+        "id": "result",
+        "text": "{detail}",
+        "effect": "成長"
+      }
+    ]
+  },
+  {
+    "id": "growth.first",
+    "title": "初めての技能",
+    "category": "育成",
+    "background": "練習帳",
+    "importance": 2,
+    "summary": "初めて身についた技能は{skills}。",
+    "roles": [
+      "player"
+    ],
+    "scenes": [
+      {
+        "id": "notice",
+        "text": "昨日まで、ひとつずつ頭の中で手順を数えていた。今日は、数え忘れたことに終わってから気づいた。"
+      },
+      {
+        "id": "name",
+        "text": "練習帳の最初のページに、小さく日付を書き込んだ。\n{detail}"
+      }
+    ]
+  },
+  {
+    "id": "growth.mastered",
+    "title": "技能を極めた",
+    "category": "育成",
+    "background": "練習帳",
+    "importance": 2,
+    "summary": "最高ランクに届いた。{detail}",
+    "roles": [
+      "player"
+    ],
+    "scenes": [
+      {
+        "id": "turn",
+        "text": "練習帳をめくると、同じ失敗に何度も赤丸がついている。最後の丸から、もう何ページ進んだだろう。"
+      },
+      {
+        "id": "name",
+        "text": "余白に、昔の自分に教えたいことを一行だけ書いた。\n{detail}",
+        "effect": "達成"
+      }
+    ]
+  },
+  {
+    "id": "school.entry",
+    "title": "入学の日",
+    "category": "育成",
+    "background": "{school}　正門",
+    "importance": 2,
+    "summary": "{school}へ入学。{org}での生活が始まった。",
+    "roles": [
+      "player"
+    ],
+    "scenes": [
+      {
+        "id": "roster",
+        "text": "掲示板に自分の名前を見つけた。{player}。前後の行には、まだ顔のわからない名前がぎっしり並んでいる。"
+      },
+      {
+        "id": "welcome",
+        "text": "{detail}"
+      },
+      {
+        "id": "tour",
+        "text": "「新入生は評議場へ」。校舎の角を曲がるたび、紙の矢印がひらひらと風にあおられていた。"
+      }
+    ]
+  },
+  {
+    "id": "battle.before",
+    "title": "開始の合図を待つ",
+    "category": "戦闘",
+    "background": "学内競技場",
+    "importance": 2,
+    "summary": "{peer}と同じ組で模擬戦に臨んだ。",
+    "roles": [
+      "player",
+      "peer"
+    ],
+    "scenes": [
+      {
+        "id": "team",
+        "text": "組み分け表に自分の名前を見つけた。同じ列の{peer}が、こちらに手を振っている。",
+        "when": [
+          "matches=0"
+        ]
+      },
+      {
+        "id": "first",
+        "text": "声、届く？　観客席が埋まると、すぐそばの声も聞こえなくなるんだって。",
+        "speaker": "peer",
+        "when": [
+          "matches=0"
+        ]
+      },
+      {
+        "id": "reply",
+        "text": "今は聞こえる。聞こえなくなったら、手を挙げるよ。",
+        "speaker": "player",
+        "when": [
+          "matches=0"
+        ]
+      },
+      {
+        "id": "ring",
+        "text": "審判が全員の位置を確かめた。開始の合図が、客席の声を突き抜けた。",
+        "when": [
+          "matches=0"
+        ]
+      },
+      {
+        "id": "match2-0",
+        "when": [
+          "matches=1"
+        ],
+        "text": "組み分け表に{peer}の名前があった。記録係が一枚ずつ鉛筆を添えて、反省用の用紙を配っている。"
+      },
+      {
+        "id": "match2-1",
+        "when": [
+          "matches=1"
+        ],
+        "text": "この欄、見た？　『うまくいったこと』を先に書くんだって。",
+        "speaker": "peer"
+      },
+      {
+        "id": "match2-2",
+        "when": [
+          "matches=1"
+        ],
+        "text": "一つは見つけて帰ろう。お互いの分も。",
+        "speaker": "player"
+      },
+      {
+        "id": "match3-0",
+        "when": [
+          "matches=2"
+        ],
+        "text": "今日は競技場にも、評議場と同じ「入口を空けておいてください」の張り紙がある。{peer}と並んで、通路の白線より一歩内側で待った。"
+      },
+      {
+        "id": "match3-1",
+        "when": [
+          "matches=2"
+        ],
+        "text": "この線、前からあったのかな。",
+        "speaker": "peer"
+      },
+      {
+        "id": "match3-2",
+        "when": [
+          "matches=2"
+        ],
+        "text": "どうだったっけ。気にしてなかった。",
+        "speaker": "player"
+      },
+      {
+        "id": "match4-0",
+        "when": [
+          "matches=3"
+        ],
+        "text": "{peer}が競技場の時計を見上げた。秒針が真上を通るたびに、誰かが一度、大きく息を吐く。"
+      },
+      {
+        "id": "match4-1",
+        "when": [
+          "matches=3"
+        ],
+        "text": "始まるまでのこの間が、一番長く感じるな。",
+        "speaker": "peer"
+      },
+      {
+        "id": "match4-2",
+        "when": [
+          "matches=3"
+        ],
+        "text": "始まったら、あっという間なのにね。",
+        "speaker": "player"
+      },
+      {
+        "id": "match5-0",
+        "when": [
+          "matches>=4"
+        ],
+        "text": "記録係から渡された鉛筆が、もう指二本分しかない。{peer}の手の中にも、同じくらい短い一本。"
+      },
+      {
+        "id": "match5-1",
+        "when": [
+          "matches>=4"
+        ],
+        "text": "今日の分、書けそう？",
+        "speaker": "peer"
+      },
+      {
+        "id": "match5-2",
+        "when": [
+          "matches>=4"
+        ],
+        "text": "うん。小さな字で、ぎっしり書くよ。",
+        "speaker": "player"
+      }
+    ]
+  },
+  {
+    "id": "battle.after",
+    "title": "終了の笛",
+    "category": "戦闘",
+    "background": "競技場の記録席",
+    "importance": 2,
+    "summary": "模擬戦は{outcome}。命中{hits}回、支援{supports}回。",
+    "roles": [
+      "player"
+    ],
+    "scenes": [
+      {
+        "id": "win",
+        "text": "先に沸いたのは味方の控え席だった。得点板を振り返って、ようやく自分たちが勝ったとわかった。",
+        "when": [
+          "outcome=勝利",
+          "matches<=2"
+        ]
+      },
+      {
+        "id": "loss",
+        "text": "笛が鳴っても、足がもう一歩だけ前に出た。相手の組に拍手が降り注ぐ。",
+        "when": [
+          "outcome=敗北",
+          "matches<=2"
+        ]
+      },
+      {
+        "id": "tie",
+        "text": "両方の組が記録席を見上げた。審判が首を横に振った。今日はここまでだ。",
+        "when": [
+          "outcome=引き分け",
+          "matches<=2"
+        ]
+      },
+      {
+        "id": "wins",
+        "text": "記録係がこちらの組に丸をつけた。息を整えてから、向かいに並んだ相手に頭を下げた。",
+        "when": [
+          "matches>=3",
+          "outcome=勝利"
+        ]
+      },
+      {
+        "id": "losses",
+        "text": "もう少し続けたかった。記録用紙の隅に、忘れたくない場面を短く書き留めた。",
+        "when": [
+          "matches>=3",
+          "outcome=敗北"
+        ]
+      },
+      {
+        "id": "ties",
+        "text": "引き分けの欄に、一つ印が増えた。二組が同時に「ありがとうございました」と言って、声が重なった。",
+        "when": [
+          "matches>=3",
+          "outcome=引き分け"
+        ]
+      },
+      {
+        "id": "report",
+        "text": "手渡された記録用紙には、こんな数字が並んでいた。\n{player}　{outcome}　／　命中 {hits} 回　支援 {supports} 回"
+      }
+    ]
+  }
+]

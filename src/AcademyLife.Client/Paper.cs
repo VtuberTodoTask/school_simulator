@@ -22,6 +22,15 @@ internal sealed class Paper : IDisposable
     public Paper()
     {
         if (!File.Exists(path)) throw new FileNotFoundException("日本語フォントを読み込めません。" + path);
+        // Load the script before the first frame. A fast AUTO page can end before
+        // a lazily discovered glyph reaches the next frame's texture.
+        var data = Path.Combine(AppContext.BaseDirectory, "data");
+        var scripts = Directory.EnumerateFiles(Path.Combine(data, "adv"), "*.json")
+            .Concat(new[] { "campus", "campaign", "coup", "prologue", "skills", "supernatural" }
+                .Select(name => Path.Combine(data, name + ".json")));
+        foreach (string file in scripts)
+            foreach (var rune in File.ReadAllText(file).EnumerateRunes())
+                if (rune.Value >= 32) glyphs.Add(rune.Value);
     }
 
     public void Begin()

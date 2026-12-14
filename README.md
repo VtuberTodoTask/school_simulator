@@ -1,4 +1,4 @@
-# AcademyLife 学園生活手帳 v0.7
+# AcademyLife 学園生活手帳 v0.8
 
 生まれ持った力と才能を見て育成の重点を決め、学園の自治を揺るがす事件にどう関わるかを選ぶ、Windows用のシミュレーションです。幼少期から卒業までの成長、仲間、学園の行方、自分の進路を卒業アルバムで振り返れます。
 
@@ -36,26 +36,41 @@ dotnet run -c Release --no-build --project src/AcademyLife.Client
 
 手動では「今すぐ進む」で次の期間や場面に進みます。自動・高速・スキップでも、幼少期の選択や事件への介入は本人が決めます。画面下部で次の進行までの時間と停止理由を確認できます。既定の進行単位は幼少期6期、在学中は1年8期で3年間です。
 
+重要な出来事は会話と地の文で描かれます。人物カードの金色の線が話し手の目印です。
+
+| 読み方 | 操作 |
+|---|---|
+| 自分のペースで読む | 「次へ」、Space または Enter。長い文章では次のページへ進みます。 |
+| 自動で読む | 「AUTO」「高速」で文字数に応じて進みます。「速度設定」で調整し、「一時停止」「再開」で止めたり続けたりできます。 |
+| この話だけ省く | 「この話をスキップ」で今の話を終えます。 |
+| 読んだ場面だけ省く | 上部の「既読スキップ」を選びます。同じ話でも未読の分岐は表示されます。 |
+| 未読の場面も省く | 上部の「全文スキップ」を選びます。育成手帳下部の「スキップ」は期間・競技用です。 |
+| 読み返す | 「バックログ」で現在の話を遡れます。手帳の「イベント履歴」や卒業アルバムから、終わった話を再読できます。 |
+
+どのモードでも判断の前で止まります。状況、条件と予想される影響を読んで選ぶと、元のモードで続きます。スキップしただけの場面は未読のままです。再読時には回答を変えられません。
+
 模擬戦と実戦は最大4対4の自動戦闘です。金色の輪は自分、濃いマスは障害物、緑のマスは遮蔽を表します。競技中は各人の行動や、超常性・技能・バディによる補正を確認できます。全員のHPがゼロになった組が敗退し、60秒経過時は残存人数、次に合計HPで判定します。模擬戦では負傷せず、実戦で負傷すると療養期間が発生します。表紙の「戦闘テスト」では参加者やマップの条件を変えて比較できます。
 
 ## 保存と再開
 
-「保存して表紙へ」で中断し、「途中から再開」で続けます。v0.7の途中記録は1枠です。新しい人生を始めると、この枠が更新されます。通算実績、遭遇した事件、卒業記録は別々に保存されます。次の人生の能力と才能は改めて抽選します。
+「保存して表紙へ」で中断し、「途中から再開」で続けます。v0.8の途中記録は1枠です。新しい人生を始めると、この枠が更新されます。通算実績、遭遇した事件、卒業記録は別々に保存されます。次の人生の能力と才能は改めて抽選します。
 
 | 標準の保存先 | 内容 |
 |---|---|
-| `%LOCALAPPDATA%\AcademyLife\v07\current.json` | 進行中の人生、選択待ち、競技の進行位置 |
-| `%LOCALAPPDATA%\AcademyLife\v07\album\` | 卒業した生徒の記録 |
-| `%LOCALAPPDATA%\AcademyLife\v07\achievements\` | 周回をまたぐ実績 |
-| `%LOCALAPPDATA%\AcademyLife\v07\encounters\` | 確定発生を選べる事件 |
+| `%LOCALAPPDATA%\AcademyLife\v08\current.json` | 進行中の人生、話・場面・ページ、選択待ち、競技の進行位置 |
+| `%LOCALAPPDATA%\AcademyLife\v08\album\` | 卒業した生徒の記録 |
+| `%LOCALAPPDATA%\AcademyLife\v08\achievements\` | 周回をまたぐ実績 |
+| `%LOCALAPPDATA%\AcademyLife\v08\encounters\` | 確定発生を選べる事件 |
+| `%LOCALAPPDATA%\AcademyLife\v08\read.json` | 周回共通の既読場面 |
 
-旧版の途中記録とアルバムは親ディレクトリにあります。検証用の保存先を指定するには、起動前に環境変数 `ACADEMYLIFE_DATA_DIR` を設定します。指定先の下に `v07` が作られます。
+v0.8 の途中記録がないときは、v0.7 の途中記録から再開できます。以降の保存先は v08 です。v07 のファイルをそのまま残し、卒業記録や実績は両方から読み込みます。旧アルバムには当時の ADV 本文はありません。検証用の保存先を指定するには、起動前に環境変数 `ACADEMYLIFE_DATA_DIR` を設定します。指定先の下に `v08` が作られます。
 
 ## Headlessとテスト
 
 ```powershell
 dotnet test -c Release --no-build
 dotnet run -c Release --no-build --project src/AcademyLife.Headless -- --seed 42 --runs 10 --policy all --output report.json
+dotnet run -c Release --no-build --project src/AcademyLife.Headless -- --seed 99 --policy combat --output report.json --transcript story.md
 dotnet run -c Release --no-build --project src/AcademyLife.Client -- --seed 42
 ```
 
@@ -69,7 +84,7 @@ Headlessはプレイ用セーブを使わず、Clientと同じCoreで周回し�
 
 氏名は「検証生」、性別は「その他」です。幼少期は最初の選択肢、事件では重点に対応する介入を選び、条件不足なら学園生活を続けます。画面でも同じシード、重点の変更時期、選択、事件設定を使うと同じ結果をたどれます。
 
-出力はJSON配列で、`--output` を省略すると標準出力に書き出します。各要素の `birth` は出生時の16能力、`album.checkpoints` はフェーズごとの能力、`album.battles` と `album.interventions` は対戦と介入の記録です。能力の順序は `data/campus.json` の `skills` に対応します。`milliseconds` はHeadlessの処理時間です。旧版の週間シミュレーションを調査する場合は、アプリ引数の先頭に `--legacy` を付けます。
+`--transcript` で実際の台詞・地の文・選択を Markdown に書き出せます。周回比較の JSON では本文を省きます。出力はJSON配列で、`--output` を省略すると標準出力に書き出します。各要素の `birth` は出生時の16能力、`album.checkpoints` はフェーズごとの能力、`album.battles` と `album.interventions` は対戦と介入の記録です。能力の順序は `data/campus.json` の `skills` に対応します。`milliseconds` はHeadlessの処理時間です。旧版の週間シミュレーションを調査する場合は、アプリ引数の先頭に `--legacy` を付けます。
 
 ## 構成と資料
 
@@ -80,10 +95,13 @@ Headlessはプレイ用セーブを使わず、Clientと同じCoreで周回し�
 | `src/AcademyLife.Headless` | 同じCoreを使った連続実行と方針比較 |
 | `tests/AcademyLife.Tests` | xUnitによる回帰テスト |
 | `data/` | 人物・学園の定義、成長係数、超常性、技能、競技、事件 |
+| `data/adv/` | 育成・人物・戦闘・事件・卒業の固定台本 |
 | `assets/` | BIZ UDゴシック Regularと同梱ライセンス |
 
 日本語フォントはビルド時に出力へコピーされます。配布時はフォントとOFLを一緒に含めてください。[フォント配布元](https://github.com/google/fonts/tree/main/ofl/bizudgothic)・[ライセンス](assets/OFL.txt)
 
-[v0.7仕様](doc/ai/SPEC.md)・[暫定仕様と設計判断](docs/decisions-v07.md)・[v0.7検証記録](docs/verification-v07.md)
+[v0.8仕様](doc/ai/SPEC.md)・[暫定仕様と設計判断](docs/decisions-v08.md)・[v0.8検証記録](docs/verification-v08.md)
+
+[イベントの執筆方法](docs/event-authoring.md)・[実際のプレイ記録](docs/playthroughs/v08-99-combat.md)・[将来の文章生成](docs/todo-ai-events.md)
 
 [旧版の週間成長](docs/growth-v06.md)・[人物生成](docs/background-v05.md)・[競技](docs/battles-v04.md)・[Windows操作検証](docs/progress-v03.md)・[イベント](docs/events-v02.md)・[初版の設計記録](docs/decisions.md)・[初版の検証記録](docs/verification.md)

@@ -10,10 +10,10 @@ internal static class CampaignRunner
     {
         int seed = 42, runs = 1;
         string policy = "all";
-        string? output = null;
+        string? output = null, transcript = null;
         if (args.Contains("--help"))
         {
-            Console.WriteLine("--seed 42 --runs 10 --policy all|body|combat|knowledge|mind|social|gift|switch --output report.json");
+            Console.WriteLine("--seed 42 --runs 10 --policy all|body|combat|knowledge|mind|social|gift|switch --output report.json [--transcript story.md]");
             return 0;
         }
         for (int i = 0; i < args.Length; i += 2)
@@ -24,11 +24,13 @@ internal static class CampaignRunner
                 case "--seed": seed = int.Parse(args[i + 1]); break;
                 case "--runs": runs = int.Parse(args[i + 1]); break;
                 case "--policy": policy = args[i + 1]; break;
+                case "--transcript": transcript = args[i + 1]; break;
                 case "--output": output = args[i + 1]; break;
                 default: throw new ArgumentException(args[i]);
             }
         }
         if (runs < 1 || policy != "all" && !policies.Contains(policy)) throw new ArgumentException("育成方針・周回数を確認してください。");
+        using var writer = transcript == null ? null : new StreamWriter(transcript);
         var results = new List<object>();
         for (int n = 0; n < runs; n++)
             foreach (var strategy in policy == "all" ? policies : [policy])
@@ -39,6 +41,7 @@ internal static class CampaignRunner
                 int decisions = 0;
                 while (c.State.Phase != LifePhase.エピローグ)
                 {
+                    while (c.State.CurrentStory != null) c.SkipEvent();
                     int focus = Array.IndexOf(policies, strategy);
                     if (strategy == "switch") focus = c.World.Weeks < Curriculum.Rules.YearPeriods ? 2 : 1;
                     if (strategy == "gift") focus = c.Growth.Revealed ?
@@ -54,7 +57,24 @@ internal static class CampaignRunner
                     }
                     else c.Advance();
                 }
-                results.Add(new { strategy, birth, decisions, milliseconds = time.ElapsedMilliseconds, album = c.Album() });
+                while (c.State.CurrentStory != null) c.SkipEvent();
+                var album = c.Album() with { Stories = [] };
+                results.Add(new { strategy, birth, decisions, milliseconds = time.ElapsedMilliseconds, album });
+                if (writer != null)
+                {
+                    writer.WriteLine($"# {album.School}　{album.Name}の記録（シード {album.Seed}・{strategy}）");
+                    foreach (var e in c.State.Stories)
+                    {
+                        writer.WriteLine($"\n## 通算{e.Context.Period}期　{e.Title}\n");
+                        foreach (var line in e.Scenes)
+                        {
+                            string who = line.Speaker == "" ? "" : e.Context.Cast[line.Speaker].Name;
+                            writer.WriteLine((who == "" ? line.Text : $"**{who}**　{line.Text}") + "\n");
+                        }
+                        if (e.Context.Answer != "")
+                            writer.WriteLine($"選択　{e.Context.Choices.Single(o => o.Id == e.Context.Answer).Label}\n");
+                    }
+                }
             }
         var json = JsonSerializer.Serialize(results, Catalog.Json);
         if (output == null) Console.WriteLine(json);

@@ -10,6 +10,7 @@ public record Graduation(int Seed, string Name, string Gender, string School, Pu
     List<CourseBattle> Battles, string Scenario, bool Encountered, List<InterventionRecord> Interventions, string WorldEnding,
     string PersonalEnding, string[] Achievements, int Goals)
 {
+    public List<StoryEvent> Stories { get; init; } = [];
     public string[] Relationships { get; init; } = [];
     public List<LogEntry> IncidentHistory { get; init; } = [];
 }
@@ -29,7 +30,8 @@ public sealed partial class Campaign
             Growth.Gift.Name, Growth.Gift.Rarity, Growth.Rank, [.. Player.Talent], [.. World.InitialSkills], [.. Player.Skills],
             State.Checkpoints, Growth.Arts.ToDictionary(x => Curriculum.ByArt[x.Key].Name, x => x.Value), State.FocusHistory,
             Catalog.Campus.Organizations[Player.Organization], NameOf(State.Buddy),
-            State.Buddy is int id ? $"信頼{World.Link(Player.Id, id).Trust:0}・恋愛{World.Link(Player.Id, id).Love:0}" : null,
+            State.Buddy is int id && World.FindRelation(Player.Id, id) is { } bond ?
+                $"信頼{bond.Trust:0}・恋愛{bond.Love:0}" : null,
             Role, NameOf(World.Story.Hero)!, NameOf(World.Story.Friend)!,
             World.Battles.Select(b => new CourseBattle(b.Request.Week, b.Request.Event, b.Request.Match, b.Winner,
                 b.Performances.Single(p => p.Student == Player.Id), b.Performances)).ToList(),
@@ -40,8 +42,23 @@ public sealed partial class Campaign
                 .OrderByDescending(r => r.Trust).ThenBy(r => r.To).Take(3)
                 .Select(r => $"{NameOf(r.To)}　信頼 {r.Trust:0}・相手の信頼 {World.FindRelation(r.To, Player.Id)?.Trust:0}　交流 {r.Meetings}回")
                 .ToArray(),
-            IncidentHistory = [.. World.Story.History]
+            IncidentHistory = [.. World.Story.History], Stories = [.. State.Stories]
         };
+    }
+    internal void ImportHighlights()
+    {
+        foreach (var h in State.Highlights)
+        {
+            var phase = h.Period < Rules.BirthPeriods ? LifePhase.出生 : LifePhase.学園育成;
+            var context = new StoryContext("legacy", phase, h.Period, null, [], [], [], [], []);
+            var key = "legacy/" + Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(h.Title + h.Body)));
+            State.Stories.Add(new(h.Title, h.Body, "旧版の記録", 1, "手帳", context,
+                [new("entry", "", h.Body, "", "手帳", "", key)]));
+        }
+        State.StoryIndex = State.SeenHighlights;
+        State.Version = 8;
+        if (State.ChildhoodChoice != null) ChildhoodStory();
+        if (State.Deciding && World.StagedBattle == null) Narrate("coup.decision");
     }
     public string? NameOf(int? id) => id.HasValue ? World.Students[id.Value].Name : null;
 }
@@ -49,18 +66,29 @@ public sealed partial class Campaign
 public sealed class CampaignStore(string? root = null)
 {
     readonly string dir = Path.Combine(root ?? Path.Combine(Environment.GetFolderPath(
-        Environment.SpecialFolder.LocalApplicationData), "AcademyLife"), "v07");
+        Environment.SpecialFolder.LocalApplicationData), "AcademyLife"), "v08");
+    string OldDir => Path.Combine(Path.GetDirectoryName(dir)!, "v07");
+    string Source => File.Exists(Slot) ? Slot : Path.Combine(OldDir, "current.json");
+    string GlobalRead => Path.Combine(dir, "read.json");
+    public HashSet<string> ReadKeys() => File.Exists(GlobalRead) ? Read<HashSet<string>>(GlobalRead) : [];
     string Slot => Path.Combine(dir, "current.json");
-    public bool HasSave => File.Exists(Slot);
+    public bool HasSave => File.Exists(Source);
     static T Read<T>(string file) => JsonSerializer.Deserialize<T>(File.ReadAllText(file), Catalog.Json) ?? throw new InvalidDataException(file);
     public void Save(Campaign game)
     {
         Remember(game);
+        var known = ReadKeys();
+        if (!game.State.ReadKeys.IsSubsetOf(known))
+        {
+            known.UnionWith(game.State.ReadKeys);
+            Storage.Write(GlobalRead, known);
+        }
         if (game.State.Phase == LifePhase.エピローグ)
         {
             var record = game.Album();
             var hash = SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(record, Catalog.Json));
-            Storage.Write(Path.Combine(dir, "album", Convert.ToHexString(hash) + ".json"), record);
+            var path = Path.Combine(dir, "album", Convert.ToHexString(hash) + ".json");
+            if (!File.Exists(path)) Storage.Write(path, record);
         }
         Storage.Write(Slot, game.State);
     }
@@ -78,23 +106,30 @@ public sealed class CampaignStore(string? root = null)
     }
     IEnumerable<string> Files(string section)
     {
-        string folder = Path.Combine(dir, section);
-        return Directory.Exists(folder) ? Directory.GetFiles(folder, "*.json").OrderByDescending(File.GetLastWriteTimeUtc) : [];
+        return new[] { dir, OldDir }.Select(path => Path.Combine(path, section)).Where(Directory.Exists)
+            .SelectMany(folder => Directory.GetFiles(folder, "*.json")).OrderByDescending(File.GetLastWriteTimeUtc);
     }
     public string[] Encounters() => Files("encounters").Select(Read<string>).Distinct().ToArray();
     public string[] Achievements() => Files("achievements").Select(Read<string>).Distinct().ToArray();
     public Graduation[] Albums() => Files("album").Select(Read<Graduation>).ToArray();
     public Campaign Load()
     {
-        var s = Read<CampaignState>(Slot);
-        if (s.Version != 7 || s.World.SchemaVersion != 7 || s.Growth.Count != s.World.Students.Count ||
+        var s = Read<CampaignState>(Source);
+        if (s.Version is not (7 or 8) ||
+            s.StoryIndex < 0 || s.StoryIndex > s.Stories.Count || s.SceneIndex < 0 || s.PageIndex < 0 ||
+            s.Stories.Any(story => story.Scenes.Length == 0) ||
+            (s.CurrentStory is { } current ? s.SceneIndex >= current.Scenes.Length : s.SceneIndex != 0 || s.PageIndex != 0) ||
+            s.World.SchemaVersion != 7 || s.Growth.Count != s.World.Students.Count ||
             s.World.PlayerId < 0 || s.World.PlayerId >= s.Growth.Count || s.SeenHighlights < 0 ||
             s.SeenHighlights > s.Highlights.Count || s.ArenaTick is < 0 or > Arena.Limit ||
             s.World.Students.Where((p, i) => p.Id != i || p.Skills.Length != 16 || p.Talent.Length != 16).Any() ||
             !Enum.IsDefined(s.Phase) || s.Growth.Any(d => !Curriculum.ByGift.ContainsKey(d.GiftId) ||
                 d.Rank is < 1 or > 3 || d.Focus is < 0 or >= 5 || d.Practice.Length != 5 ||
                 d.Arts.Any(a => !Curriculum.ByArt.ContainsKey(a.Key) || a.Value is < 1 or > 5)))
-            throw new InvalidDataException("v0.7の育成記録を読み込めません。");
-        return new(s);
+            throw new InvalidDataException("v0.7／v0.8の育成記録を読み込めません。");
+        var campaign = new Campaign(s);
+        if (s.Version == 7) campaign.ImportHighlights();
+        s.ReadKeys.UnionWith(ReadKeys());
+        return campaign;
     }
 }

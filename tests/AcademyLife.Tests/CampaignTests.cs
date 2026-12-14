@@ -15,7 +15,12 @@ public class CampaignTests
     }
     static void Until(Campaign c, Func<bool> stop, string route = "observe")
     {
-        for (int i = 0; i < 120 && !stop(); i++) Step(c, route);
+        for (int i = 0; i < 120; i++)
+        {
+            while (c.State.CurrentStory != null) c.SkipEvent();
+            if (stop()) break;
+            Step(c, route);
+        }
         Assert.True(stop());
     }
 
@@ -25,6 +30,7 @@ public class CampaignTests
         game.SetFocus(focus);
         Until(game, () => game.State.Phase == LifePhase.重大シナリオ);
         if (game.World.StagedBattle != null) game.FinishBattle();
+        while (game.State.CurrentStory != null) game.SkipEvent();
         return game;
     }
 
@@ -43,6 +49,7 @@ public class CampaignTests
         Assert.True(combat.Available(field));
         Assert.True(knowledge.Available(evidence));
         combat.Intervene(field.Id);
+        while (combat.State.CurrentStory != null) combat.SkipEvent();
         Assert.False(combat.World.StagedBattle!.Match);
         var expected = combat.CurrentArena().Finish();
         combat.FinishBattle();
@@ -165,6 +172,7 @@ public class CampaignTests
         game.SetFocus(3);
         Until(game, () => game.World.Weeks == Curriculum.Rules.OmenPeriod - 1);
         if (game.World.StagedBattle != null) game.FinishBattle();
+        while (game.State.CurrentStory != null) game.SkipEvent();
         Assert.False(game.Growth.Arts.ContainsKey(command.Id));
         game.Advance();
         Assert.Contains("omen", game.Growth.Events);

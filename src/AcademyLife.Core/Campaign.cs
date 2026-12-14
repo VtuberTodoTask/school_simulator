@@ -61,7 +61,7 @@ public record Milestone(int Period, string Title, string Body);
 public record PhaseStats(LifePhase Phase, int Period, double[] Stats);
 public sealed partial class CampaignState
 {
-    public int Version { get; init; } = 7;
+    public int Version { get; set; } = 8;
     public required WorldState World { get; init; }
     public List<Development> Growth { get; init; } = [];
     public LifePhase Phase { get; set; }
@@ -135,9 +135,9 @@ public sealed partial class Campaign(CampaignState state)
         State.FocusHistory.Add(new(State.Period, focus));
     }
     public void Log(string text) => State.News.Add(new(State.Period, text));
-    void Highlight(string title, string text)
+    void Highlight(string title, string text, string? story = null)
     {
-        State.Highlights.Add(new(State.Period, title, text));
+        if (story != null) Narrate(story, facts: new() { ["sceneTitle"] = title, ["detail"] = text });
         Log(title + "　" + text);
     }
     public void Advance()
@@ -154,7 +154,7 @@ public sealed partial class Campaign(CampaignState state)
                 Growth.Revealed = true;
                 State.Achievements.Add("超常性の目覚め");
                 Highlight("超常性の発覚　" + Growth.Gift.Name, Growth.Gift.Reveal + "\n" +
-                    $"{Growth.Gift.Rarity}　ランク I　{Growth.Gift.Description}。");
+                    $"{Growth.Gift.Rarity}　ランク I　{Growth.Gift.Description}。", "growth.gift");
             }
             if (State.Childhood == State.MemoryAt)
             {
@@ -163,20 +163,38 @@ public sealed partial class Campaign(CampaignState state)
             }
             if (State.Childhood == Rules.BirthPeriods) Admit();
         }
-        else SchoolLife();
+        else
+        {
+            AfterStory();
+            SchoolLife();
+            CharacterPeriod();
+        }
         foreach (var s in World.Students) Evaluate(s);
         State.Delta = Player.Skills.Zip(before, (a, b) => a - b).ToArray();
-        if (!child) ProgressIncident();
+        if (!child)
+        {
+            ProgressIncident();
+            BeforeMatch();
+        }
+        else if (State.ChildhoodChoice != null) ChildhoodStory();
     }
     public void Recall(int index)
     {
+        if (State.CurrentStory != null) throw new InvalidOperationException("選択肢まで進めてください。");
         var scene = Catalog.Childhood[State.ChildhoodChoice ?? throw new InvalidOperationException()];
         var before = Player.Skills.ToArray();
         Simulation.Recall(Player, scene, index);
         for (int i = 0; i < State.Delta.Length; i++) State.Delta[i] += Player.Skills[i] - before[i];
         Growth.Events.Add(scene.Id);
         State.ChildhoodChoice = null;
-        Log(scene.Title + "　" + scene.Options[index].Label);
+        var option = scene.Options[index];
+        Log(scene.Title + "　" + option.Label);
+        RememberAnswer("childhood.choice", index.ToString(), option.Skill + "・" + option.Trait);
+        Narrate("childhood.result", facts: new()
+        {
+            ["sceneTitle"] = scene.Title, ["choice"] = option.Label, ["skill"] = option.Skill,
+            ["trait"] = option.Trait, ["memory"] = scene.Id
+        });
         Learn(Player);
     }
     void Train(Student s, bool child)
@@ -245,7 +263,7 @@ public sealed partial class Campaign(CampaignState state)
                 State.Goals++;
                 if (d.Rank == 3) State.Achievements.Add("超常性の開花");
                 Highlight(d.Gift.Name + "　ランク " + Curriculum.Ranks[d.Rank], d.Gift.RankEvents[d.Rank - 2] +
-                    $"\n{Curriculum.EffectName(d.Gift.Effect)}　+{Curriculum.EffectAmount(d.Gift.Effect, d.Gift.Values[d.Rank - 1])}");
+                    $"\n{Curriculum.EffectName(d.Gift.Effect)}　+{Curriculum.EffectAmount(d.Gift.Effect, d.Gift.Values[d.Rank - 1])}", "growth.rank");
             }
         }
         Learn(s);
@@ -271,11 +289,11 @@ public sealed partial class Campaign(CampaignState state)
                 if (rank == 5) State.Achievements.Add("技能の達人");
                 string effect = $"{Curriculum.EffectName(art.Effect)}　+{Curriculum.EffectAmount(art.Effect, art.Values[rank - 1])}";
                 if (rank == 5) mastered.Add(label + "　" + effect);
-                else if (d.Arts.Count == 1 && rank == 1) Highlight("初めての技能", label + "\n" + effect);
+                else if (d.Arts.Count == 1 && rank == 1) Highlight("初めての技能", label + "\n" + effect, "growth.first");
                 else Log(label);
             }
         } while (changed);
-        if (mastered.Count > 0) Highlight("技能を極めた", string.Join("\n", mastered));
+        if (mastered.Count > 0) Highlight("技能を極めた", string.Join("\n", mastered), "growth.mastered");
     }
     void Snapshot() => State.Checkpoints.Add(new(State.Phase, State.Period, [.. Player.Skills]));
 }

@@ -78,6 +78,7 @@ public sealed partial class Campaign
                 Learn(student);
             }
             Highlight("前兆　自治会議の紛糾", Incident.Briefings[Player.Organization]);
+            Narrate("coup.omen");
         }
         if (World.Story.Stage is 1 or 2)
         {
@@ -114,6 +115,8 @@ public sealed partial class Campaign
                 }
                 string side = Stance(Player.Id);
                 Highlight(Incident.Name, $"{cast[0].Name}が臨時集会に姿を現した。あなたの周囲には{side}が集まっている。");
+                Narrate("coup.outbreak");
+                CharacterCrisis();
             }
         }
         if (World.Story.Stage == 2 && World.Weeks >= State.NextDecision)
@@ -124,8 +127,9 @@ public sealed partial class Campaign
             if (State.Buddy is int buddy && buddy != lead) ActOnIncident(World.Students[buddy]);
             RecordIncident(IncidentPrompt);
             State.Deciding = true;
+            if (World.StagedBattle == null) Narrate("coup.decision");
         }
-        if (World.Weeks >= Rules.SchoolPeriods && !Waiting) Graduate();
+        if (World.Weeks >= Rules.SchoolPeriods && !PendingAction) Graduate();
     }
 
     void ActOnIncident(Student actor)
@@ -182,7 +186,8 @@ public sealed partial class Campaign
     public void Intervene(string id)
     {
         var route = Incident.Routes.First(r => r.Id == id);
-        if (!State.Deciding || World.StagedBattle != null || !Available(route)) throw new InvalidOperationException("介入条件を確認してください。");
+        if (State.CurrentStory != null || !State.Deciding || World.StagedBattle != null || !Available(route)) throw new InvalidOperationException("介入条件を確認してください。");
+        RememberAnswer("coup.decision", id, "");
         State.Deciding = false;
         State.Rounds++;
         double score = RouteScore(route);
@@ -207,6 +212,7 @@ public sealed partial class Campaign
         {
             case "field":
                 ArrangeBattle(false);
+                Narrate("coup.field");
                 return;
             case "evidence":
                 State.Evidence += gain;
@@ -268,18 +274,22 @@ public sealed partial class Campaign
             1 => "通路を失い、非常権限を求める声が強まった。",
             _ => "通路の管理をめぐる緊張が続く。"
         };
-        Highlight("評議場からの報告", result.Outcome + $"。味方の負傷は{injuries}人。" + State.LastConsequence);
-        AfterIntervention();
+        string report = State.LastConsequence + $"味方の負傷は{injuries}人。";
+        Highlight("評議場からの報告", result.Outcome + "。" + report);
+        AfterIntervention(result, report);
     }
-    void AfterIntervention()
+    void AfterIntervention(BattleResult? battle = null, string? report = null)
     {
         var latest = State.Interventions[^1];
         State.Interventions[^1] = latest with { Result = latest.Result + State.LastConsequence };
         RecordIncident(State.LastConsequence);
+        report ??= State.Interventions[^1].Result;
+        RememberAnswer("coup.decision", latest.Route, report);
+        Narrate("coup.result", facts: new() { ["result"] = report }, battle: battle);
         if (latest.Route != "field" && latest.Route != "observe")
             Highlight(RouteName(Incident.Routes.First(r => r.Id == latest.Route)), latest.Result + State.LastConsequence);
         if (State.Rounds >= Incident.DecisionRounds || World.Weeks >= Rules.SchoolPeriods) ResolveIncident();
-        if (World.Weeks >= Rules.SchoolPeriods && !Waiting) Graduate();
+        if (World.Weeks >= Rules.SchoolPeriods && !PendingAction) Graduate();
     }
     void ResolveIncident()
     {
@@ -299,11 +309,13 @@ public sealed partial class Campaign
         }
         Highlight("自治の行方", World.Story.Ending + "。" + Incident.Aftermath[outcome]);
         State.Achievements.Add(World.Story.Ending);
+        Narrate(State.Encountered ? "coup.resolution" : "coup.prevented");
     }
     void Graduate()
     {
         if (State.Phase == LifePhase.エピローグ) return;
         if (World.Story.Stage == 2) ResolveIncident();
+        AfterStory();
         Snapshot();
         var s = Player;
         var d = Growth;
@@ -313,6 +325,7 @@ public sealed partial class Campaign
         State.Achievements.Add("卒業の日");
         State.Phase = LifePhase.エピローグ;
         Highlight("卒業", State.PersonalEnding);
+        Narrate("epilogue");
     }
 
     string PersonalOutcome(Student s, Development d)

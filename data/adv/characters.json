@@ -1,0 +1,530 @@
+[
+  {
+    "id": "char.meet",
+    "title": "地図にない食堂",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "渡り廊下",
+    "summary": "{peer}と名乗り合い、二人で食堂への近道を描いた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "scenes": [
+      {"id":"wrongTurn","text":"{school}の案内図に、食堂が二つある。腹をすかせて近い方へ行くと、そこにはどう見ても倉庫しかなかった。"},
+      {"id":"second","speaker":"peer","text":"ああ、二人目だ。そこ、去年まで食堂だったんだって。","expression":"苦笑","when":["peerSociability>=50"]},
+      {"id":"whisper","speaker":"peer","text":"……食堂？　さっき、その扉を開けたら、掃除用具がぎっしり。","expression":"困惑","when":["peerSociability<50"]},
+      {"id":"third","speaker":"player","text":"もう一方も倉庫だったらどうしよう。"},
+      {"id":"follow","speaker":"peer","text":"そのときは、いい匂いのする方へ。こっち、ちょっとカレーの匂いがしない？"},
+      {"id":"name","text":"匂いをたどった先には、列の短い食堂があった。相席になって、ようやく互いの名を言う暇ができた。"},
+      {"id":"peer","speaker":"peer","text":"{peer}。案内図、貸して。ここ、赤で直しておこう。","expression":"笑顔"},
+      {"id":"player","speaker":"player","text":"{player}です。じゃあ、近道は青で。……カレーの染みは、おまけ。"}
+    ]
+  },
+  {
+    "id": "char.best",
+    "title": "得意なことを一つ",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "教室",
+    "summary": "{peer}の得意分野は{peerBest}。案内図の裏に、互いに聞きたいことを書いた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.meet",
+    "scenes": [
+      {"id":"map","text":"昼休み、折り畳んだ案内図を開いた。赤で直した食堂の場所に、今度は小さな星印がある。"},
+      {"id":"task","speaker":"peer","text":"今日のお題は『自分の得意なことを一つ、誰かに教える』だって。これ、近道じゃ駄目かな。"},
+      {"id":"result","speaker":"player","text":"測定表、持ってる？　ほら、一番高いのはここ。{peerBest}のところ。"},
+      {"id":"effort","speaker":"peer","text":"そこ、練習のたびに記録をつけてる。一番悪かった日のことなら、よく覚えてるよ。","expression":"思案","when":["peerDiscipline>=50"]},
+      {"id":"interest","speaker":"peer","text":"{peerBest}か。夢中になってると、どこに気をつけてたか、あとで全然思い出せないんだ。","expression":"困惑","when":["peerDiscipline<50"]},
+      {"id":"start","speaker":"player","text":"じゃあ、うまくいかないときはどうしてる？　まずそれが聞きたい。"},
+      {"id":"questions","text":"案内図を裏返し、質問を一行。{peer}もその下に、こちらへの質問を一つ書き込んだ。"}
+    ]
+  },
+  {
+    "id": "char.gift",
+    "title": "欄外の注意書き",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "図書館",
+    "summary": "{peer}が「{peerGift}」と暮らす日々の小さな不便を教えてくれた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.best",
+    "scenes": [
+      {"id":"question","text":"案内図の裏の質問に、{peer}から返事が来た。最後の一行だけ、きれいに消しゴムがかかっている。"},
+      {"id":"fear","speaker":"peer","text":"「{peerGift}」のこと、教科書の説明のまま書いたら、なんだか他人の話みたいになっちゃって。"},
+      {"id":"ask","speaker":"player","text":"{peer}にしか書けないことってある？"},
+      {"id":"ears","speaker":"peer","text":"「獣耳」だと、遠くの話し声も聞こえる。図書館で一番つらい音、知ってる？　隣の人の、鉛筆の芯が折れる音。","expression":"苦笑","when":["peerGift=獣耳"]},
+      {"id":"sturdy","speaker":"peer","text":"「頑丈」って言うと、すぐ荷物をどっさり渡される。でも、腕はちゃんと二本しかないよ。","expression":"苦笑","when":["peerGift=頑丈"]},
+      {"id":"wings","speaker":"peer","text":"「翼」があると、飛べるだろって言われる。ここの椅子、全部背もたれが高いでしょ。それが本当につらい。","expression":"困惑","when":["peerGift=翼"]},
+      {"id":"memory","speaker":"peer","text":"「完全記憶」だと、読み返すたびに、ページの隅の落書きまで浮かぶ。昔の自分に、余計なこと書くなって言いたい。","expression":"苦笑","when":["peerGift=完全記憶"]},
+      {"id":"charisma","speaker":"peer","text":"「天性のカリスマ」のおかげか、冗談を本気にされやすくてさ。今は冗談のあとに、冗談だよって言ってる。","expression":"困惑","when":["peerGift=天性のカリスマ"]},
+      {"id":"strength","speaker":"peer","text":"「怪力」と消しゴムって、すごく相性が悪い。ほら、ここ、紙まで薄くなってる。","expression":"苦笑","when":["peerGift=怪力"]},
+      {"id":"reflex","speaker":"peer","text":"「高速反応」で、物が落ちるとつい手が出る。昨日なんて、机から払い落としたパンくずをきれいに受け止めた。","expression":"苦笑","when":["peerGift=高速反応"]},
+      {"id":"empathy","speaker":"peer","text":"「精神感応」で誰かの寂しさに気づいても、声をかけていいのかまではわからない。そこが一番難しいよ。","expression":"思案","when":["peerGift=精神感応"]},
+      {"id":"permission","speaker":"player","text":"今の話、ここに書いてもいい？"},
+      {"id":"no","speaker":"peer","text":"ううん。これは、今ここで聞いてくれた人だけに。","expression":"微笑"},
+      {"id":"mark","text":"消し跡の上に、小さな鍵の絵を描いた。"}
+    ]
+  },
+  {
+    "id": "char.future",
+    "title": "進路希望、鉛筆で",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "進路資料室",
+    "summary": "{peer}が将来の希望を話した。案内図の道が校門の先まで伸びた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.best",
+    "scenes": [
+      {"id":"opener","text":"進路希望の紙が、机の端で丸まっていく。{peer}はそれを押さえるのに、あの案内図を引っ張り出した。"},
+      {"id":"choice","speaker":"peer","text":"「{peerGoal}」。ここで一度、声に出してみたかったんだ。どう聞こえた？","expression":"真剣"},
+      {"id":"certain","speaker":"player","text":"最後の一文字が、すごく大きかった。"},
+      {"id":"proud","speaker":"peer","text":"うん。いつか人前でも、同じくらいはっきり言いたい。","expression":"笑顔","when":["peerAmbition>=50"]},
+      {"id":"tentative","speaker":"peer","text":"あれ、そう？　まだ鉛筆で書いて、すぐ消せるようにしてるのに。","expression":"照れ","when":["peerAmbition<50"]},
+      {"id":"pencil","speaker":"player","text":"鉛筆、貸して。今日のところは、ここまで。"},
+      {"id":"road","text":"地図の校門から、余白に向けて細い線を引く。{peer}はその先に、小さな矢印を描き足した。"}
+    ]
+  },
+  {
+    "id": "char.map",
+    "title": "二人分の余白",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "渡り廊下",
+    "summary": "{peer}と、新入生に渡す手描きの案内図を仕上げた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.future",
+    "scenes": [
+      {"id":"fresh","text":"渡り廊下の壁に、新年度の案内図が出ていた。食堂は一つ。例の倉庫には、もう誰も迷い込まない。"},
+      {"id":"loss","speaker":"peer","text":"ちょっと、もったいないね。あそこで道を間違えたから、こうして話してるのに。","expression":"微笑"},
+      {"id":"copy","speaker":"player","text":"なら、寄り道したい人用の地図を作ろう。"},
+      {"id":"school","text":"二人で白い紙を広げた。食堂までは青い線。校門の先には、進路の話をした日に描いた矢印。"},
+      {"id":"blank","speaker":"peer","text":"ここは空けとこうよ。次に迷った二人が、自分たちで何か描けるように。"},
+      {"id":"curry","speaker":"player","text":"……カレーの染みは？"},
+      {"id":"ending","speaker":"peer","text":"自分たちでつけてもらう。","expression":"笑顔"}
+    ]
+  },
+  {
+    "id": "char.invite",
+    "title": "水たまりの空",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "中庭",
+    "summary": "{peer}の誘いで放課後の中庭へ。二人で逆さまの空を撮った。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "scenes": [
+      {"id":"hook","speaker":"peer","text":"{player}、放課後、ちょっと遊ばない？　今日しか撮れないものがある。","expression":"笑顔"},
+      {"id":"where","speaker":"player","text":"どこまで行くの？"},
+      {"id":"near","speaker":"peer","text":"階段を下りて、すぐ。晴れる前に急ごう。"},
+      {"id":"pool","text":"中庭の真ん中に大きな水たまり。{peer}がその縁にしゃがむと、逆さまの校舎の屋上に、顔がひょっこり現れた。"},
+      {"id":"dare","speaker":"peer","text":"ほら、二人なら校舎を両端から持ち上げられるよ。","expression":"得意げ","when":["peerCuriosity>=50"]},
+      {"id":"request","speaker":"peer","text":"こっちの端に指を添えてくれる？　二人で校舎を持ち上げる写真にしたいんだ。","expression":"真剣","when":["peerCuriosity<50"]},
+      {"id":"splash","text":"息を合わせてシャッターを切った瞬間、雨粒が一つ落ちた。校舎が真ん中から、ぐにゃりと曲がった。"},
+      {"id":"photo","speaker":"player","text":"……この一枚、あとで送って。"}
+    ]
+  },
+  {
+    "id": "char.worry",
+    "title": "白紙の当番表",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "教室",
+    "summary": "頼みを断れずにいる{peer}から、引き受けすぎる不安を打ち明けられた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["meetings>=2","reverseTrust>=3"],
+    "scenes": [
+      {"id":"sheet","text":"掃除当番の交代表が回ってきた。代わりに入れる日の欄に、{peer}の字で、薄く書いては消した丸がいくつもある。"},
+      {"id":"name","speaker":"player","text":"この日も、この日も、空いてるの？"},
+      {"id":"crowd","speaker":"peer","text":"頼まれると、なんとかなるって言っちゃうんだよね。相手が喜んでくれると、もう取り消せないし。","expression":"苦笑","when":["peerSociability>=50"]},
+      {"id":"quiet","speaker":"peer","text":"断ったら、次に顔を合わせたとき何を話せばいいか、わからなくなりそうで。","expression":"不安","when":["peerSociability<50"]},
+      {"id":"pause","speaker":"peer","text":"でも、全部に丸をつけたら、自分のやりたいことが一つもできなくなる。"},
+      {"id":"wait","speaker":"player","text":"まだ締め切りまで時間があるよ。ちょっと休もう。"},
+      {"id":"turn","text":"紙を裏返すと、{peer}はようやく椅子に深く座り直した。"}
+    ]
+  },
+  {
+    "id": "char.advice",
+    "title": "断り方の練習",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "食堂",
+    "summary": "{peer}の相談に乗り、引き受けられないことを断る練習をした。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.worry",
+    "when": ["reverseTrust>=3"],
+    "scenes": [
+      {"id":"prop","text":"食堂のテーブルに、二つのコップが少し離して置かれた。"},
+      {"id":"role","speaker":"peer","text":"当番表のときの悩み、覚えてる？　断る練習に付き合ってほしいんだ。こっちのコップが頼む人。もう片方が、断りたい人。","expression":"真剣"},
+      {"id":"ask","speaker":"player","text":"じゃあ……『放課後の掃除、代わってくれない？』"},
+      {"id":"try","speaker":"peer","text":"いいよ。……あっ。","expression":"驚き"},
+      {"id":"restart","speaker":"player","text":"やり直そう。理由を聞かれたら、そのとき考えればいいよ。"},
+      {"id":"no","speaker":"peer","text":"その日は、代われません。"},
+      {"id":"thanks","speaker":"player","text":"そっか。返事、ありがとう。"},
+      {"id":"silence","text":"二つのコップは、さっきと同じ距離のままだ。{peer}がそれを指先で、ほんの少し近づけた。"}
+    ]
+  },
+  {
+    "id": "char.friend",
+    "title": "断っても、また明日",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "寮の談話室",
+    "summary": "{peer}と、気兼ねせずに誘ったり断ったりできることを喜んだ。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.advice",
+    "when": ["trust>=6","reverseTrust>=6","hostility<3","dislike<2"],
+    "scenes": [
+      {"id":"cups","text":"テーブルに二つのコップが並ぶ。あの練習の続きをするのかと思ったら、{peer}は両方にお茶を注いだ。"},
+      {"id":"news","speaker":"peer","text":"この前、ちゃんと断れたよ。次の日、普通に『おはよう』って言えた。","expression":"安堵"},
+      {"id":"ask","speaker":"player","text":"じゃあ、お祝いに、これから食堂に行かない？"},
+      {"id":"answer","speaker":"peer","text":"今日は無理。読みかけの本、どうしても最後まで読みたくて。"},
+      {"id":"joke","speaker":"player","text":"……上達が早い。"},
+      {"id":"next","speaker":"peer","text":"でも明日、こっちから誘ってもいい？　こういうこと、気兼ねなく言える友達がいてよかった。","expression":"笑顔"},
+      {"id":"toast","text":"お茶の入ったコップをこつんと合わせた。"}
+    ]
+  },
+  {
+    "id": "char.love",
+    "title": "送らなかった一行",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "寮の自室",
+    "summary": "{peer}を特別に思う自分に気づいた。まだ気持ちは伝えていない。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["meetings>=3","trust>=8","love>=3","hostility<3","dislike<2"],
+    "scenes": [
+      {"id":"message","text":"『明日の持ち物、これで合ってる？』。{peer}からの短い連絡に、三度も返事を書き直した。"},
+      {"id":"simple","speaker":"player","text":"『合ってるよ』。……これで終わっちゃうな。","expression":"思案"},
+      {"id":"photo","text":"画面を少し戻すと、前に中庭で撮った、ぐにゃりと曲がった校舎の写真が出てきた。","when":["past:char.invite=true"]},
+      {"id":"wish","text":"用事が済んでも、もう少しだけ話していたい。誰からの連絡にも、こんなふうに返事を考え込んだりしただろうか。"},
+      {"id":"know","speaker":"player","text":"好き、なのかもしれない。"},
+      {"id":"draft","text":"『明日、二人で帰らない？』。その一行だけを残して、先に持ち物の返事を送った。"}
+    ]
+  },
+  {
+    "id": "char.mutual",
+    "title": "同じ一行",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "昇降口",
+    "summary": "{peer}からも二人で過ごしたいと言われ、その日は並んで帰った。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.love",
+    "when": ["love>=8","reverseLove>=8","hostility<3","dislike<2"],
+    "scenes": [
+      {"id":"line","text":"下書きに残した、あの一行。言葉にするなら、今だと思った。"},
+      {"id":"player","speaker":"player","text":"あのさ、今日……"},
+      {"id":"begin","speaker":"peer","text":"今日、二人で帰らない？","expression":"照れ"},
+      {"id":"laugh","speaker":"player","text":"……言おうと思ってたこと、先に言われた。"},
+      {"id":"reply","speaker":"peer","text":"ほんと？　よかった。二人きりになりたいって思うの、こっちだけだったらどうしようかと。","expression":"安堵"},
+      {"id":"slow","text":"昇降口の時計が一分進む。どちらも急がず、靴ひもを結び直してから、並んで歩きだした。"}
+    ]
+  },
+  {
+    "id": "char.duty",
+    "title": "消しそびれた署名",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "{peerOrg}の作業机",
+    "summary": "{peer}と{peerOrg}の仕事を片づけながら、記録に残る名前について話した。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["peerOrg!=無所属"],
+    "scenes": [
+      {"id":"stamp","text":"{peerOrg}の片づけが終わった。戸締まりの確認欄に二つ並べて署名すると、{peer}がペン先で片方を指した。"},
+      {"id":"rule","speaker":"peer","text":"これ、代表一名でいいんだって。どっちの名前を残そうか。"},
+      {"id":"question","speaker":"player","text":"二人とも残したらまずい？"},
+      {"id":"order","speaker":"peer","text":"欄からはみ出してる。……新しい紙に小さく書けば、ぎりぎり入るか。","expression":"思案","when":["peerDiscipline>=50"]},
+      {"id":"improvise","speaker":"peer","text":"なら、欄のほうを大きくしよう。定規、取って。","expression":"笑顔","when":["peerDiscipline<50"]},
+      {"id":"why","speaker":"player","text":"二人でやった仕事だからさ。"},
+      {"id":"final","text":"戸締まりをして、もう一度帳面を開いた。二つの署名が、少し窮屈そうに並んでいた。"}
+    ]
+  },
+  {
+    "id": "char.rumor",
+    "title": "うわさの出どころ",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "寮の掲示板",
+    "summary": "{peer}と臨時集会の噂をたどり、分からないことを分けて考えた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["stage=1","peerCuriosity>=50"],
+    "scenes": [
+      {"id":"question","speaker":"peer","text":"議場に入るには、もう風紀委員の許可が要るって聞いたんだけど。誰か、確かめたのかな。","expression":"困惑"},
+      {"id":"look","speaker":"player","text":"この掲示には、そんなことは書いてないよ。誰から聞いた？"},
+      {"id":"trace","text":"話をたどって三人目。発端は『許可が要るようになったら困る』という、まだ起きていないことへの心配だった。"},
+      {"id":"stop","speaker":"peer","text":"途中で『なったら』が抜けたんだ。……危なかった。もう少しで、こっちも誰かに話すところだった。","expression":"安堵"},
+      {"id":"note","text":"集会で聞きたいことの一つに『誰が入場を決めるのか』と書いた。"}
+    ]
+  },
+  {
+    "id": "char.buddy",
+    "title": "返事は二回",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "校舎裏のベンチ",
+    "summary": "{peer}とバディになった。困ったら合図を送り、返事は二回と決めた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["hasBuddy=true"],
+    "scenes": [
+      {"id":"knock","text":"{peer}がベンチの端を、こつんと鳴らした。"},
+      {"id":"hello","speaker":"peer","text":"食堂を探し回ったときのこと、今でも時々思い出すよ。","expression":"微笑","when":["past:char.meet=true"]},
+      {"id":"promise","speaker":"peer","text":"少し背伸びしてでも、誰かの役に立ちたいんだ。でも一人で抱え込んだら、たぶん、何も言えなくなる。"},
+      {"id":"reply","speaker":"player","text":"そういうときは、今みたいに一回、机でも何でもたたいて。気づいたら、二回返すから。"},
+      {"id":"answer","speaker":"peer","text":"逆もだよ。{player}が困ったときは、ちゃんと呼んでほしい。バディになってくれる？","expression":"真剣"},
+      {"id":"pair","text":"指の節で、こつん、こつん。二人で決めた合図をさっそく使った。"},
+      {"id":"bond","speaker":"player","text":"これからよろしく、{peer}。","expression":"笑顔"}
+    ]
+  },
+  {
+    "id": "char.crisis",
+    "title": "誰のために開く扉",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "集会場前の廊下",
+    "summary": "{peer}が{peerStance}の立場を取る理由を聞いた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["stage=2"],
+    "scenes": [
+      {"id":"noise","text":"廊下で誰かが声を張り上げるたびに、扉の窓が小さく鳴る。{peer}は人の流れを避けて、壁ぎわに寄った。","when":["role!=モブ"]},
+      {"id":"call","background":"校内中継のあと","text":"中継が途切れてすぐ、{peer}から電話が来た。向こうでも、何人もの声が重なっている。","when":["role=モブ"]},
+      {"id":"check","speaker":"peer","text":"バディだからこそ、黙ってうなずくだけにはしたくないんだ。","expression":"真剣","when":["past:char.buddy=true"]},
+      {"id":"personal","speaker":"player","text":"みんなの意見は聞いた。{peer}自身は、どう思ってる？"},
+      {"id":"emergency","speaker":"peer","text":"許可が出るまで七分。手当てを待つ側にしたら、長すぎるよ。風紀委員が自分の判断で通路を開けられるようにしたい。","expression":"真剣","when":["peerStance=改革強硬派"]},
+      {"id":"support","speaker":"peer","text":"だから非常権限には賛成だよ。どこまで任せるかは、ちゃんと決めておきたいけど。","expression":"思案","when":["peerStance=改革強硬派"]},
+      {"id":"continue","speaker":"peer","text":"救護の人を通す権限は必要だよ。でも、誰を議場に入れるかまで委員が決めたら、反対する人はどうなる？","expression":"不安","when":["peerStance=現体制支持派"]},
+      {"id":"council","speaker":"peer","text":"議会を開いて、通路の決まりを直したい。声を上げられる場所を、今なくしたくないんだ。","expression":"真剣","when":["peerStance=現体制支持派"]},
+      {"id":"mediate","speaker":"peer","text":"急いで扉を開けたい人と、勝手に扉を閉められたくない人。どっちもここで暮らしてるのに。","expression":"思案","when":["peerStance=仲介派"]},
+      {"id":"scope","speaker":"peer","text":"救護の通路と議場の管理を別々に話せたら、同じ机には着けると思う。そこをとりもちたい。","expression":"真剣","when":["peerStance=仲介派"]},
+      {"id":"thanks","speaker":"player","text":"聞かせてくれて、ありがとう。今の話、覚えておくよ。"}
+    ]
+  },
+  {
+    "id": "char.dispute",
+    "title": "空いた椅子",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "寮の談話室",
+    "summary": "非常権限をめぐって{peer}と口論になり、話を途中で切り上げた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["stage=2","meetings>=2","trust>=2","reverseTrust>=2"],
+    "scenes": [
+      {"id":"paper","text":"談話室の窓際、同じ長机の両端に二枚の意見書が置かれていた。{peer}の指が、非常権限という文字をなぞる。"},
+      {"id":"demand","speaker":"peer","text":"また救護の人が足止めされたら、どうするの。あの場で委員が決めて動けるようにしなくちゃ。","expression":"苛立ち","when":["peerStance=改革強硬派"]},
+      {"id":"deny","speaker":"player","text":"そのためなら、委員が議場を閉め切ってもいいって言うの？","expression":"苛立ち","when":["stance=現体制支持派"]},
+      {"id":"process","speaker":"peer","text":"議会で話す機会を残してよ。通路の整理を任せたことが、どうして議場の管理まで許したことになるの？","expression":"苛立ち","when":["peerStance=現体制支持派"]},
+      {"id":"retort","speaker":"player","text":"話してるうちに、また誰かが待たされても構わないんだ？","expression":"苛立ち","when":["stance=改革強硬派"]},
+      {"id":"enough","speaker":"peer","text":"……そこまで言ってない。もういい。勝手にこっちの言葉を作らないで。","expression":"悲しみ"},
+      {"id":"exit","text":"椅子の脚が床を引っかく大きな音がした。呼び止める言葉を探すうちに、扉が閉まった。"}
+    ]
+  },
+  {
+    "id": "char.truce",
+    "title": "椅子を引く音",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "寮の談話室",
+    "summary": "{peer}に、相手の意見を決めつけたことを謝った。二人で話す時間を取り戻した。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.dispute",
+    "when": ["stage=3","trust>=2","reverseTrust>=2"],
+    "scenes": [
+      {"id":"paper","text":"窓際の長机に{peer}がいる。あの日の椅子を、今度は音を立てないように持ち上げて、隣に置いた。"},
+      {"id":"hurt","text":"声を聞くと、まだ胸がざわつく。けれど、このまま別々の席を選び続けるのもつらかった。","when":["hostility>0"]},
+      {"id":"sorry","speaker":"player","text":"この間はごめん。言ってもいないことを、勝手に付け足した。"},
+      {"id":"answer","speaker":"peer","text":"あれは、悔しかったよ。……こっちも、席を立つ前に、そう言えばよかった。","expression":"思案"},
+      {"id":"slow","speaker":"player","text":"まだ、前みたいに笑って話せるかわからない。少しずつでいいかな。","when":["dislike>0"]},
+      {"id":"new","speaker":"player","text":"もう一回、ちゃんと聞かせてくれないかな。","when":["dislike=0"]},
+      {"id":"deal","speaker":"peer","text":"うん。今度、言いすぎそうになったら、お互いに止めよう。","expression":"安堵"},
+      {"id":"back","text":"{peer}が椅子をこちらに寄せた。今度の音には、二人とも驚かなかった。"}
+    ]
+  },
+  {
+    "id": "char.match",
+    "title": "名前の順番",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "訓練場の掲示板",
+    "summary": "模擬戦で同じ組になった{peer}と、二人分の試合記録を読み比べた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "scenes": [
+      {"id":"record","text":"模擬戦の個人記録が、名前の順に貼り出された。{peer}が自分の欄から離れ、こちらの記録をのぞき込む。"},
+      {"id":"question","speaker":"peer","text":"自分のところだけ見ても、どんな試合だったか思い出せないね。そっちは？"},
+      {"id":"helped","speaker":"player","text":"支援が{supports}回。誰かと同じ組にならなきゃ、絶対に埋まらない欄だ。","when":["supports>0"]},
+      {"id":"hits","speaker":"player","text":"命中が{hits}回。……こっちから、みんながどう見えてたかは残らないんだね。","when":["supports=0"]},
+      {"id":"win","speaker":"peer","text":"勝った日のこと、自分の数字だけで覚えておくのは、ちょっと惜しいな。","expression":"笑顔","when":["outcome=勝利"]},
+      {"id":"loss","speaker":"peer","text":"悔しいけど、負けた日ほど、忘れないうちに聞いておきたい。","expression":"真剣","when":["outcome=敗北"]},
+      {"id":"draw","speaker":"peer","text":"引き分けだって、この紙に載らないことはいっぱいあるよね。","expression":"思案","when":["outcome=引き分け"]},
+      {"id":"reverse","text":"ノートを二つに区切って、互いの名前を並べた。同じ開始の合図から、二通りの記録が始まった。"},
+      {"id":"length","speaker":"peer","text":"『開始の合図。いつもより長く聞こえた』……と。そっちにはどう聞こえた？"},
+      {"id":"short","speaker":"player","text":"あっという間だった。"}
+    ]
+  },
+  {
+    "id": "char.replay",
+    "title": "同じ合図、二つの記録",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "訓練場の掲示板",
+    "summary": "{peer}と再び同じ組に。以前と同じノートに、今回の模擬戦の記憶を並べた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.match",
+    "scenes": [
+      {"id":"recall","text":"あのときのノートを開く。二つに区切ったページには、こんな書き出しが残っていた。"},
+      {"id":"wrote","speaker":"peer","text":"『開始の合図。いつもより長く聞こえた』。これ、前に同じ組だったときの字だ。"},
+      {"id":"short","speaker":"player","text":"隣には『あっという間だった』って。……同じ合図だったのに。"},
+      {"id":"result","speaker":"peer","text":"今日の分は、先に結果だけ書こうか。{outcome}。ここまでは同じ。","expression":"微笑"},
+      {"id":"next","text":"次の行からは、お互いに手で隠して書いた。二人ともわざとゆっくり、相手が書き終わるのを待ちながら。"}
+    ]
+  },
+  {
+    "id": "char.comfort",
+    "title": "悔しがる順番",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "訓練場の廊下",
+    "summary": "模擬戦で敗れたあと、同じ組の{peer}と悔しさを分け合った。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["outcome=敗北"],
+    "scenes": [
+      {"id":"lost","text":"敗北を告げる表示が消えても、{peer}はまだ、掲示板の黒い画面を見ていた。"},
+      {"id":"guilt","speaker":"peer","text":"『次は勝とう』って言うつもりだったんだ。でも今は、どうしても、負けたのが……。","expression":"落胆"},
+      {"id":"sit","speaker":"player","text":"悔しい。すごく。"},
+      {"id":"agree","speaker":"peer","text":"……先に言われた。","expression":"苦笑"},
+      {"id":"share","speaker":"player","text":"同じ組だったもん。悔しがるのも、半分ずつでいいよ。"},
+      {"id":"breathe","text":"二人でしばらく廊下に座った。ようやく立ち上がったとき、{peer}が小さく『次は』と言った。"}
+    ]
+  },
+  {
+    "id": "char.aid",
+    "title": "記録に残った手助け",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "訓練場の出口",
+    "summary": "模擬戦で実際に支援を送ってくれた{peer}に、試合後に礼を伝えた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "scenes": [
+      {"id":"screen","text":"模擬戦の記録から、自分が支援を受けたところを探した。送ってくれた人の欄に、{peer}の名前がある。"},
+      {"id":"thanks","speaker":"player","text":"あのとき、助かったよ。試合中はお礼を言う余裕がなかったから。"},
+      {"id":"check","speaker":"peer","text":"間に合った？　終わったあとも、ずっとそこが気になってた。","expression":"不安"},
+      {"id":"confirm","speaker":"player","text":"ちゃんと届いた。ほら、ここ。"},
+      {"id":"alone","speaker":"peer","text":"……よかった。次は記録を見る前に、声でわかるようにする。","expression":"安堵"}
+    ]
+  },
+  {
+    "id": "char.rival",
+    "title": "ライバルの名前",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "訓練場の出入口",
+    "summary": "対戦相手の{peer}と、次の組分けでも互いの名前を探すことにした。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "scenes": [
+      {"id":"approach","text":"反対の組から、一人だけこちらに歩いてきた。{peer}が、まだ首から下げていた参加証を指す。"},
+      {"id":"read","speaker":"peer","text":"{player}。よし、次からはこの名前を探す。"},
+      {"id":"why","speaker":"player","text":"……何か、やっちゃった？"},
+      {"id":"chase","speaker":"peer","text":"次に当たったら勝ちたいんだ。目標にしていい？","expression":"真剣","when":["outcome=勝利"]},
+      {"id":"lead","speaker":"peer","text":"今回はこっちが勝ったけど、次も勝てるか気になるんだ。もう一度、相手の組にいてほしい。","expression":"笑顔","when":["outcome=敗北"]},
+      {"id":"again","speaker":"peer","text":"引き分けのままじゃ落ち着かないから、また競いたいんだ。","expression":"真剣","when":["outcome=引き分け"]},
+      {"id":"name","speaker":"player","text":"じゃあ、こっちも名簿で探すよ。{peer}。"}
+    ]
+  },
+  {
+    "id": "char.rematch",
+    "title": "約束の組分け",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "訓練場の出入口",
+    "summary": "{peer}と再び対戦し、前に話した通り互いの名前を探したことが分かった。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.rival",
+    "scenes": [
+      {"id":"call","speaker":"peer","text":"{player}！　今度は参加証、要らなかったよ。","expression":"笑顔"},
+      {"id":"answer","speaker":"player","text":"こっちも。組分けが出たとき、すぐ見つけた。"},
+      {"id":"scratch","text":"{peer}が広げた名簿には、こちらの名前に大きな丸がついていた。"},
+      {"id":"blue","speaker":"peer","text":"負けたのは悔しいけど、目標にする人を間違えなかった。","expression":"苦笑","when":["outcome=勝利"]},
+      {"id":"red","speaker":"peer","text":"今日はこっちの勝ち。……先に言っておくけど、これで丸を消すつもりはないから。","expression":"得意げ","when":["outcome=敗北"]},
+      {"id":"tie","speaker":"peer","text":"引き分けかあ。これは、次の名簿にも丸をつけるしかないね。","expression":"苦笑","when":["outcome=引き分け"]},
+      {"id":"mark","text":"こちらの名簿にも丸を一つ。手を振り合い、別々の組へ戻った。"}
+    ]
+  },
+  {
+    "id": "char.signal",
+    "title": "二回の返事",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "訓練場のベンチ",
+    "summary": "バディの{peer}と模擬戦で共闘し、約束した合図を交わした。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "requires": "char.buddy",
+    "when": ["hasBuddy=true"],
+    "scenes": [
+      {"id":"bench","text":"模擬戦が終わった。隣に座った{peer}が、ベンチの端をこつんと一回たたく。"},
+      {"id":"response","speaker":"player","text":"……こつん、こつん。何かあった？"},
+      {"id":"smile","speaker":"peer","text":"口で言うんだ、それ。","expression":"笑顔"},
+      {"id":"win","speaker":"peer","text":"勝ってほっとしたら、急に膝に力が入らなくなった。立つときだけ、手を貸して。","expression":"照れ","when":["outcome=勝利"]},
+      {"id":"loss","speaker":"peer","text":"負けたの、思ったよりこたえてる。もう少しだけ、ここにいてくれないかな。","expression":"落胆","when":["outcome=敗北"]},
+      {"id":"even","speaker":"peer","text":"引き分けのまま帰ると、ずっと続きを考えそうでさ。少し、話していかない？","expression":"思案","when":["outcome=引き分け"]},
+      {"id":"knock","text":"今度は声に出さず、ベンチを二回たたいた。"}
+    ]
+  },
+  {
+    "id": "char.field",
+    "title": "点呼のあとで",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "評議場の外",
+    "summary": "評議場で一緒に動いた{peer}と、点呼で互いの声を確かめた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["stage=2"],
+    "scenes": [
+      {"id":"names","text":"点呼で{peer}の名が呼ばれた。少し離れたところから、返事が聞こえる。"},
+      {"id":"find","speaker":"player","text":"……いた。"},
+      {"id":"ask","speaker":"peer","text":"こっちも探してたんだよ。さっきまで同じ班だったのに、人が集まると見失っちゃって。","expression":"安堵"},
+      {"id":"kept","speaker":"peer","text":"通路は確保できた。あそこを誰かが無事に通れるって、こんなにうれしいんだね。","expression":"安堵","when":["outcome=勝利"]},
+      {"id":"lost","speaker":"peer","text":"通路を失ったこと、どう伝えたらいいんだろう。まだ、あそこを通れると思ってる人がいるかもしれない。","expression":"不安","when":["outcome=敗北"]},
+      {"id":"draw","speaker":"peer","text":"今のうちに通っていいのか、聞かれてもまだ答えられないね。","expression":"不安","when":["outcome=引き分け"]},
+      {"id":"next","speaker":"player","text":"まず、今わかってることだけ、次の人に伝えよう。"}
+    ]
+  },
+  {
+    "id": "char.visit",
+    "title": "面会は五分",
+    "category": "キャラクター",
+    "importance": 2,
+    "background": "保健室",
+    "summary": "評議場で負傷したあと、同じ班で動いた{peer}が見舞いに来てくれた。",
+    "roles": ["player","peer"],
+    "maxCount": 1,
+    "when": ["stage=2","recovery>0"],
+    "scenes": [
+      {"id":"bed","text":"評議場から戻り、しばらく療養するように言われた。ベッドのカーテンの向こうに、{peer}の声がした。"},
+      {"id":"offer","speaker":"peer","text":"五分だけいい？　同じ班だったから、顔を見るまで落ち着かなくて。","expression":"不安"},
+      {"id":"promise","speaker":"player","text":"うん。……外、今どうなってる？"},
+      {"id":"care","speaker":"peer","text":"それは、あとで一緒に報告を読もう。今聞きたいのは、ここで足りない物があるかどうか。","expression":"真剣"},
+      {"id":"book","speaker":"player","text":"じゃあ、しおりを一枚。途中で寝ちゃってもいいように。"},
+      {"id":"bookmark","text":"{peer}は白い紙を細長く折って、今日の日付を書いた。五分が過ぎても、その紙だけが枕元に残った。"}
+    ]
+  }
+]

@@ -14,7 +14,8 @@ public sealed partial class CampaignState
 public sealed partial class Campaign
 {
     Arena? watching;
-    public bool Waiting => State.ChildhoodChoice != null || State.Deciding || World.StagedBattle != null;
+    public bool Waiting => State.CurrentStory != null || PendingAction;
+    bool PendingAction => State.ChildhoodChoice != null || State.Deciding || World.StagedBattle != null;
     void Admit()
     {
         Snapshot();
@@ -44,7 +45,8 @@ public sealed partial class Campaign
         }
         string welcome = Player.Organization == 0 ? "組織には属さず、寮の仲間と新生活を始めた。" :
             Catalog.Campus.Organizations[Player.Organization] + "の一員として学園生活が始まった。";
-        Highlight("入学　" + Catalog.Campus.Academies[Player.School].Name, welcome);
+        Highlight("入学　" + Catalog.Campus.Academies[Player.School].Name, welcome, "school.entry");
+        Narrate("coup.intro");
     }
     void SchoolLife()
     {
@@ -97,6 +99,7 @@ public sealed partial class Campaign
             State.Buddy = peer.Id;
             State.Achievements.Add("肩を並べて");
             Highlight("バディ成立", peer.Name + "と、これからも互いを支え合う約束をした。");
+            BuddyStory();
             break;
         }
     }
@@ -129,6 +132,7 @@ public sealed partial class Campaign
     }
     public Arena CurrentArena()
     {
+        if (State.CurrentStory != null) throw new InvalidOperationException("試合開始まで進めてください。");
         if (watching != null) return watching;
         var request = World.StagedBattle ?? throw new InvalidOperationException("競技はありません。");
         var copies = new Dictionary<int, Student>();
@@ -184,7 +188,10 @@ public sealed partial class Campaign
         if (request.Match && result.Winner == 0) State.Achievements.Add("模擬戦の勝利");
         if (own.Supports > 0) State.Achievements.Add("救いの手");
         foreach (var p in result.Performances) Learn(World.Students[p.Student]);
+        if (request.Match) Narrate("battle.after", battle: result);
+        CharacterBattle(result);
         if (!request.Match) ApplyFieldResult(result, own);
+        else if (State.Deciding) Narrate("coup.decision");
         if (World.Weeks == Rules.SchoolPeriods && !State.Deciding) Graduate();
     }
 }
