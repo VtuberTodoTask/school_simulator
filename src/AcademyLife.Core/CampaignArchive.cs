@@ -20,9 +20,17 @@ public sealed partial class CampaignState
 }
 public sealed partial class Campaign
 {
-    public PublicBackground Background => Player.Profile.BirthId == "sealed"
-        ? Player.Profile.Public() with { Birth = "封印された資質", BirthDescription = "出生時に封印の痕跡が見つかった。" }
-        : Player.Profile.Public();
+    public PublicBackground Background
+    {
+        get
+        {
+            var bg = Player.Profile.Public();
+            if (Player.Profile.BirthId == "sealed")
+                bg = bg with { Birth = "封印された資質", BirthDescription = "出生時に封印の痕跡が見つかった。" };
+            return State.Knowledge.Personality ? bg :
+                bg with { Alignment = Unknown, EntryAlignment = Unknown, Traits = [] };
+        }
+    }
     public Graduation Album()
     {
         if (State.Phase != LifePhase.エピローグ) throw new InvalidOperationException("卒業前です。");
@@ -56,7 +64,6 @@ public sealed partial class Campaign
                 [new("entry", "", h.Body, "", "手帳", "", key)]));
         }
         State.StoryIndex = State.SeenHighlights;
-        State.Version = 8;
         if (State.ChildhoodChoice != null) ChildhoodStory();
         if (State.Deciding && World.StagedBattle == null) Narrate("coup.decision");
     }
@@ -66,11 +73,13 @@ public sealed partial class Campaign
 public sealed class CampaignStore(string? root = null)
 {
     readonly string dir = Path.Combine(root ?? Path.Combine(Environment.GetFolderPath(
-        Environment.SpecialFolder.LocalApplicationData), "AcademyLife"), "v08");
-    string OldDir => Path.Combine(Path.GetDirectoryName(dir)!, "v07");
-    string Source => File.Exists(Slot) ? Slot : Path.Combine(OldDir, "current.json");
+        Environment.SpecialFolder.LocalApplicationData), "AcademyLife"), "v09");
+    IEnumerable<string> Folders => new[] { "v09", "v08", "v07" }
+        .Select(version => Path.Combine(Path.GetDirectoryName(dir)!, version));
+    string Source => Folders.Select(folder => Path.Combine(folder, "current.json")).FirstOrDefault(File.Exists) ?? Slot;
     string GlobalRead => Path.Combine(dir, "read.json");
-    public HashSet<string> ReadKeys() => File.Exists(GlobalRead) ? Read<HashSet<string>>(GlobalRead) : [];
+    public HashSet<string> ReadKeys() => Folders.Select(folder => Path.Combine(folder, "read.json"))
+        .Where(File.Exists).SelectMany(Read<HashSet<string>>).ToHashSet();
     string Slot => Path.Combine(dir, "current.json");
     public bool HasSave => File.Exists(Source);
     static T Read<T>(string file) => JsonSerializer.Deserialize<T>(File.ReadAllText(file), Catalog.Json) ?? throw new InvalidDataException(file);
@@ -106,7 +115,7 @@ public sealed class CampaignStore(string? root = null)
     }
     IEnumerable<string> Files(string section)
     {
-        return new[] { dir, OldDir }.Select(path => Path.Combine(path, section)).Where(Directory.Exists)
+        return Folders.Select(path => Path.Combine(path, section)).Where(Directory.Exists)
             .SelectMany(folder => Directory.GetFiles(folder, "*.json")).OrderByDescending(File.GetLastWriteTimeUtc);
     }
     public string[] Encounters() => Files("encounters").Select(Read<string>).Distinct().ToArray();
@@ -115,7 +124,7 @@ public sealed class CampaignStore(string? root = null)
     public Campaign Load()
     {
         var s = Read<CampaignState>(Source);
-        if (s.Version is not (7 or 8) ||
+        if (s.Version is not (7 or 8 or 9) ||
             s.StoryIndex < 0 || s.StoryIndex > s.Stories.Count || s.SceneIndex < 0 || s.PageIndex < 0 ||
             s.Stories.Any(story => story.Scenes.Length == 0) ||
             (s.CurrentStory is { } current ? s.SceneIndex >= current.Scenes.Length : s.SceneIndex != 0 || s.PageIndex != 0) ||
@@ -126,9 +135,11 @@ public sealed class CampaignStore(string? root = null)
             !Enum.IsDefined(s.Phase) || s.Growth.Any(d => !Curriculum.ByGift.ContainsKey(d.GiftId) ||
                 d.Rank is < 1 or > 3 || d.Focus is < 0 or >= 5 || d.Practice.Length != 5 ||
                 d.Arts.Any(a => !Curriculum.ByArt.ContainsKey(a.Key) || a.Value is < 1 or > 5)))
-            throw new InvalidDataException("v0.7／v0.8の育成記録を読み込めません。");
+            throw new InvalidDataException("育成記録を読み込めません。");
         var campaign = new Campaign(s);
-        if (s.Version == 7) campaign.ImportHighlights();
+        bool highlights = s.Version == 7;
+        if (s.Version < 9) campaign.RestoreKnowledge();
+        if (highlights) campaign.ImportHighlights();
         s.ReadKeys.UnionWith(ReadKeys());
         return campaign;
     }

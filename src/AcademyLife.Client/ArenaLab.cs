@@ -14,6 +14,9 @@ internal sealed partial class JournalApp
     readonly Dictionary<int, Strategy> labPersonal = [];
     readonly Dictionary<int, int> labTrust = [];
     bool labMatch = true;
+    int? labFocus;
+    int movementScroll;
+    bool reviewMovement;
     int LabId(int team, int member) => team * 30 + member;
 
     void LabScreen()
@@ -55,12 +58,49 @@ internal sealed partial class JournalApp
             var request = new BattleRequest(0, labMatch, labSeed, teams, Strategy.自律, Strategy.自律, teams.Select(t => t[0]).ToArray(),
                 "テストコート", "設定した参加者で比較する。", TeamOrders: [.. labOrders], PersonalPolicies: new(labPersonal));
             labArena = new(labWorld, request);
+            labFocus = null;
+            reviewMovement = false;
+            movementScroll = 0;
         }
     }
 
     void FinishLab(BattleResult result)
     {
         previousLab = lastLab; lastLab = labResult = result;
+        movementScroll = 0;
+    }
+
+    void LabParticipant(ArenaPlayer p, int x, int y)
+    {
+        string name = (p.Id == labWorld!.PlayerId ? "★ " : "") + Fit(p.Person.Name, 8);
+        if (p.Loops.Count > 0) name += $"　往復 {p.Loops.Count}";
+        if (ui.Button(name, x, y - 5, 260, 25, p.Id == labFocus))
+        {
+            labFocus = p.Id == labFocus ? null : p.Id;
+            movementScroll = 0;
+        }
+    }
+
+    static string LabCell(int? at) => at is int c ? $"({c % ArenaMap.Width}, {c / ArenaMap.Width})" : "なし";
+
+    void MovementDetails(ArenaPlayer p, int x, int y, int rows)
+    {
+        string target = p.TargetId is int id ? labWorld!.Students[id].Name : "なし";
+        static string Time(int tick) => $"{tick / (double)Arena.TicksPerSecond:0.0}秒";
+        IEnumerable<string> Lines()
+        {
+            yield return $"目的　{p.Objective}　　設定 {Time(p.GoalTick)}　　停滞 {Time(p.NoProgressTicks)}";
+            yield return $"移動先　{LabCell(p.Destination)}　　対象　{target}";
+            yield return $"理由　{p.Reason}";
+            yield return "直近　" + string.Join(" → ", p.RecentCells.TakeLast(4).Select(c => LabCell(c)));
+            yield return $"往復・循環の検出　{p.Loops.Count}件　（新しい順）";
+            foreach (var loop in p.Loops.Reverse())
+            {
+                string change = loop.Redirected is int cell ? LabCell(cell) + "へ変更" : "別の行動を選択";
+                yield return $"{Time(loop.Tick)}　{loop.Period}歩周期　{LabCell(loop.From)} → {LabCell(loop.Rejected)} を中止　{change}";
+            }
+        }
+        ui.Lines(Lines(), x, y, 525, rows, ref movementScroll, 15);
     }
 
     void EditLab()

@@ -64,7 +64,7 @@ internal sealed partial class JournalApp(int? fixedSeed) : IDisposable
         ui.Text("学園生活手帳", 46, 204, 68, White);
         ui.Text("生まれ持った力を、どう育てるか。", 54, 330, 24, White);
         ui.Text("自治学園で過ごす、あなたの三年間。", 54, 370, 24, White);
-        ui.Text("出生から卒業までの記録　／　v0.8", 54, 642, 19, Mint);
+        ui.Text("出生から卒業までの記録　／　v0.9", 54, 642, 19, Mint);
         ui.Text("手帳を開く", 670, 128, 38);
         Rule(670, 191, 460);
         if (ui.Button("新しい人生を始める", 670, 222, 460, 56, true)) { screen = "入学"; forceCoup = false; unlocked = store.Encounters(); status = ""; }

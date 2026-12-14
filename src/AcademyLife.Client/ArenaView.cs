@@ -108,6 +108,7 @@ internal sealed partial class JournalApp
         if (!lab && SaveButtons()) return;
         ui.Text($"{(arena.Request.Match ? "試合" : "戦闘")}　{arena.Seconds:00.0} / 60 秒　　{(arenaPaused ? "一時停止中" : speed + "倍速")}", 32, 101, 21, Blue);
         DrawBoard(arena, world);
+        if (lab) ui.Text("名前を選ぶと行動理由と往復履歴を表示します。", 687, 106, 17, Teal);
         Panel(676, 143, 577, 468);
         for (int t = 0; t < 2; t++)
         {
@@ -117,18 +118,29 @@ internal sealed partial class JournalApp
             foreach (var p in arena.Players.Where(p => p.Team == t))
             {
                 int y = 202 + i++ * 46;
-                ui.Text((p.Id == world.PlayerId ? "★ " : "") + Fit(p.Person.Name, 12), x, y, 17);
+                if (lab) LabParticipant(p, x, y);
+                else ui.Text((p.Id == world.PlayerId ? "★ " : "") + Fit(p.Person.Name, 12), x, y, 17);
                 ui.Text($"HP {p.Hp}/{p.MaxHp}　{p.Action}　{p.Used}", x, y + 21, 15, p.Hp == 0 ? Muted : TeamColor(t));
             }
         }
         Rule(694, 399, 534);
-        ui.Text("競技ログ", 694, 411, 19);
-        int line = 0;
-        foreach (var s in arena.Signals.TakeLast(6))
+        if (lab && labFocus is int selectedId)
         {
-            string outcome = s.Action == ArenaAction.支援 ? $"支援 +{s.Amount}" : s.Amount == 0 ? "回避" : $"命中 {s.Amount}";
-            ui.Text($"{s.Tick / 5.0:00.0}　{world.Students[s.From].Name} → {world.Students[s.To].Name}　{outcome}{(s.Out ? "・戦闘不能" : "")}",
-                694, 441 + line++ * 25, 15);
+            var selected = arena.Players.Single(p => p.Id == selectedId);
+            ui.Text($"行動記録　{selected.Person.Name}", 694, 411, 19, TeamColor(selected.Team));
+            if (ui.Button("競技ログへ", 1104, 405, 128, 29)) labFocus = null;
+            MovementDetails(selected, 694, 442, 7);
+        }
+        else
+        {
+            ui.Text("競技ログ", 694, 411, 19);
+            int line = 0;
+            foreach (var s in arena.Signals.TakeLast(6))
+            {
+                string outcome = s.Action == ArenaAction.支援 ? $"支援 +{s.Amount}" : s.Amount == 0 ? "回避" : $"命中 {s.Amount}";
+                ui.Text($"{s.Tick / 5.0:00.0}　{world.Students[s.From].Name} → {world.Students[s.To].Name}　{outcome}{(s.Out ? "・戦闘不能" : "")}",
+                    694, 441 + line++ * 25, 15);
+            }
         }
         Box(34, 622, 12, 12, Muted);
         ui.Text("障害物", 54, 619, 16, Muted);
@@ -168,7 +180,7 @@ internal sealed partial class JournalApp
         {
             int t = Array.FindIndex(r.Request.Teams, g => g.Contains(p.Student));
             if (ui.Button($"{TeamName(t)}　{world.Students[p.Student].Name}　評価 {p.Points:0.0}　残HP {p.Hp}",
-                43, 170 + row++ * 51, 614, 42, p.Student == resultPerson)) { resultPerson = p.Student; changeScroll = 0; }
+                43, 170 + row++ * 51, 614, 42, p.Student == resultPerson)) { resultPerson = p.Student; changeScroll = movementScroll = 0; }
         }
         Panel(690, 157, 559, 439);
         var selected = r.Performances.FirstOrDefault(p => p.Student == resultPerson) ?? r.Performances[0];
@@ -180,8 +192,11 @@ internal sealed partial class JournalApp
         Rule(707, 359, 520);
         if (lab)
         {
-            ui.Text("前回との比較", 707, 379, 20);
-            if (previousLab?.Performances.FirstOrDefault(p => p.Student == selected.Student) is { } old)
+            if (ui.Button(reviewMovement ? "前回との比較へ" : "行動・往復履歴へ", 1029, 367, 199, 35))
+            { reviewMovement = !reviewMovement; movementScroll = 0; }
+            ui.Text(reviewMovement ? "行動記録" : "前回との比較", 707, 379, 20);
+            if (reviewMovement) MovementDetails(labArena!.Players.Single(p => p.Id == selected.Student), 707, 414, 7);
+            else if (previousLab?.Performances.FirstOrDefault(p => p.Student == selected.Student) is { } old)
             {
                 ui.Text($"評価 {old.Points:0.0} → {selected.Points:0.0}　命中 {old.Hits} → {selected.Hits}", 707, 424, 18);
                 ui.Text($"移動 {old.Steps} → {selected.Steps}　支援 {old.Supports} → {selected.Supports}", 707, 458, 18);

@@ -16,7 +16,18 @@ public sealed class Storage(string? root = null)
         try
         {
             using (var file = File.Create(tmp)) JsonSerializer.Serialize(file, model, Catalog.Json);
-            File.Move(tmp, path, true);
+            // Windows readers can briefly prevent replacing an existing save.
+            // Retry only the rename, never the game action or serialization.
+            for (int attempt = 0; ; attempt++)
+            {
+                try { File.Move(tmp, path, true); break; }
+                catch (Exception ex) when (OperatingSystem.IsWindows() && attempt < 4 &&
+                    ex is IOException or UnauthorizedAccessException &&
+                    (ex.HResult & 0xffff) is 5 or 32 or 33 && File.Exists(path))
+                {
+                    Thread.Sleep(10 << attempt);
+                }
+            }
         }
         finally { if (File.Exists(tmp)) File.Delete(tmp); }
     }

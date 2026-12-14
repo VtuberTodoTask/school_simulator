@@ -10,6 +10,10 @@ public record CoupDefinition(string Id, string Name, int[] OrgWeights, int[] Ten
     string[] Organizations, string[] Briefings, Intervention[] Routes, string[] Endings)
 {
     public AffiliationAction[] AffiliationActions { get; init; } = [];
+    public required string Cause { get; init; }
+    public required string CouncilClaim { get; init; }
+    public required string DisciplineClaim { get; init; }
+    public required string Impact { get; init; }
     public string[] Dilemmas { get; init; } = [];
     public string[] Aftermath { get; init; } = [];
 }
@@ -48,6 +52,7 @@ public sealed partial class Campaign
             if (World.Story.Stage == 3) return Incident.Aftermath[Array.IndexOf(Incident.Endings, World.Story.Ending)];
             if (World.Story.Stage == 1) return Incident.Briefings[Player.Organization];
             if (World.Story.Stage != 2) return "";
+            if (!State.Deciding) return State.LastConsequence;
             string dilemma = Incident.Dilemmas[Math.Min(State.Rounds, Incident.Dilemmas.Length - 1)];
             return State.LastConsequence + dilemma;
         }
@@ -125,8 +130,8 @@ public sealed partial class Campaign
             int lead = State.Rounds % 2 == 0 ? World.Story.Hero!.Value : World.Story.Friend!.Value;
             if (lead != Player.Id) ActOnIncident(World.Students[lead]);
             if (State.Buddy is int buddy && buddy != lead) ActOnIncident(World.Students[buddy]);
-            RecordIncident(IncidentPrompt);
             State.Deciding = true;
+            RecordIncident(IncidentPrompt);
             if (World.StagedBattle == null) Narrate("coup.decision");
         }
         if (World.Weeks >= Rules.SchoolPeriods && !PendingAction) Graduate();
@@ -213,6 +218,7 @@ public sealed partial class Campaign
             case "field":
                 ArrangeBattle(false);
                 Narrate("coup.field");
+                PreviewBattle();
                 return;
             case "evidence":
                 State.Evidence += gain;
@@ -325,6 +331,7 @@ public sealed partial class Campaign
         State.Achievements.Add("卒業の日");
         State.Phase = LifePhase.エピローグ;
         Highlight("卒業", State.PersonalEnding);
+        Narrate("graduation");
         Narrate("epilogue");
     }
 

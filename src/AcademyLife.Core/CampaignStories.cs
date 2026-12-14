@@ -42,8 +42,14 @@ public sealed partial class Campaign
     static string Flag(bool value) => value ? "true" : "false";
     static string Org(Student s) => Catalog.Campus.Organizations[s.Organization];
     static string Best(Student s) => Catalog.Campus.Skills[Array.IndexOf(s.Skills, s.Skills.Max())];
-    static StoryActor Actor(Student s) => new(s.Id, s.Name, Org(s), Catalog.Campus.Appearances[s.Appearance],
-        new(s.Curiosity, s.Discipline, s.Sociability, s.Ambition), s.Profile.Alignment);
+    StoryActor Actor(Student s)
+    {
+        bool known = s != Player || State.Knowledge.Personality;
+        return new(s.Id, s.Name, s == Player ? OrganizationName : Org(s),
+            known ? Catalog.Campus.Appearances[s.Appearance] : "",
+            known ? new(s.Curiosity, s.Discipline, s.Sociability, s.Ambition) : null,
+            known ? s.Profile.Alignment : Unknown);
+    }
 
     Dictionary<string, StoryActor> Cast(StoryDefinition d, int? peer)
     {
@@ -67,12 +73,10 @@ public sealed partial class Campaign
     {
         if (d.Id == "childhood.choice")
             return Catalog.Childhood[State.ChildhoodChoice!].Options.Select((o, i) =>
-                new StoryOption(i.ToString(), o.Label, "条件なし", $"{o.Skill} +2・{o.Trait}　秩序{o.Order:+#;-#;0} 善{o.Good:+#;-#;0}", true)).ToArray();
+                new StoryOption(i.ToString(), o.Label, "", "", true)).ToArray();
         if (d.Id != "coup.decision") return [];
-        return Incident.Routes
-            .Select(r => new StoryOption(r.Id, RouteName(r), r.Stat < 0 ? "条件なし" :
-                $"{Catalog.Campus.Skills[r.Stat]}等 {RouteScore(r):0.#}/{r.Threshold}" +
-                (r.Id == "accord" ? "・信頼8以上" : r.Id == "field" ? "・療養中不可" : ""), RouteHint(r), Available(r))).ToArray();
+        return Incident.Routes.Select(r =>
+            new StoryOption(r.Id, RouteName(r), Restriction(r), RouteHint(r), Available(r))).ToArray();
     }
     string Career() => State.PersonalEnding switch
     {
@@ -95,18 +99,35 @@ public sealed partial class Campaign
             .Select(r => new StoryBond(r.From, r.To, r.Trust, r.Love, r.Hostility, r.Dislike, r.Meetings)).ToArray();
         var v = new Dictionary<string, string>
         {
-            ["school"] = Catalog.Campus.Academies[Player.School].Name, ["org"] = Org(Player),
+            ["school"] = KnownSchool?.Name ?? Unknown, ["org"] = OrganizationName,
+            ["focus"] = Rules.Focuses[Growth.Focus].Name,
             ["period"] = Number(State.Period), ["stage"] = Number(World.Story.Stage),
-            ["role"] = State.Encountered ? Role : "未定", ["alignment"] = Player.Profile.Alignment,
+            ["role"] = State.Encountered ? Role : "未定", ["alignment"] = cast["player"].Alignment,
             ["hasBuddy"] = Flag(State.Buddy.HasValue), ["stance"] = Stance(Player.Id),
             ["encountered"] = Flag(State.Encountered), ["gift"] = Growth.Revealed ? Growth.Gift.Name : "未発覚",
             ["giftId"] = Growth.Revealed ? Growth.GiftId : "", ["rank"] = Growth.Revealed ? Curriculum.Ranks[Growth.Rank] : "",
-            ["bestStat"] = Best(Player), ["bestValue"] = Number(Math.Round(Player.Skills.Max(), 1)),
+            ["bestStat"] = Unknown,
             ["skills"] = Growth.Arts.Count == 0 ? "なし" :
                 string.Join("、", Growth.Arts.Select(p => Curriculum.ByArt[p.Key].Name + Curriculum.Ranks[p.Value])),
             ["matches"] = Number(Growth.Matches), ["fields"] = Number(Growth.FieldBattles), ["wins"] = Number(Player.Wins),
             ["involvement"] = Number(Player.Involvement)
         };
+        if (d.Id == "birth")
+        {
+            v["gender"] = Player.Gender;
+            v["origin"] = Background.Origin;
+            v["birth"] = Background.Birth ?? "特記事項なし";
+        }
+        if (KnownSchool is { } academy)
+        {
+            v["culture"] = academy.Culture;
+            v["schoolId"] = Player.School.ToString();
+        }
+        if (State.Knowledge.Fields.Count == Rules.Focuses.Length)
+        {
+            v["bestStat"] = Best(Player);
+            v["bestValue"] = Number(Math.Round(Player.Skills.Max(), 1));
+        }
         foreach (var (id, rank) in Growth.Arts) v["skill:" + id] = Number(rank);
         if (peer is int n)
         {
@@ -139,7 +160,7 @@ public sealed partial class Campaign
             v["hasPrevious"] = Flag(State.LastConsequence.Length > 0);
             v["previous"] = State.LastConsequence;
             v["route"] = State.Interventions.LastOrDefault()?.Route ?? "";
-            if (World.Story.Stage == 2) v["problem"] = Incident.Dilemmas[Math.Min(State.Rounds, Incident.Dilemmas.Length - 1)];
+            if (d.Id == "coup.decision") v["problem"] = Incident.Dilemmas[Math.Min(State.Rounds, Incident.Dilemmas.Length - 1)];
             if (World.Story.Stage == 3) { v["ending"] = World.Story.Ending; v["aftermath"] = IncidentPrompt; }
             if (State.Phase == LifePhase.エピローグ) { v["personal"] = State.PersonalEnding; v["career"] = Career(); }
         }
@@ -152,24 +173,34 @@ public sealed partial class Campaign
         if (facts != null) foreach (var (key, value) in facts) v[key] = value;
         var related = State.Stories.Where(e => peer == null || e.Context.Peer == peer)
             .Select(e => e.Context.Id).Distinct().ToArray();
-        return new(d.Id, State.Phase, State.Period, peer, cast, v, Options(d), bonds, related);
+        return new(d.Id, State.Phase, State.Period, peer, cast, v, Options(d), bonds, related)
+        {
+            Notes = PublicNotes(d.Id, cast)
+        };
     }
 
-    bool Narrate(string id, int? peer = null, Dictionary<string, string>? facts = null, BattleResult? battle = null)
+    bool Narrate(string id, int? peer = null, Dictionary<string, string>? facts = null, BattleResult? battle = null, StoryMatch? match = null)
     {
         var d = StoryBook.Default[id];
         var previous = State.Stories.Where(e => e.Context.Id == id && e.Context.Peer == peer);
         if (previous.Count() >= d.MaxCount || previous.Any(e => State.Period - e.Context.Period < d.Cooldown)) return false;
         if (d.Requires != null && !State.Stories.Any(e => e.Context.Id == d.Requires && e.Context.Peer == peer)) return false;
-        var c = Capture(d, peer, facts, battle);
+        var c = Capture(d, peer, facts, battle) with { Match = match };
         if (!StoryBook.Matches(c, d.When)) return false;
         // A provider receives its own collections, never the live world or the recorded answers.
         var lines = TextProvider.Render(c with
         {
-            Cast = new(c.Cast), Values = new(c.Values), Choices = [.. c.Choices], Bonds = [.. c.Bonds], Related = [.. c.Related]
+            Cast = new(c.Cast), Values = new(c.Values), Choices = [.. c.Choices], Bonds = [.. c.Bonds],
+            Related = [.. c.Related], Notes = [.. c.Notes],
+            Match = match == null ? null : match with { Allies = [.. match.Allies], Rivals = [.. match.Rivals] }
         });
+        if (d.Format == StoryFormat.Log)
+        {
+            foreach (var line in lines) Log(line.Text);
+            return true;
+        }
         State.Stories.Add(new(StoryBook.Expand(c, d.Title), StoryBook.Expand(c, d.Summary), d.Category,
-            d.Importance, StoryBook.Expand(c, d.Background), c, [.. lines]));
+            d.Importance, StoryBook.Expand(c, d.Background), c, [.. lines], d.Format));
         return true;
     }
     void RememberAnswer(string id, string answer, string result)
@@ -188,6 +219,7 @@ public sealed partial class Campaign
     {
         if (World.StagedBattle is { Match: true } request && request.Teams[0].Length > 1)
             Narrate("battle.before", request.Teams[0][1]);
+        if (World.StagedBattle is { Match: true }) PreviewBattle();
     }
     void AfterStory()
     {

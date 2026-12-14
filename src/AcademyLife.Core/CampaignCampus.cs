@@ -20,6 +20,7 @@ public sealed partial class Campaign
     {
         Snapshot();
         State.Phase = LifePhase.学園育成;
+        State.Knowledge.Personality = true;
         World.InitialSkills = [.. Player.Skills];
         foreach (var s in World.Students)
         {
@@ -45,7 +46,11 @@ public sealed partial class Campaign
         }
         string welcome = Player.Organization == 0 ? "組織には属さず、寮の仲間と新生活を始めた。" :
             Catalog.Campus.Organizations[Player.Organization] + "の一員として学園生活が始まった。";
-        Highlight("入学　" + Catalog.Campus.Academies[Player.School].Name, welcome, "school.entry");
+        Narrate("school.entry", facts: new() { ["schedule"] = NextMatch()?.ToString() ?? "" });
+        State.Knowledge.Organization = true;
+        Highlight("入学　" + KnownSchool!.Name, welcome);
+        Narrate("school.org", facts: new() { ["detail"] = OrganizationDescription });
+        Log(NextMatch()!.ToString());
         Narrate("coup.intro");
     }
     void SchoolLife()
@@ -75,7 +80,13 @@ public sealed partial class Campaign
             if (s.Id == Player.Id) Log(Catalog.Campus.Organizations[s.Organization] + "の" + Catalog.Campus.Ranks[rank] + "になった。");
         }
         if (World.Weeks == 1 || World.Weeks % Rules.MatchInterval == 0)
+        {
             ArrangeBattle(true);
+            if (World.StagedBattle == null)
+                Highlight("模擬戦の予定変更", Player.Recovery > 0 ? "療養のため、今回の合同模擬戦は欠席した。" :
+                    "参加できる生徒が足りず、今回の合同模擬戦は中止になった。", "battle.absent");
+        }
+        if (NextMatch() is { } next && next.Week == World.Weeks + 1) Log("次期の予定　" + next);
     }
     void Share(Student a, Student b, string kind, double trust)
     {
@@ -126,7 +137,7 @@ public sealed partial class Campaign
         World.StagedBattle = new(World.Weeks, match, R.Next(), teams,
             Growth.Focus == 1 ? Strategy.攻撃重視 : Strategy.自律,
             Growth.Focus == 3 ? Strategy.支援重視 : Growth.Focus == 1 ? Strategy.攻撃重視 : Strategy.目標重視, [Player.Id, rivals[0].Id],
-            match ? "学内合同模擬戦" : "評議場の防衛戦", match ? "合同授業で育成の成果を試す。" : "避難する生徒のため、評議場の通路を確保する。");
+            match ? "学内合同模擬戦" : "評議場の防衛戦", match ? PurposeOfClass(World.Weeks) : "委員の一部が評議場の通路を封鎖しようとしています。");
         State.ArenaTick = 0;
         watching = null;
     }

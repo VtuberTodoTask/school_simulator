@@ -78,7 +78,7 @@ public class SimulationTests
 
     [Theory]
     [InlineData(43, "モブ")]
-    [InlineData(99, "友人")]
+    [InlineData(11, "友人")]
     [InlineData(42, "主人公")]
     public void StoriesFinishWithExpectedCast(int seed, string role)
     {

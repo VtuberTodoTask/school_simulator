@@ -7,14 +7,14 @@ namespace AcademyLife.Tests;
 public sealed class StoryTests
 {
     static string Json(object model) => JsonSerializer.Serialize(model, Catalog.Json);
-    static Campaign Start(int seed = 99, int focus = 1)
+    internal static Campaign Start(int seed = 99, int focus = 1)
     {
         var game = Campaign.Birth(seed, "検証生", "その他");
         game.SetFocus(focus);
         return game;
     }
 
-    static void Play(Campaign game, Func<bool>? stop = null, bool read = false, string route = "field")
+    internal static void Play(Campaign game, Func<bool>? stop = null, bool read = false, string route = "field")
     {
         var state = game.State;
         for (int i = 0; i < 1000; i++)
@@ -118,9 +118,9 @@ public sealed class StoryTests
             second.State.ReadKeys.UnionWith(store.ReadKeys());
             Play(second, () => second.State.CurrentStory?.Context.Id == "childhood.choice");
             second.SkipSeen();
-            Assert.Equal(1, second.State.SceneIndex);
-            Assert.DoesNotContain(lines[1].ReadKey, second.State.ReadKeys);
-            second.SkipEvent();
+            Assert.Single(lines);
+            Assert.Null(second.State.CurrentStory);
+            Assert.NotNull(second.State.ChildhoodChoice);
             var before = Json(second.State);
             second.Advance();
             second.SkipSeen();
@@ -129,6 +129,13 @@ public sealed class StoryTests
             second.Recall(1);
             Assert.NotEqual(first.State.CurrentStory!.Scenes[0].ReadKey, second.State.CurrentStory!.Scenes[0].ReadKey);
             Assert.Throws<InvalidOperationException>(() => second.Recall(1));
+            Play(first, () => first.State.CurrentStory?.Context.Id == "coup.intro");
+            Play(second, () => second.State.CurrentStory?.Context.Id == "coup.intro");
+            first.NextLine(true);
+            second.State.ReadKeys.UnionWith(first.State.ReadKeys);
+            second.SkipSeen();
+            Assert.Equal(1, second.State.SceneIndex);
+            Assert.DoesNotContain(second.State.CurrentStory!.Scenes[1].ReadKey, second.State.ReadKeys);
         }
         finally { root.Delete(true); }
     }
@@ -248,7 +255,7 @@ public sealed class StoryTests
             Assert.Equal("legacy", resumed.State.CurrentStory!.Context.Id);
             resumed.SkipEvent();
             Assert.Equal("childhood.choice", resumed.State.CurrentStory!.Context.Id);
-            Assert.Equal(8, resumed.State.Version);
+            Assert.Equal(9, resumed.State.Version);
             store.Save(resumed);
             Assert.Equal(original, File.ReadAllText(path));
             Assert.Equal(Json(resumed.State), Json(store.Load().State));

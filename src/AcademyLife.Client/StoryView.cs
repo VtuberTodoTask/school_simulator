@@ -11,24 +11,25 @@ internal sealed partial class JournalApp
     // weeks never grants permission to skip unread dialogue.
     enum StorySkip { Off, Seen, All }
     StorySkip storySkip;
-    int overviewScroll, logScroll;
-    bool showingLog;
+    int overviewScroll, logScroll, incidentScroll, timelineScroll;
+    bool showingLog, showingIncident;
     StoryEvent[]? storyHistory;
     int historyPage, replayIndex = -1, replayLine, replayPage;
     readonly Playback replayClock = new();
-    const int HistoryRows = 6, DialogueRows = 4, DialogueSize = 24;
+    const int HistoryRows = 6;
 
     void ResetReader()
     {
         storySkip = StorySkip.Off;
         storyHistory = null;
-        showingLog = false;
+        showingLog = showingIncident = false;
         replayIndex = -1;
         overviewScroll = 0;
     }
 
     bool StoryControls()
     {
+        if (IncidentButton()) return true;
         bool seen = storySkip == StorySkip.Seen, all = storySkip == StorySkip.All;
         if (ui.Button(seen ? "既読スキップ中" : "既読スキップ", 470, 22, 132, 40, seen))
             storySkip = seen ? StorySkip.Off : StorySkip.Seen;
@@ -36,6 +37,15 @@ internal sealed partial class JournalApp
             storySkip = all ? StorySkip.Off : StorySkip.All;
         if (!ui.Button("イベント履歴", 750, 22, 144, 40, enabled: CS.StoryIndex > 0)) return false;
         OpenHistory(CS.Stories.Take(CS.StoryIndex));
+        return true;
+    }
+
+    bool IncidentButton()
+    {
+        if (!course.IncidentNotes().Any()) return false;
+        if (!ui.Button("事件メモ I", 355, 22, 107, 40) && !Raylib.IsKeyPressed(KeyboardKey.I)) return false;
+        incidentScroll = timelineScroll = 0;
+        showingIncident = true;
         return true;
     }
 
@@ -86,6 +96,32 @@ internal sealed partial class JournalApp
     // the cross-playthrough read set is touched, even at the end of a replay.
     bool StoryOverlay()
     {
+        if (showingIncident)
+        {
+            if (ReviewHeader("事件メモ", "元の画面へ") || Raylib.IsKeyPressed(KeyboardKey.I))
+            {
+                showingIncident = false;
+                clock.Reset();
+                return true;
+            }
+            string[] notes = course.IncidentNotes().ToArray();
+            int divider = Array.IndexOf(notes, Campaign.IncidentHistoryHeading);
+            ui.Text(PeriodLabel(CS.Period) + "　／　" + notes.FirstOrDefault(), 46, 109, 21, Teal);
+            ui.Text("ホイールでスクロール　　I で閉じる", 912, 113, 17, Muted);
+            Panel(32, 156, 592, 509);
+            Panel(639, 156, 609, 509);
+            Box(32, 156, 592, 54, Blue);
+            Box(639, 156, 609, 54, Blue);
+            ui.Text("分かっていること", 51, 172, 21, White);
+            ui.Text(Campaign.IncidentHistoryHeading + "　／　新しい順", 658, 172, 21, White);
+            if (Raylib.IsKeyPressed(KeyboardKey.PageDown)) timelineScroll += 15;
+            if (Raylib.IsKeyPressed(KeyboardKey.PageUp)) timelineScroll -= 15;
+            IEnumerable<string> facts = notes.Take(divider).Skip(1);
+            if (divider <= 1) facts = ["新しい知らせが届くと、ここに記入されます。"];
+            ui.Lines(facts, 51, 227, 558, 16, ref incidentScroll, 18);
+            ui.Lines(notes.Skip(divider + 1).Reverse(), 658, 227, 575, 16, ref timelineScroll, 18);
+            return true;
+        }
         if (showingLog)
         {
             bool replay = storyHistory != null;
@@ -106,11 +142,12 @@ internal sealed partial class JournalApp
                 {
                     var line = story.Scenes[i];
                     yield return $"―　{SpeakerName(story, line)}　／　{line.Background}";
+                    var layout = Layout(story, i);
                     if (i == index)
-                    {
-                        foreach (string row in Dialogue(line).Take((page + 1) * DialogueRows)) yield return row;
-                    }
+                        foreach (string row in Dialogue(line, layout).Take((page + 1) * layout.Rows)) yield return row;
                     else yield return line.Text;
+                    if (IsBriefing(story, i))
+                        foreach (var note in story.Context.Notes) yield return note;
                     yield return "";
                 }
             }
@@ -159,22 +196,36 @@ internal sealed partial class JournalApp
 
     static string SpeakerName(StoryEvent story, StoryLine line) =>
         story.Context.Cast.GetValueOrDefault(line.Speaker)?.Name ?? "地の文";
-    static IEnumerable<string> Dialogue(StoryLine line)
+
+    readonly record struct TextLayout(int Width, int Size, int Rows);
+    static bool IsBriefing(StoryEvent e, int index) =>
+        e.Context.Id == "coup.outbreak" && index == 0 && e.Context.Notes.Length > 0;
+    static TextLayout Layout(StoryEvent story, int index) => story.Format switch
+    {
+        StoryFormat.Simple => new(862, 24, 6),
+        StoryFormat.Milestone when IsBriefing(story, index) => new(1056, 20, 2),
+        StoryFormat.Milestone => new(552, 22, 8),
+        // The whole roster and its four captions fit on one page. Keep the original
+        // plain text with it so the log and the AUTO clock count all the names.
+        StoryFormat.Match when story.Context.Match != null => new(1128, 20, int.MaxValue),
+        _ => new(1128, 24, 4)
+    };
+    static IEnumerable<string> Dialogue(StoryLine line, TextLayout layout)
     {
         foreach (string paragraph in line.Text.ReplaceLineEndings("\n").Split('\n'))
         {
             // Leave room for a hanging stop, and keep opening quotation marks
             // with the next word. Never transfer a mark across an authored break.
-            var rows = Paper.Wrap(paragraph, 1128, DialogueSize).ToArray();
+            var rows = Paper.Wrap(paragraph, layout.Width, layout.Size).ToArray();
             for (int i = 1; i < rows.Length; i++)
             {
                 string left = rows[i - 1], right = rows[i];
-                if ("、。！？）」』】…".Contains(right[0]))
+                if (right.Length > 0 && "、。！？）」』】…".Contains(right[0]))
                 {
                     rows[i - 1] = left + right[0];
                     rows[i] = right[1..];
                 }
-                else if ("（「『【".Contains(left[^1]))
+                else if (left.Length > 0 && "（「『【".Contains(left[^1]))
                 {
                     rows[i - 1] = left[..^1];
                     rows[i] = left[^1] + right;
@@ -189,39 +240,68 @@ internal sealed partial class JournalApp
     {
         var line = story.Scenes[index];
         bool seen = !replay && CS.ReadKeys.Contains(line.ReadKey);
+        string heading = story.Format switch
+        {
+            StoryFormat.Simple => "成長の記録",
+            StoryFormat.Milestone => "人生の節目",
+            StoryFormat.Match => "開始前の確認",
+            _ => story.Category.Length > 5 ? story.Category : "物語　／　" + story.Category
+        };
         if (replay)
         {
             if (ReviewHeader("再読　／　" + story.Category, "履歴へ戻る")) { replayIndex = -1; return; }
         }
-        else if (CourseHeader("物語　／　" + story.Category, stories: true)) return;
-        var rows = Dialogue(line).ToArray();
-        int pages = (rows.Length + DialogueRows - 1) / DialogueRows;
+        else if (CourseHeader(heading, stories: true)) return;
+        var layout = Layout(story, index);
+        var rows = Dialogue(line, layout).ToArray();
+        int pages = 1 + (rows.Length - 1) / layout.Rows;
         page = Math.Clamp(page, 0, pages - 1);
-        var visible = rows.Skip(page * DialogueRows).Take(DialogueRows).ToArray();
+        var visible = rows.Skip(page * layout.Rows).Take(layout.Rows).ToArray();
         bool last = index == story.Scenes.Length - 1 && page + 1 == pages;
 
         var timer = replay ? replayClock : clock;
         bool fast = timer.Mode == Pace.Fast;
         bool timed = timer.Mode is Pace.Auto or Pace.Fast;
         double now = Raylib.GetTime();
+        int chars = visible.Sum(s => s.Length);
+        if (IsBriefing(story, index)) chars += story.Context.Notes.Sum(s => s.Length);
         double seconds = Math.Max(fast ? timings.FastMinimumSeconds : timings.MinimumSceneSeconds,
-            visible.Sum(s => s.Length) / Math.Max(1, fast ? timings.FastCharactersPerSecond : timings.CharactersPerSecond));
+            chars / Math.Max(1, fast ? timings.FastCharactersPerSecond : timings.CharactersPerSecond));
+        if (story.Format == StoryFormat.Match) seconds = Math.Max(seconds, fast ? 1.2 : 4);
         if (last && !string.IsNullOrEmpty(story.Context.Result))
             seconds += fast ? timings.FastResultSeconds : timings.ResultSeconds;
         timer.Enter($"story/{index}/{page}", seconds, now);
 
-        StoryStage(story, line, index);
-        Panel(32, 357, 1216, 245);
-        Box(32, 357, 1216, 5, Gold);
-        string speaker = Fit(SpeakerName(story, line), 18);
-        ui.Text(speaker, 68, 382, 24, Teal);
-        ui.Text(Fit(line.Expression, 12), 96 + speaker.Length * 24, 388, 17, Muted);
         string indicator = replay ? "再読" : seen ? "既読" : "未読";
         if (pages > 1) indicator += $"　頁 {page + 1}/{pages}";
-        ui.Text($"{indicator}　　場面 {index + 1} / {story.Scenes.Length}", 935, 386, 17, Muted);
-        Rule(69, 423, 1140);
-        for (int i = 0; i < visible.Length; i++)
-            ui.Text(visible[i], 69, 438 + i * 34, DialogueSize);
+        if (story.Scenes.Length > 1) indicator += $"　　場面 {index + 1} / {story.Scenes.Length}";
+        Panel(32, 103, 1216, 499);
+        switch (story.Format)
+        {
+            case StoryFormat.Simple:
+                SimplePage(story, line, visible, layout, indicator);
+                break;
+            case StoryFormat.Match when story.Context.Match is { } match:
+                MatchPage(story, match, indicator);
+                break;
+            case StoryFormat.Milestone when IsBriefing(story, index):
+                BriefingPage(story, visible, layout, indicator);
+                break;
+            case StoryFormat.Milestone:
+                MilestonePage(story, line, visible, layout, indicator);
+                break;
+            default:
+                StoryStage(story, line, index);
+                Box(32, 357, 1216, 5, Gold);
+                string speaker = Fit(SpeakerName(story, line), 18);
+                ui.Text(speaker, 68, 382, 24, Teal);
+                ui.Text(Fit(line.Expression, 12), 96 + speaker.Length * 24, 388, 17, Muted);
+                ui.Text(indicator, 932, 386, 17, Muted);
+                Rule(69, 423, 1140);
+                for (int i = 0; i < visible.Length; i++)
+                    ui.Text(visible[i], 69, 438 + i * 34, layout.Size);
+                break;
+        }
         string remaining = timer.Paused ? "一時停止中" : timed ? $"残り {timer.Remaining(now):0.0} 秒" : "手動で進む";
         ui.Text(remaining, 69, 571, 16, Teal);
         Box(211, 577, 995, 5, Line);
@@ -250,7 +330,9 @@ internal sealed partial class JournalApp
             }
             return;
         }
-        string next = last && replay ? "履歴へ戻る" : page + 1 < pages ? "次のページ" : "次へ";
+        string next = last && replay ? "履歴へ戻る" : page + 1 < pages ? "次のページ" :
+            last && story.Context.Match is { } start ? (start.IsMatch ? "模擬戦を始める" : "実戦を始める") :
+            last && story.Context.Choices.Length > 0 ? "行動を選ぶ" : "次へ";
         if (!ui.Button(next, 1005, 623, 243, 48, true) && !Raylib.IsKeyPressed(KeyboardKey.Space) &&
             !Raylib.IsKeyPressed(KeyboardKey.Enter) && !(timed && !timer.Paused && timer.Remaining(now) <= 0)) return;
         if (!replay && CanSkipStory()) return;
@@ -356,6 +438,9 @@ internal sealed partial class JournalApp
             Box(32, 103, 5, 254, Gold);
         }
 
+        // Earlier releases saved a full player card even in childhood. Its
+        // school affiliation and appearance are not part of a childhood record.
+        if (story.Context.Phase == LifePhase.出生) return;
         var cast = story.Context.Cast;
         var speaker = cast.GetValueOrDefault(line.Speaker);
         var present = story.Scenes.Take(index + 1).Select(s => s.Speaker).Prepend("player")

@@ -7,7 +7,7 @@ public class CharacterStoryTests
 {
     [Theory]
     [InlineData(1, 0, "observe", "char.friend")]
-    [InlineData(1, 1, "field", "char.visit")]
+    [InlineData(2, 1, "field", "char.visit")]
     [InlineData(1, 4, "accord", "char.signal")]
     [InlineData(2, 0, "observe", "char.rematch")]
     [InlineData(18, 0, "observe", "char.mutual")]

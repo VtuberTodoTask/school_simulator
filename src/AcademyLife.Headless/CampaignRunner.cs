@@ -62,14 +62,25 @@ internal static class CampaignRunner
                 results.Add(new { strategy, birth, decisions, milliseconds = time.ElapsedMilliseconds, album });
                 if (writer != null)
                 {
-                    writer.WriteLine($"# {album.School}　{album.Name}の記録（シード {album.Seed}・{strategy}）");
+                    writer.WriteLine($"# {album.Name}の記録（シード {album.Seed}・{strategy}）");
+                    var notices = new Queue<LogEntry>(c.State.News.Where(n => n.Text.StartsWith("次期の予定　", StringComparison.Ordinal)));
                     foreach (var e in c.State.Stories)
                     {
+                        while (notices.TryPeek(out var notice) && notice.Week < e.Context.Period)
+                        {
+                            writer.WriteLine($"\n## 通算{notice.Week}期　育成手帳\n");
+                            writer.WriteLine(notices.Dequeue().Text.ReplaceLineEndings("\n\n") + "\n");
+                        }
                         writer.WriteLine($"\n## 通算{e.Context.Period}期　{e.Title}\n");
+                        if (e.Context.Id == "coup.outbreak")
+                        {
+                            foreach (var fact in e.Context.Notes) writer.WriteLine($"- {fact}");
+                            writer.WriteLine();
+                        }
                         foreach (var line in e.Scenes)
                         {
                             string who = line.Speaker == "" ? "" : e.Context.Cast[line.Speaker].Name;
-                            writer.WriteLine((who == "" ? line.Text : $"**{who}**　{line.Text}") + "\n");
+                            writer.WriteLine((who == "" ? line.Text : $"**{who}**　{line.Text}").ReplaceLineEndings("\n\n") + "\n");
                         }
                         if (e.Context.Answer != "")
                             writer.WriteLine($"選択　{e.Context.Choices.Single(o => o.Id == e.Context.Answer).Label}\n");

@@ -7,23 +7,31 @@ using System.Text.RegularExpressions;
 
 namespace AcademyLife.Core;
 
+[JsonConverter(typeof(JsonStringEnumConverter<StoryFormat>))]
+public enum StoryFormat { Adv, Simple, Milestone, Match, Log }
+public record StoryMatch(string[] Allies, string[] Rivals, bool IsMatch, string Reason, string Purpose,
+    string Rules, string Risk);
 public record StoryActor(int Id, string Name, string Organization, string Appearance,
-    Temperament Personality, string Alignment);
+    Temperament? Personality, string Alignment);
 public record StoryBond(int From, int To, double Trust, double Love, double Hostility, double Dislike, int Meetings);
 public record StoryOption(string Id, string Label, string Condition, string Hint, bool Enabled);
 public record StoryContext(string Id, LifePhase Phase, int Period, int? Peer, Dictionary<string, StoryActor> Cast,
     Dictionary<string, string> Values, StoryOption[] Choices, StoryBond[] Bonds, string[] Related,
-    string Answer = "", string Result = "");
+    string Answer = "", string Result = "")
+{
+    public string[] Notes { get; init; } = [];
+    public StoryMatch? Match { get; init; }
+}
 public record StoryLine(string Id, string Speaker, string Text, string Expression, string Background, string Effect,
     string ReadKey, string Icon = "");
 public record StoryEvent(string Title, string Summary, string Category, int Importance, string Background,
-    StoryContext Context, StoryLine[] Scenes);
+    StoryContext Context, StoryLine[] Scenes, StoryFormat Format = StoryFormat.Adv);
 
 public record SceneDefinition(string Id, string Text, string Speaker = "", string Expression = "",
     string Background = "", string Effect = "", string Branch = "", string[]? When = null, string Icon = "");
 public record StoryDefinition(string Id, string Title, string Category, int Importance, string Background,
     string Summary, string[] Roles, SceneDefinition[] Scenes, string[]? When = null, int MaxCount = int.MaxValue,
-    int Cooldown = 0, string? Requires = null, string[]? Choices = null);
+    int Cooldown = 0, string? Requires = null, string[]? Choices = null, StoryFormat Format = StoryFormat.Adv);
 
 public interface IEventTextProvider
 {
@@ -46,7 +54,8 @@ public sealed class StoryBook
         "peerCuriosity peerDiscipline peerAmbition peerSociability bestValue matches fields wins involvement hits supports recovery").Split(' '));
     static readonly HashSet<string> Strings = new(("school org peerOrg alignment role hasBuddy sameCloseBuddy encountered hasPrevious " +
         "stance buddyStance closeStance peerStance peerGoal peerGift peerBest past gift giftId rank skills bestStat " +
-        "outcome route result problem previous briefing ending aftermath personal career detail sceneTitle choice trait skill memory").Split(' '));
+        "outcome route result problem previous briefing ending aftermath personal career detail sceneTitle choice trait skill memory " +
+        "gender origin birth culture schoolId activity discovery aptitude strength schedule focus reason purpose rules risk allies rivals").Split(' '));
     static readonly Regex Variable = new(@"\{([\w.:]+)\}", RegexOptions.CultureInvariant);
     static readonly Regex Comparison = new(@"^([\w.:]+)(>=|<=|!=|=|>|<)([^<>=!]+)$", RegexOptions.CultureInvariant);
     // Keep authoring errors visible to the client's data-error handler.
@@ -67,7 +76,7 @@ public sealed class StoryBook
         {
             if (!ok) throw new InvalidDataException($"{d.Id} の定義を確認してください。{value}");
         }
-        Check(d.Roles != null && d.Scenes is { Length: > 0 } && d.Importance > 0 && d.MaxCount > 0 &&
+        Check(Enum.IsDefined(d.Format) && d.Roles != null && d.Scenes is { Length: > 0 } && d.Importance > 0 && d.MaxCount > 0 &&
             d.Cooldown >= 0 && !string.IsNullOrWhiteSpace(d.Category), "基本情報");
         foreach (var role in d.Roles!) Check(CastKeys.Contains(role), role);
         var chain = new HashSet<string> { d.Id };
@@ -81,6 +90,7 @@ public sealed class StoryBook
             _ => []
         };
         Check((d.Choices ?? []).SequenceEqual(expected), "選択肢の参照先・順序");
+        Check(d.Format != StoryFormat.Log || expected.Length == 0, "選択を含むイベントはログにできません。");
         void Key(string key)
         {
             Check(Strings.Contains(key) || Numbers.Contains(key) || d.Roles.Contains(key) ||
@@ -170,6 +180,8 @@ public sealed class FixedEventTextProvider(StoryBook book) : IEventTextProvider
             // Role names can change each life. Distinct narrative substitutions and revisions stay unread.
             string variant = Regex.Replace(s.Text, @"\{([\w.:]+)\}", m =>
                 context.Cast.ContainsKey(m.Groups[1].Value) ? m.Value : StoryBook.Get(context, m.Groups[1].Value));
+            if (lines.Count == 0 && context.Notes.Length > 0)
+                variant += "\n" + string.Join("\n", context.Notes);
             var hash = SHA256.HashData(Encoding.UTF8.GetBytes(s.Speaker + "\n" + variant));
             string key = $"{d.Id}/{s.Id}/{s.Branch}/{Convert.ToHexString(hash.AsSpan(0, 12))}";
             lines.Add(new(s.Id, s.Speaker, text, s.Expression, background, s.Effect, key, s.Icon));

@@ -4,6 +4,8 @@ namespace AcademyLife.Core;
 
 public enum LifePhase { 出生, 学園育成, 重大シナリオ, エピローグ }
 public record FocusDefinition(string Name, int[] Stats);
+public record DiscoveryRules(int FirstPeriod, int PracticeRequired, int AssessmentPeriod, int SchoolDecisionPeriod,
+    string[] Activities, string[] OrganizationDescriptions);
 public record CampaignRules(int BirthPeriods, int EntryAge, int YearPeriods, int SchoolPeriods, int OmenPeriod,
     int CrisisPeriod, int MatchInterval, double FocusGrowth, double OtherGrowth, double ChildGrowth, FocusDefinition[] Focuses);
 public record Requirement(string Key, double[] Targets);
@@ -13,6 +15,7 @@ public record Gift(string Id, string Name, string Rarity, int Weight, string Des
 public static class Curriculum
 {
     public static readonly CampaignRules Rules = Catalog.Read<CampaignRules>("campaign");
+    public static readonly DiscoveryRules Discovery = Catalog.Read<DiscoveryRules>("discovery");
     public static readonly Gift[] Gifts = Catalog.Read<Gift[]>("supernatural");
     public static readonly Art[] Arts = Catalog.Read<Art[]>("skills");
     public static readonly Dictionary<string, Art> ByArt = Arts.ToDictionary(x => x.Id);
@@ -61,7 +64,7 @@ public record Milestone(int Period, string Title, string Body);
 public record PhaseStats(LifePhase Phase, int Period, double[] Stats);
 public sealed partial class CampaignState
 {
-    public int Version { get; set; } = 8;
+    public int Version { get; set; } = 9;
     public required WorldState World { get; init; }
     public List<Development> Growth { get; init; } = [];
     public LifePhase Phase { get; set; }
@@ -124,6 +127,7 @@ public sealed partial class Campaign(CampaignState state)
         game.State.FocusHistory.Add(new(0, game.Growth.Focus));
         game.RollIncident(force, encountered);
         game.Log(w.Player.Name + "が生まれた。");
+        game.Narrate("birth");
         return game;
     }
     public void SetFocus(int focus)
@@ -153,14 +157,14 @@ public sealed partial class Campaign(CampaignState state)
             {
                 Growth.Revealed = true;
                 State.Achievements.Add("超常性の目覚め");
-                Highlight("超常性の発覚　" + Growth.Gift.Name, Growth.Gift.Reveal + "\n" +
-                    $"{Growth.Gift.Rarity}　ランク I　{Growth.Gift.Description}。", "growth.gift");
+                Highlight("超常性の発覚　" + Growth.Gift.Name, Growth.Gift.Reveal, "growth.gift");
             }
             if (State.Childhood == State.MemoryAt)
             {
                 var origin = Catalog.Origins.First(o => o.Id == Player.Profile.OriginId);
                 State.ChildhoodChoice = R.Pick(origin.Prologue);
             }
+            Discover();
             if (State.Childhood == Rules.BirthPeriods) Admit();
         }
         else
@@ -187,9 +191,10 @@ public sealed partial class Campaign(CampaignState state)
         for (int i = 0; i < State.Delta.Length; i++) State.Delta[i] += Player.Skills[i] - before[i];
         Growth.Events.Add(scene.Id);
         State.ChildhoodChoice = null;
+        State.Knowledge.Personality = true;
         var option = scene.Options[index];
         Log(scene.Title + "　" + option.Label);
-        RememberAnswer("childhood.choice", index.ToString(), option.Skill + "・" + option.Trait);
+        RememberAnswer("childhood.choice", index.ToString(), $"{option.Skill}が伸び、「{option.Trait}」という一面が分かった。");
         Narrate("childhood.result", facts: new()
         {
             ["sceneTitle"] = scene.Title, ["choice"] = option.Label, ["skill"] = option.Skill,
@@ -211,7 +216,11 @@ public sealed partial class Campaign(CampaignState state)
         s.Fatigue = Math.Clamp(s.Fatigue + (rest ? -28 : d.Focus < 2 ? 7 : 4), 0, 100);
         s.Health = Math.Clamp(s.Health + (rest ? 7 : .4), 0, 100);
         if (s.Recovery > 0) s.Recovery--;
-        if (rest && s.Id == Player.Id) Log("保健室で休養し、軽めの育成を続けた。");
+        if (s.Id == Player.Id)
+        {
+            if (rest) Log(child ? "家で休んで、軽い練習だけにした。" : "保健室で休養し、軽めの育成を続けた。");
+            else Narrate("daily.training");
+        }
     }
     public double Read(Student s, string key)
     {
@@ -263,7 +272,8 @@ public sealed partial class Campaign(CampaignState state)
                 State.Goals++;
                 if (d.Rank == 3) State.Achievements.Add("超常性の開花");
                 Highlight(d.Gift.Name + "　ランク " + Curriculum.Ranks[d.Rank], d.Gift.RankEvents[d.Rank - 2] +
-                    $"\n{Curriculum.EffectName(d.Gift.Effect)}　+{Curriculum.EffectAmount(d.Gift.Effect, d.Gift.Values[d.Rank - 1])}", "growth.rank");
+                    $"\n{Curriculum.EffectName(d.Gift.Effect)}　+{Curriculum.EffectAmount(d.Gift.Effect, d.Gift.Values[d.Rank - 1])}",
+                    d.Rank == 3 ? "growth.peak" : "growth.rank");
             }
         }
         Learn(s);

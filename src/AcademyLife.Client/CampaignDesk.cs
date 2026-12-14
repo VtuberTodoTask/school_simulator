@@ -45,7 +45,7 @@ internal sealed partial class JournalApp
     }
     bool CourseHeader(string title, bool stories = false)
     {
-        Header(stories ? Fit(title, 13) : title);
+        Header(stories ? Fit(title, 10) : title);
         if (stories && StoryControls()) return true;
         Box(896, 0, 384, 84, Blue);
         if (ui.Button("保存", 906, 22, 96, 40)) { store.Save(course); status = "保存しました。"; }
@@ -65,6 +65,11 @@ internal sealed partial class JournalApp
     {
         if (StoryOverlay()) return;
         SkipStories();
+        if (CS.CurrentStory is { Format: StoryFormat.Simple, Context.Id: "childhood.choice" })
+        {
+            CourseChoice();
+            return;
+        }
         if (CS.CurrentStory is { } story) { ReadStory(story, CS.SceneIndex, CS.PageIndex); return; }
         if (CS.Phase == LifePhase.エピローグ)
         {
@@ -75,7 +80,7 @@ internal sealed partial class JournalApp
         }
         if (course.World.StagedBattle != null) { CourseArena(); return; }
         if (CS.ChildhoodChoice != null || CS.Deciding) { CourseChoice(); return; }
-        if (CourseHeader("育成手帳　／　" + CS.Phase, stories: true)) return;
+        if (CourseHeader("手帳　" + CS.Phase, stories: true)) return;
         ui.Text(Fit(P.Name, 20) + "　" + DateLabel(), 32, 100, 24);
         ui.Text("現在の重点　" + CR.Focuses[D.Focus].Name, 790, 102, 22, Teal);
         ui.Text($"健康 {P.Health:0}　疲労 {P.Fatigue:0}", 1060, 105, 17, Muted);
@@ -115,7 +120,7 @@ internal sealed partial class JournalApp
         Panel(655, 259, 595, 343);
         var bg = course.Background;
         ui.Text(bg.Origin + (bg.Birth == null ? "" : "　／　" + bg.Birth), 49, 277, 21, Blue);
-        ui.Text(StudentAssessment.Strengths(P), 49, 308, 16, Muted);
+        ui.Text(course.StrengthSummary(), 49, 308, 16, Muted);
         int column = 0;
         var stats = CR.Focuses[D.Focus].Stats;
         int width = 574 / stats.Length;
@@ -145,25 +150,39 @@ internal sealed partial class JournalApp
             ui.Text(string.Join("　", Conditions(next.Conditions, rank)), 49, 532, 15);
         }
         if (CS.RecentArts.Count > 0) ui.Text("最近の習得　" + CS.RecentArts[^1], 49, 566, 16, Muted);
-        string campus = C.Academies[P.School].Name;
-        ui.Text(CS.Phase == LifePhase.出生 ? "入学予定　" + campus : campus + "　" + C.Organizations[P.Organization], 675, 277, 21, Blue);
+        int logY;
         if (CS.Phase == LifePhase.出生)
         {
+            ui.Text(course.KnownSchool == null ? "進学先　未定" : "進学先　" + course.KnownSchool.Name, 675, 277, 21, Blue);
             ui.Text(bg.Description, 675, 316, 16);
-            ui.Text(bg.BirthDescription ?? $"容姿　{C.Appearances[P.Appearance]}　　気質　{string.Join("・", P.Profile.Traits)}", 675, 344, 16);
-            ui.Text($"価値観　{P.Profile.Alignment}", 675, 372, 16, Teal);
+            ui.Text(bg.BirthDescription ?? $"性別　{P.Gender}", 675, 344, 16);
+            ui.Text(CS.Knowledge.Personality ? $"価値観　{bg.Alignment}　　{string.Join("・", bg.Traits)}" :
+                "性格・価値観　これからの経験で分かります", 675, 372, 16, Teal);
+            logY = 406;
         }
         else
         {
-            ui.Text("バディ　" + (course.NameOf(CS.Buddy) ?? "未成立"), 675, 315, 18, Teal);
+            ui.Text(course.KnownSchool!.Name + "　" + course.OrganizationName, 675, 277, 21, Blue);
+            ui.Text("バディ　" + (course.NameOf(CS.Buddy) ?? "未成立"), 675, 313, 18, Teal);
             var r = course.World.Relations.Values.Where(r => r.From == P.Id).MaxBy(r => r.Trust);
-            if (r != null) ui.Text($"{course.NameOf(r.To)}　信頼 {r.Trust:0}　交流 {r.Meetings}回", 675, 345, 16);
-            ui.Text("情勢　" + Situation(), 675, 373, 16);
+            if (r != null) ui.Text($"{course.NameOf(r.To)}　信頼 {r.Trust:0}　交流 {r.Meetings}回", 956, 315, 15);
+            ui.Text("情勢　" + Situation(), 675, 344, 16);
+            logY = 376;
+            if (course.NextMatch() is { } plan)
+            {
+                Box(671, 373, 562, 101, Mint);
+                Box(671, 373, 5, 101, Teal);
+                string when = plan.Week == course.World.Weeks + 1 ? "次期" : "予定";
+                ui.Text($"{when}　{plan.Date}　{plan.Name}　{plan.Format}", 689, 384, 17, Blue);
+                ui.Text(plan.Reason, 689, 415, 16);
+                ui.Text(plan.Attendance, 689, 442, 16, Teal);
+                logY = 484;
+            }
         }
-        Rule(675, 405, 550);
-        ui.Text("最近の出来事", 675, 420, 19, Teal);
+        Rule(675, logY, 550);
+        ui.Text("最近の出来事", 675, logY + 12, 18, Teal);
         var news = CS.News.AsEnumerable().Reverse().Select(n => $"{PeriodLabel(n.Week)}　{n.Text}");
-        ui.Lines(news, 675, 451, 550, 6, ref chronicleScroll, 15);
+        ui.Lines(news, 675, logY + 40, 550, (599 - logY - 40) / 23, ref chronicleScroll, 15);
     }
     void SkillsPage()
     {
@@ -208,26 +227,46 @@ internal sealed partial class JournalApp
             ui.Text(string.Join("　", Conditions(chosen.Conditions, i)), 666, y, 15);
         }
     }
-    string Situation() => course.World.Story.Stage switch { 0 => "平常", 1 => "組織間の対立", 2 => $"事件進行中　緊張 {CS.Tension:0}／合意 {CS.Accord:0}", _ => course.World.Story.Ending };
+    string Situation() => course.World.Story.Stage switch
+    {
+        0 => "通常授業",
+        1 => "集会の安全対策について協議中",
+        2 => "評議場を巡って対立中　事件メモで経過を確認",
+        _ => course.World.Story.Ending
+    };
+
     IEnumerable<string> DetailLines()
     {
         if (courseTab == 1)
         {
             yield return $"体調　健康 {P.Health:0}　疲労 {P.Fatigue:0}　残り療養 {P.Recovery}期";
-            yield return $"{course.Background.Origin}　{course.Background.Birth}　{C.Appearances[P.Appearance]}　{P.Profile.Alignment}";
-            yield return $"性格　好奇心 {P.Curiosity}　社交性 {P.Sociability}　規律 {P.Discipline}　野心 {P.Ambition}";
+            yield return $"{P.Gender}　{course.Background.Origin}　{course.Background.Birth}";
+            yield return CS.Knowledge.Personality ?
+                $"性格　好奇心 {P.Curiosity}　社交性 {P.Sociability}　規律 {P.Discipline}　野心 {P.Ambition}　{P.Profile.Alignment}　{C.Appearances[P.Appearance]}" :
+                "性格・価値観　未判明";
+            yield return "得意は現在の能力、適性は伸びやすさ。S・A は伸びやすい、B・C は標準、D・E はゆっくり。";
             foreach (var f in CR.Focuses)
-                yield return f.Name + "　" + string.Join("　", f.Stats.Select(i => $"{C.Skills[i]} {P.Skills[i]:0.#} (+{CS.Delta[i]:0.#}) 適性{StudentAssessment.TalentRank(P.Talent[i])}"));
+                yield return f.Name + "　" + string.Join("　", f.Stats.Select(i => $"{C.Skills[i]} {P.Skills[i]:0.#} (+{CS.Delta[i]:0.#}) 適性{course.Talent(i)}"));
+            yield return "分野別の発見　／　得意は分野内で現在最も高い能力、成長適性は分野の平均";
+            for (int f = 0; f < CR.Focuses.Length; f++) yield return course.FieldSummary(f);
         }
         if (courseTab == 3)
         {
+            if (!CS.Knowledge.Organization)
+            {
+                yield return "進学先　" + (course.KnownSchool?.Name ?? "未定");
+                if (course.KnownSchool is { } academy) yield return academy.Culture;
+                yield return "所属組織は入学後に決まります。";
+                yield break;
+            }
             string rank = P.Organization == 0 ? "" : "　" + C.Ranks[P.Rank];
-            yield return "バディ　" + (course.NameOf(CS.Buddy) ?? "未成立") + "　所属　" + C.Organizations[P.Organization] + rank;
-            yield return "何度も行動を共にすると、互いの信頼や相性によって事件の頃にバディが成立します。";
+            yield return "バディ　" + (course.NameOf(CS.Buddy) ?? "未成立") + "　所属　" + course.OrganizationName + rank;
+            yield return course.OrganizationDescription;
+            yield return "何度も行動を共にすると、互いの信頼や相性によってバディが成立します。";
             foreach (var r in course.World.Relations.Values.Where(r => r.From == P.Id).OrderByDescending(r => r.Trust))
             {
                 int id = r.To;
-                yield return $"{course.NameOf(id)}　{C.Organizations[course.World.Students[id].Organization]}　{course.Stance(id)}　信頼 {r.Trust:0}／相手 {course.World.FindRelation(id, P.Id)?.Trust:0}　恋愛 {r.Love:0}　敵意 {r.Hostility:0}　嫌悪 {r.Dislike:0}";
+                yield return $"{course.NameOf(id)}　{C.Organizations[course.World.Students[id].Organization]}　信頼 {r.Trust:0}　交流 {r.Meetings}回";
                 var shared = CS.Moments.Where(m => (m.From == P.Id && m.To == id) || (m.From == id && m.To == P.Id))
                     .GroupBy(m => (m.Period, m.Kind)).TakeLast(3);
                 yield return string.Join("　", shared.Select(g => $"{PeriodLabel(g.Key.Period)} {g.Key.Kind}" +
@@ -236,10 +275,14 @@ internal sealed partial class JournalApp
         }
         if (courseTab == 4)
         {
+            if (CS.Phase == LifePhase.出生)
+            {
+                yield return "競技の日程は入学後にお知らせします。";
+                yield break;
+            }
             yield return Situation();
-            if (course.IncidentPrompt.Length > 0) yield return course.IncidentPrompt;
-            if (course.World.Story.Hero != null) yield return $"主人公　{course.NameOf(course.World.Story.Hero)}　友人役　{course.NameOf(course.World.Story.Friend)}　あなたは{course.Role}";
-            foreach (var act in course.World.Story.History.AsEnumerable().Reverse()) yield return $"在学{act.Week}期　{act.Text}";
+            if (course.NextMatch() is { } next) yield return next.ToString();
+            foreach (string note in course.IncidentNotes()) yield return note;
             foreach (var b in course.World.Battles.AsEnumerable().Reverse())
             {
                 yield return $"第{b.Request.Week}期　{b.Request.Event}　{b.Outcome}";
@@ -249,38 +292,42 @@ internal sealed partial class JournalApp
     }
     void CourseChoice()
     {
-        if (CourseHeader(CS.Deciding ? "重大事件　／　介入の判断" : "幼少期の出来事", stories: true)) return;
-        var prompt = CS.Stories.Take(CS.StoryIndex).LastOrDefault(s => s.Context.Choices.Length > 0 &&
+        if (CourseHeader(CS.Deciding ? "事件への対応" : "幼少期の出来事", stories: true)) return;
+        var prompt = CS.CurrentStory ?? CS.Stories.Take(CS.StoryIndex).LastOrDefault(s => s.Context.Choices.Length > 0 &&
             string.IsNullOrEmpty(s.Context.Answer));
         if (CS.ChildhoodChoice is string id)
         {
             var scene = Catalog.Childhood[id];
-            ui.Text(DateLabel(), 50, 112, 18, Muted);
-            ui.Text(scene.Title, 50, 148, 30, Teal);
-            ui.Lines([prompt?.Summary ?? scene.Body], 50, 202, 1170, 3, ref overviewScroll, 21);
-            ui.Text("どうする？", 50, 295, 19, Teal);
-            ui.Text("条件と影響", 540, 295, 19, Teal);
+            Panel(95, 111, 1090, 457);
+            Box(95, 111, 7, 457, Gold);
+            ui.Text(DateLabel(), 140, 140, 18, Muted);
+            ui.Text(scene.Title, 140, 184, 32, Blue);
+            ui.Lines([prompt?.Summary ?? scene.Body], 140, 239, 970, 2, ref overviewScroll, 21);
+            ui.Text("どうする？", 140, 297, 19, Teal);
             for (int i = 0; i < scene.Options.Length; i++)
             {
                 int answer = i;
                 var choice = prompt?.Context.Choices.ElementAtOrDefault(i);
-                var option = scene.Options[i];
-                int y = 335 + i * 67;
-                if (ui.Button(choice?.Label ?? option.Label, 50, y, 1120, 51, enabled: choice?.Enabled ?? true))
-                { ChangeCourse(() => course.Recall(answer)); return; }
-                ChoiceDetail(choice == null ? $"条件なし　{option.Skill}・{option.Trait}" :
-                    choice.Condition + "　" + choice.Hint, 540, y, 620, Teal);
+                if (ui.Button("　" + (choice?.Label ?? scene.Options[i].Label), 140, 335 + i * 67, 990, 51))
+                {
+                    ChangeCourse(() =>
+                    {
+                        // This short question and its actions share one screen.
+                        if (CS.CurrentStory != null) course.NextLine(true);
+                        course.Recall(answer);
+                    });
+                    return;
+                }
             }
         }
         else
         {
-            ui.Text($"第{CS.Rounds + 1}回　{C.Organizations[P.Organization]}　{course.Stance(P.Id)}　／　{course.Role}", 42, 94, 20, Teal);
-            ui.Text($"緊張 {CS.Tension:0}　合意 {CS.Accord:0}　証拠 {CS.Evidence:0}　議会支持 {CS.Control:0}", 738, 96, 18, Blue);
-            string overview = prompt?.Summary ?? course.IncidentPrompt;
-            if (!overview.Contains(course.IncidentPrompt)) overview += "　" + course.IncidentPrompt;
-            ui.Lines([overview], 42, 125, 1196, 2, ref overviewScroll, 16);
-            string hero = Fit(course.NameOf(course.World.Story.Hero) ?? "未定", 13);
-            ui.Text($"主人公 {hero}　　バディ {course.NameOf(CS.Buddy) ?? "未成立"}　　数値は能力・技能・経験・所属・協力の合計と必要値", 42, 179, 15, Muted);
+            ui.Text($"第{CS.Rounds + 1}回　{course.OrganizationName}　／　{course.IncidentRole}", 42, 94, 20, Teal);
+            ui.Text("周囲の主な立場　" + course.Stance(P.Id), 825, 96, 17, Muted);
+            ui.Lines([prompt?.Summary ?? course.IncidentPrompt], 42, 125, 1196, 2, ref overviewScroll, 16);
+            ui.Text("行動", 42, 179, 16, Blue);
+            ui.Text("目的と注意点", 395, 179, 16, Blue);
+            ui.Text("参加できない場合の理由", 820, 179, 16, Blue);
             int i = 0;
             foreach (var r in Coup.Definition.Routes)
             {
@@ -290,20 +337,17 @@ internal sealed partial class JournalApp
                 string label = option?.Label ?? course.RouteName(r);
                 if (ui.Button(available ? label : "条件未達　" + label, 42, y, 333, 48, enabled: available))
                 { ChangeCourse(() => course.Intervene(r.Id)); return; }
-                string need = option?.Condition ?? (r.Stat < 0 ? "条件なし" : $"{C.Skills[r.Stat]}等 {course.RouteScore(r):0.#}/{r.Threshold}");
-                if (r.Id == "accord") need += $"　現在の信頼 {course.Read(P, "trust"):0}";
-                if (r.Id == "field" && P.Recovery > 0) need += "　療養中";
-                ChoiceDetail(need, 395, y, 410, available ? Blue : Muted);
-                ChoiceDetail(option?.Hint ?? course.RouteHint(r), 818, y, 420, available ? Teal : Muted);
+                ChoiceDetail(option?.Hint ?? course.RouteHint(r), 395, y, 406, available ? Teal : Muted);
+                if (!available) ChoiceDetail(course.Restriction(r), 820, y, 410, Muted);
             }
-            ui.Text($"合意＋証拠 {Coup.Definition.Reform}で改革　／　議会支持 {Coup.Definition.Control}で体制維持　／　緊張 {Coup.Definition.Takeover}で新体制へ", 42, 577, 16, Muted);
+            ui.Text("選んだ行動に応じて学園の状況が変わります。これまでの経過は上の「事件メモ」で確認できます。", 42, 577, 16, Muted);
         }
         Transport("choice", "回答", () => { }, blocked: "選択待ち");
     }
     void CourseArena()
     {
         var a = course.CurrentArena();
-        if (CourseHeader(a.Request.Event)) return;
+        if (CourseHeader(a.Request.Event) || IncidentButton()) return;
         if (observedArena != a)
         {
             observedArena = a;
@@ -355,10 +399,10 @@ internal sealed partial class JournalApp
         Panel(32, 211, 1216, 390);
         IEnumerable<string> Lines()
         {
-            yield return $"{r.Name}　{r.School}　{r.Organization}　配役 {r.Role}　生い立ち {r.Background.Origin} {r.Background.Birth}";
+            yield return $"{r.Name}　{r.School}　{r.Organization}　{(r.Encountered ? "配役 " + r.Role : "事件の未然防止")}　生い立ち {r.Background.Origin} {r.Background.Birth}";
             yield return $"超常性　{r.Gift} {Numerals[r.GiftRank]}　バディ　{r.Buddy ?? "未成立"} {r.BuddyRelation}";
             foreach (var relationship in r.Relationships) yield return relationship;
-            yield return $"事件　{r.Scenario}　主人公 {r.Protagonist}　友人役 {r.Friend}";
+            if (r.Encountered) yield return $"事件　{r.Scenario}　主人公 {r.Protagonist}　友人役 {r.Friend}";
             foreach (var act in r.Interventions)
             {
                 var report = r.Stories.FirstOrDefault(e => e.Context.Id == "coup.result" &&

@@ -34,6 +34,7 @@ public sealed class ArenaMap
     public static int Range(int a, int b) => Math.Abs(a % Width - b % Width) + Math.Abs(a / Width - b / Width);
     public int Distance(int from, int to)
     {
+        if (Tiles[from] == Tile.Block || Tiles[to] == Tile.Block) return int.MaxValue;
         if (!distances.TryGetValue(to, out var steps))
         {
             steps = new int[Tiles.Length];
@@ -47,5 +48,23 @@ public sealed class ArenaMap
             distances[to] = steps;
         }
         return steps[from];
+    }
+
+    // Occupancy only breaks ties between shortest routes. Even a full corridor
+    // is passable: a player on a cell is not a map obstacle.
+    internal int NextStep(int from, int goal, Func<int, int> penalty)
+    {
+        int distance = Distance(from, goal);
+        if (distance is 0 or int.MaxValue) return from;
+        int next = from, best = int.MaxValue;
+        foreach (int cell in neighbors[from])
+        {
+            if (Distance(cell, goal) >= distance) continue;
+            int score = penalty(cell);
+            if (score >= best) continue;
+            next = cell;
+            best = score;
+        }
+        return next;
     }
 }
